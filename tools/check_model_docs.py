@@ -1,0 +1,145 @@
+"""LaTeX <-> code label checker (§8.4, RP-007).
+
+`tests/test_model_docs.py` imports this module and asserts on it, the same split
+`tools/layers.py` / `tests/test_layering.py` use. Three assertions, both directions, per §8.4:
+
+1. Every `Implements:` label in `src/` resolves to a real `\\label{}` in `docs/`. Failure = code
+   cites physics that was never written down.
+2. Every `eq:*` label in `docs/` not marked `\\simtodo` has at least one `Implements:` reference.
+   Failure = the paper claims something the simulator does not do.
+3. Every directory under `models/` has a matching `docs/models/*.tex`, and vice versa.
+
+Scope note (§8.4): label-level, not semantic. It cannot verify that the code computes the
+equation it cites -- that is `tests/analytic/` and `tests/properties/`'s job.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+# `Implements: eq:<family>:<name>` -- the exact docstring line shape §8.3 specifies.
+_IMPLEMENTS_RE = re.compile(r"Implements:\s*(eq:[\w-]+:[\w-]+)")
+
+# `\label{<name>}` -- matches both `model:<family>` and `eq:<family>:<name>` labels; callers
+# filter by prefix as needed.
+_LABEL_RE = re.compile(r"\\label\{([^}]+)\}")
+
+_SIMTODO_RE = re.compile(r"\\simtodo\{")
+
+
+def implements_labels_in_src(src_root: Path) -> dict[str, Path]:
+    """Every `Implements: eq:...` docstring reference under `src_root`, mapped to the file that
+    carries it. A label referenced from two files keeps whichever file `rglob` visits last --
+    not expected to happen in practice (each equation has one implementing function)."""
+    labels: dict[str, Path] = {}
+    for path in sorted(src_root.rglob("*.py")):
+        text = path.read_text(encoding="utf-8")
+        for match in _IMPLEMENTS_RE.finditer(text):
+            labels[match.group(1)] = path
+    return labels
+
+
+def eq_labels_in_docs(docs_root: Path) -> dict[str, Path]:
+    """Every `\\label{eq:...}` under `docs_root`, mapped to the `.tex` file declaring it."""
+    labels: dict[str, Path] = {}
+    for path in sorted(docs_root.rglob("*.tex")):
+        text = path.read_text(encoding="utf-8")
+        for match in _LABEL_RE.finditer(text):
+            name = match.group(1)
+            if name.startswith("eq:"):
+                labels[name] = path
+    return labels
+
+
+def simtodo_marked_eq_labels(docs_root: Path) -> set[str]:
+    """`eq:*` labels marked `\\simtodo` (§8.2: "derived but deliberately not implemented").
+
+    The checker is label-level (module docstring), so "marked" is positional, not semantic: an
+    `eq:*` label counts as `\\simtodo`-marked if `\\simtodo{` occurs anywhere between that
+    label's `\\label{}` call and the *next* `\\label{}` call of any kind in the same file (or
+    end of file, if it is the last label) -- i.e. within the span of text that label "owns"
+    before another label starts owning the text."""
+    marked: set[str] = set()
+    for path in sorted(docs_root.rglob("*.tex")):
+        text = path.read_text(encoding="utf-8")
+        positions = [(m.group(1), m.start()) for m in _LABEL_RE.finditer(text)]
+        for i, (name, start) in enumerate(positions):
+            if not name.startswith("eq:"):
+                continue
+            end = positions[i + 1][1] if i + 1 < len(positions) else len(text)
+            if _SIMTODO_RE.search(text[start:end]):
+                marked.add(name)
+    return marked
+
+
+def model_family_dirs_in_src(models_root: Path) -> set[str]:
+    """Family package names directly under `models_root`: a subdirectory with its own
+    `__init__.py`. Naturally excludes sibling flat modules (`registry.py`, `protocols.py`,
+    `noise.py`) and `__pycache__` (no `__init__.py`), without special-casing either."""
+    return {
+        entry.name
+        for entry in models_root.iterdir()
+        if entry.is_dir() and (entry / "__init__.py").is_file()
+    }
+
+
+def model_family_docs_in_tex(docs_models_root: Path) -> set[str]:
+    """Family names implied by `docs/models/<family>.tex` file stems."""
+    return {path.stem for path in docs_models_root.glob("*.tex")}
+
+
+@dataclass(frozen=True)
+class ModelDocsReport:
+    """§8.4's three assertions, each surfaced as a sorted tuple of offending labels/names so a
+    failing `assert report == ModelDocsReport(...)` or `assert report.is_clean()` prints a
+    readable diff instead of a bare boolean."""
+
+    missing_doc_labels: tuple[str, ...]
+    """`Implements:` labels in `src/` with no matching `\\label{}` in `docs/` (assertion 1)."""
+
+    undocumented_eq_labels: tuple[str, ...]
+    """`eq:*` labels in `docs/`, not `\\simtodo`-marked, with no `Implements:` reference
+    (assertion 2)."""
+
+    families_missing_docs: tuple[str, ...]
+    """`models/<family>/` packages under `src/` with no `docs/models/<family>.tex` (assertion
+    3, code -> docs direction)."""
+
+    families_missing_code: tuple[str, ...]
+    """`docs/models/<family>.tex` files with no matching `models/<family>/` package under `src/`
+    (assertion 3, docs -> code direction)."""
+
+    def is_clean(self) -> bool:
+        return not (
+            self.missing_doc_labels
+            or self.undocumented_eq_labels
+            or self.families_missing_docs
+            or self.families_missing_code
+        )
+
+
+def check_model_docs(*, src_root: Path, docs_root: Path) -> ModelDocsReport:
+    """Run all three §8.4 assertions. `src_root` is `src/rocket_physics/`; `docs_root` is
+    `docs/`."""
+    implements = implements_labels_in_src(src_root)
+    eq_labels = eq_labels_in_docs(docs_root)
+    simtodo_marked = simtodo_marked_eq_labels(docs_root)
+
+    missing_doc_labels = tuple(sorted(set(implements) - set(eq_labels)))
+    undocumented_eq_labels = tuple(
+        sorted(name for name in eq_labels if name not in simtodo_marked and name not in implements)
+    )
+
+    code_families = model_family_dirs_in_src(src_root / "models")
+    doc_families = model_family_docs_in_tex(docs_root / "models")
+    families_missing_docs = tuple(sorted(code_families - doc_families))
+    families_missing_code = tuple(sorted(doc_families - code_families))
+
+    return ModelDocsReport(
+        missing_doc_labels=missing_doc_labels,
+        undocumented_eq_labels=undocumented_eq_labels,
+        families_missing_docs=families_missing_docs,
+        families_missing_code=families_missing_code,
+    )

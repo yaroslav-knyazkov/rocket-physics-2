@@ -1,0 +1,13 @@
+\section{Numerical methods}
+\label{sec:numerical}
+
+\subsection{State layouts}
+\label{sec:numerical:states}
+
+\restodo{Document the state-vector layouts per dynamics model (\texttt{src/rocket\_physics/types/state.py}):
+M1's \texttt{pos(d), V, theta[, psi], mass} (\S5.4.1, dimension-parametric \texttt{d in \{1,2,3\}}),
+and the deferred M2 (\texttt{pos(2), vel(2), pitch, pitch\_rate, mass}) and M3
+(\texttt{pos(3), vel(3), quat(4), omega(3), mass}) layouts as a forward note only (\S5.4). This
+section is purely descriptive -- it has no \texttt{eq:} labels of its own and
+\texttt{tools/check\_model\_docs.py} does not check it (\S8.1 scopes the checker to
+\texttt{docs/models/} only).}
