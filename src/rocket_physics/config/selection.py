@@ -1,0 +1,68 @@
+"""Model selection: **names-only**, resolved later against the model registry (RP-004, §5.1).
+
+`config/` is L0 and `models/registry.py` is L1 (§4.1) — this module must never import it (that
+would be an upward import, banned by Seam 4). Instead, validation against the *real* set of
+registered names is **context-driven**: a caller that already has a `ModelRegistry` passes the
+known names in via pydantic v2's `context=` at validation time; without a context, any
+syntactically valid name is accepted and resolution is deferred ("fails at validation time, not
+at run time" is something the *caller* opts into by supplying the context, not something this
+type can enforce unconditionally while staying L0).
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import ValidationInfo, model_validator
+
+from rocket_physics.config._base import ConfigModel
+
+
+class ModelSelection(ConfigModel):
+    """Which named adapter a `family` slot (`"atmosphere"`, `"wind"`, ...) uses, plus whatever
+    `params` that adapter's own config model will later validate strictly. `params` stays a
+    plain JSON-safe mapping here — strict, per-adapter validation happens one layer up, against
+    the registry's `ModelInfo.config_model` (§5.1: "no callables, no numpy arrays... every spec
+    is JSON/TOML-round-trippable")."""
+
+    family: str
+    name: str
+    params: dict[str, float | int | str | bool] = {}
+
+    @model_validator(mode="after")
+    def _check_known_name(self, info: ValidationInfo) -> ModelSelection:
+        context = info.context or {}
+        known_names = context.get("known_names")
+        if known_names is None:
+            return self
+        known_for_family = known_names.get(self.family)
+        if known_for_family is not None and self.name not in known_for_family:
+            raise ValueError(
+                f"unknown {self.family!r} model {self.name!r}; known: {sorted(known_for_family)}"
+            )
+        return self
+
+
+class AtmosphereSelection(ModelSelection):
+    """`ModelSelection` with `family` fixed to `"atmosphere"` — used by `environment.py`."""
+
+    family: Literal["atmosphere"] = "atmosphere"
+
+
+class WindSelection(ModelSelection):
+    family: Literal["wind"] = "wind"
+
+
+class GravitySelection(ModelSelection):
+    family: Literal["gravity"] = "gravity"
+
+
+class AeroSelection(ModelSelection):
+    """Used by `vehicle.py`'s `aero` field. Family name matches `models/aerodynamics/`
+    (§7), not the shorter "aero" some architecture prose uses informally."""
+
+    family: Literal["aerodynamics"] = "aerodynamics"
+
+
+class SensorSelection(ModelSelection):
+    family: Literal["sensors"] = "sensors"

@@ -1,0 +1,9 @@
+\subsection{Integration}
+\label{sec:numerical:integration}
+
+\restodo{Document the integration scheme behind \texttt{src/rocket\_physics/numerics/} (Seam 2):
+the fixed-step, ensemble-vectorised RK4 production adapter (\texttt{rk4.py}) and the
+\texttt{solve\_ivp} verification adapter (\texttt{scipy\_ivp.py}) behind one \texttt{Integrator}
+protocol (D2, \S9), plus zero-crossing event detection and bisection refinement
+(\texttt{events.py}). \texttt{tests/properties/test\_order.py} is the convergence-order check
+this section's derivation feeds.}

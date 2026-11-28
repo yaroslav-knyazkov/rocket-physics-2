@@ -1,0 +1,10 @@
+\subsection{Mass}
+\label{model:mass}
+
+\restodo{Derive the mass models (linear burn, mass-from-thrust-curve) and label each equation
+\texttt{eq:mass:<name>} so \texttt{tools/check\_model\_docs.py} can verify
+\texttt{src/rocket\_physics/models/mass/} against this section. No adapter exists yet: a
+constant/trivial mass model would mean no burn at all, so this family has no test double the way
+atmosphere/gravity/thrust/wind do (\texttt{src/rocket\_physics/models/README.md}). M1's RHS
+(\S5.4.1, \texttt{dm/dt = -\.{m}(t)}) needs the flow rate this family's \texttt{MassModel}
+protocol exposes; building \texttt{mass/linear\_burn.py} is RP-008's own call to make.}

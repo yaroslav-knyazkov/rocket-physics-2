@@ -1,0 +1,109 @@
+"""Seam 3 (§4.2): one `typing.Protocol` per physics model family, array-in/array-out, carrying
+the leading ensemble axis (D3). Adapters are PURE (L1, §4.1): no I/O, no module-level state.
+
+Two method signatures are given directly by the architecture (§4.2) and anchor the convention
+every family below follows: `AtmosphereModel.state(altitude) -> AtmosphereState` and
+`ThrustModel.thrust(t, ambient_pressure) -> float | array`.
+
+The other five families' exact method signatures (gravity, mass, wind, actuation, sensors) are
+not given an example in the architecture text — this module's choices for them are a judgment
+call, grounded in what M1's RHS (§5.4.1) actually needs where possible (gravity's scalar
+magnitude, mass's flow rate) and by analogy elsewhere (wind/actuation/sensors, none of which M1
+uses). They are an internal seam, not the public API (`api.py`, Seam 1, still unbuilt), so
+revising a shape here is cheap — flagged in the RP-006 report for the architect to confirm."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Protocol, runtime_checkable
+
+import numpy as np
+
+
+@dataclass(frozen=True)
+class AtmosphereState:
+    """`density` only, for now (§4.2's own example) — a real ISA/table adapter (RP-006+ later
+    work) may carry more (pressure, temperature); this is the minimal shape every adapter must
+    be able to fill."""
+
+    density: np.ndarray
+
+
+@runtime_checkable
+class AtmosphereModel(Protocol):
+    def state(self, altitude: np.ndarray) -> AtmosphereState: ...
+
+
+@runtime_checkable
+class GravityModel(Protocol):
+    """M1's RHS uses gravity as a scalar magnitude (`g` in `dV/dt = (T-D)/m - g*sin(theta)`,
+    §5.4.1), not a vector — `magnitude(altitude)` is this seam's judgment-call signature."""
+
+    def magnitude(self, altitude: np.ndarray) -> np.ndarray: ...
+
+
+@dataclass(frozen=True)
+class FlowState:
+    """The inputs an `AeroModel` needs to compute coefficients: Mach number and angle of
+    attack, both array-shaped over the ensemble axis. M1 (§5.4.1) is zero-lift/zero-AoA by
+    construction and does not use this family at all; no adapter exists for it yet."""
+
+    mach: np.ndarray
+    angle_of_attack: np.ndarray
+
+
+@dataclass(frozen=True)
+class ControlState:
+    """Actuator positions (e.g. airbrake extension) an `AeroModel` may need. Empty/unused
+    until an actuation-dependent aero adapter exists."""
+
+    values: dict[str, np.ndarray]
+
+
+@dataclass(frozen=True)
+class AeroCoefficients:
+    drag: np.ndarray
+    lift: np.ndarray
+
+
+@runtime_checkable
+class AeroModel(Protocol):
+    def coefficients(self, flow: FlowState, controls: ControlState) -> AeroCoefficients: ...
+
+
+@runtime_checkable
+class ThrustModel(Protocol):
+    def thrust(self, t: np.ndarray, ambient_pressure: np.ndarray) -> np.ndarray: ...
+
+
+@runtime_checkable
+class MassModel(Protocol):
+    """M1's RHS needs the mass *flow rate* (`dm/dt = -mdot(t)`, §5.4.1) — mass itself is a
+    state-vector component (`types/state.py`), not something queried from a model."""
+
+    def flow_rate(self, t: np.ndarray) -> np.ndarray: ...
+
+
+@runtime_checkable
+class WindModel(Protocol):
+    """Unused by M1 (no side force by construction, §5.4.1); kept for M2+. `velocity` returns
+    a wind-speed-like array; the exact component breakdown is a later ticket's call."""
+
+    def velocity(self, altitude: np.ndarray, t: np.ndarray) -> np.ndarray: ...
+
+
+@runtime_checkable
+class ActuationModel(Protocol):
+    """Unused by M1. `command` is the requested actuator value (e.g. airbrake extension
+    fraction); `deflection` is what the actuator actually achieves (e.g. after a lag, RP-006+
+    `first_order_lag.py`)."""
+
+    def deflection(self, t: np.ndarray, command: np.ndarray) -> np.ndarray: ...
+
+
+@runtime_checkable
+class SensorModel(Protocol):
+    """Unused by M1. `measure` maps a true physical quantity to what a sensor reports (ideal:
+    identity; noisy: `+ Generator`-sourced noise, I3)."""
+
+    def measure(self, true_value: np.ndarray) -> np.ndarray: ...
