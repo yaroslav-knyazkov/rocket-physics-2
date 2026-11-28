@@ -1,18 +1,18 @@
 """The docs <-> code checker (§8.4, RP-007): three both-directions assertions between
 `src/rocket_physics/models/` and `docs/models/`.
 
-Registered under the `docs` marker (excluded from the default run, per `pyproject.toml`'s
-`addopts`) -- §12 item 7 (blocking vs advisory) is still the user's call; run explicitly with
-`pytest -m docs`. The real-tree tests at the bottom are the ones that actually gate anything;
-the rest are unit tests of the detector functions against synthetic `tmp_path` fixtures, the
-same split `tests/test_layering.py` uses.
+**Blocking** (user decision, 2026-11-28): runs as part of the default `pytest` invocation like
+any other test -- no `pytestmark`/marker filtering here, and no selective `-m docs` run either;
+`pyproject.toml`'s `docs` marker entry is unused, kept only for a possible future opt-in suite.
+The real-tree tests at the bottom are the ones that actually gate anything; the rest are unit
+tests of the detector functions against synthetic `tmp_path` fixtures, the same split
+`tests/test_layering.py` uses.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
-import pytest
 from check_model_docs import (
     ModelDocsReport,
     check_model_docs,
@@ -22,8 +22,6 @@ from check_model_docs import (
     model_family_docs_in_tex,
     simtodo_marked_eq_labels,
 )
-
-pytestmark = pytest.mark.docs
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SRC_ROOT = REPO_ROOT / "src" / "rocket_physics"

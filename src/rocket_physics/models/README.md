@@ -10,7 +10,7 @@ code package below is checked against its LaTeX counterpart by `tools/check_mode
 | Gravity | `models/gravity/` | `docs/models/gravity.tex` | `tests/unit/models/test_gravity_constant.py` | `constant.py` (constant magnitude) |
 | Aerodynamics | `models/aerodynamics/` | `docs/models/aerodynamics.tex` | — | none yet (M1 is zero-lift by construction, §5.4.1) |
 | Thrust | `models/thrust/` | `docs/models/thrust.tex` | `tests/unit/models/test_thrust_constant.py` | `constant.py` (constant thrust) |
-| Mass | `models/mass/` | `docs/models/mass.tex` | — | none yet |
+| Mass | `models/mass/` | `docs/models/mass.tex` | `tests/unit/models/test_mass_linear_burn.py` | `linear_burn.py` (constant flow rate for the burn duration, RP-008) -- **not** in `register_builtin_adapters` (see below) |
 | Wind | `models/wind/` | `docs/models/wind.tex` | `tests/unit/models/test_wind_zero.py` | `zero.py` (no wind) |
 | Actuation | `models/actuation/` | `docs/models/actuation.tex` | — | none yet |
 | Sensors | `models/sensors/` | `docs/models/sensors.tex` | — | none yet |
@@ -20,9 +20,14 @@ adapter exists for it yet. `registry.py` is the `family -> {name -> ModelInfo}` 
 `register_builtin_adapters()` populates it with exactly the four trivial adapters above —
 nothing is auto-discovered by scanning the filesystem (§6.2).
 
-Mass and aerodynamics have a protocol but no adapter in this round even though M1 (RP-008) needs
-mass depletion and drag: a "trivial/constant" shape does not fit either (a constant mass model
-would mean no burn at all; a constant aero model would need to decide a drag coefficient this
-ticket has no basis for). Building `mass/linear_burn.py` and whatever M1's aerodynamics needs is
-RP-008's own call to make when it gets there — flagged in the RP-006 report as a boundary this
-ticket could not resolve on its own.
+Mass and aerodynamics had a protocol but no adapter after RP-006, even though M1 (RP-008) needs
+mass depletion and drag: a "trivial/constant" shape did not fit either (a constant mass model
+would mean no burn at all; a constant aero model would need to decide a drag coefficient that
+round had no basis for). RP-008 resolved the mass half by building `mass/linear_burn.py` — not
+registered in `register_builtin_adapters` (that function's own test locks it to exactly the four
+original trivial entries), since `Motor` has no `ModelSelection` field for the mass family either
+(`simulations/flight.py` builds the adapter directly from `Motor.propellant_mass`/`burn_time`,
+the same way it reads thrust directly from `Motor.thrust_curve`). Aerodynamics is still
+unresolved: M1's own acceptance tests only ever exercise `D=0`, so RP-008 left drag hard-coded
+to zero in `simulations/flight.py` rather than inventing a drag coefficient with no basis —
+`register_model` (`api.py`, §6.2) is how a real aero adapter plugs in once one exists.

@@ -24,11 +24,16 @@ requires = ["uv_build>=0.12.17,<0.13.0"]
 build-backend = "uv_build"
 
 [tool.pytest.ini_options]
-# perf/crosscheck/validation/docs are opt-in marker suites, excluded from the default run.
+# perf/crosscheck/validation are opt-in marker suites, excluded from the default run.
+# tests/test_model_docs.py (the LaTeX <-> code label checker, §8.4) used to be a fourth such
+# suite under a "docs" marker; the user decided 2026-11-28 that it is blocking, not advisory, so
+# it now carries no marker at all and simply runs as part of the default suite like any other
+# test. The "docs" marker entry below is unused (no test currently carries it) -- left
+# registered rather than deleted in case a future docs-only opt-in suite wants it.
 # --import-mode=importlib: §7 plans many sibling tests/ subdirectories without __init__.py
 # (unit/, analytic/, properties/, regression/, crosscheck_v1/, validation/fx27/, perf/); the
 # default "prepend" mode collides the moment two of them hold a same-named test_*.py file.
-addopts = "-m 'not perf and not crosscheck and not validation and not docs' --strict-markers --import-mode=importlib"
+addopts = "-m 'not perf and not crosscheck and not validation' --strict-markers --import-mode=importlib"
 # importlib mode does not add directories to sys.path (that's the point); tests/tolerances.py
 # and tools/layers.py are shared modules test files import directly (`from tolerances import
 # ...`, `from layers import ...`), so their directories are added explicitly here rather than
@@ -38,7 +43,7 @@ markers = [
     "perf: performance budget tests (tests/perf/), excluded by default",
     "crosscheck: differential tests against rocket-physics v1 (tests/crosscheck_v1/), excluded by default",
     "validation: real fx27 reference-data validation tests (tests/validation/fx27/), excluded by default",
-    "docs: LaTeX <-> code label consistency tests, excluded by default",
+    "docs: reserved for a future opt-in docs-only suite -- unused: tests/test_model_docs.py (§8.4) is blocking and carries no marker, per the 2026-11-28 user decision",
 ]
 testpaths = ["tests"]
 

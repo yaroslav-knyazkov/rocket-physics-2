@@ -32,8 +32,7 @@ LAYER_OF_MODULE: dict[str, int] = {
     "simulations": 3,
     "optimizations": 3,
     "metrics": 3,
-    # "api": 4,  intentionally absent until RP-008 creates api.py — adding the entry ahead of
-    # the file would defeat the "fails loudly" guarantee this table exists to provide.
+    "api": 4,  # RP-008 creates api.py — Seam 1, the only module a non-core caller may import.
     "loaders": 5,
     "presentation": 5,
 }

@@ -1,0 +1,33 @@
+"""`dynamics/frames.py` -- L2: ENU / body / rail frame definitions and transforms (§7).
+
+M1 (§5.4.1) needs exactly one frame fact: the rail's own orientation gives the vehicle's
+*initial* flight-path angle and heading, because M1's attitude already equals its velocity
+direction from the first instant (alpha identically zero by construction) -- there is no
+separate rail-constrained attitude phase for this model (that is an M2 feature, §5.4's M2 row:
+"rail-constrained launch becomes expressible here too", implying it is not yet expressible in
+M1). `Site.rail_elevation`/`rail_azimuth` (degrees, `config/site.py`) and M1's own `theta`/`psi`
+(radians, §5.4.1) use the same physical convention -- both measure "how far above the horizontal"
+and "compass heading" -- so converting between them is a unit conversion, not a model, and that
+is the whole of what this module does for M1.
+
+Body-frame axes and a full rail-to-ENU rotation matrix are M2+ scope (`rhs_planar.py`,
+`rhs_6dof.py` need a real attitude to rotate); not built here.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+
+def rail_elevation_to_flight_path_angle(rail_elevation_deg: float) -> float:
+    """`Site.rail_elevation` (degrees above horizontal, 0-90) -> M1's `theta0` (radians,
+    §5.4.1). Exact: 90 degrees (vertical rail) gives `theta0 = pi/2`; 0 degrees (horizontal)
+    gives `theta0 = 0`."""
+    return float(np.deg2rad(rail_elevation_deg))
+
+
+def rail_azimuth_to_heading(rail_azimuth_deg: float) -> float:
+    """`Site.rail_azimuth` (degrees, compass bearing 0-360) -> M1's `psi0` (radians, §5.4.1).
+    M1 (`d=3`) holds `psi` constant at this value for the whole flight: no side force means
+    heading never changes (§5.4.1's `dpsi/dt = 0`)."""
+    return float(np.deg2rad(rail_azimuth_deg))

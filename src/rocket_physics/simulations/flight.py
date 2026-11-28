@@ -1,0 +1,220 @@
+"""`simulations/flight.py` -- L3: one nominal flight (§7). `run_flight` is the pure integration
+point ("the thinnest path through every layer", RP-008): model callables + initial state + step
+grid in, a `SimulationResult` out -- it returns, it never writes (I2).
+
+`run_flight_from_scenario` is the thin Scenario-resolution wrapper `simulations/registry.py`
+registers as `"flight"`: it resolves a validated `Scenario` and a `ModelRegistry` into the
+callables/initial-state `run_flight` needs, so the pure core above never has to know about
+`config/` or the registry at all. `api.py` only validates and dispatches (§6.2) -- all the
+Scenario-translation judgment calls below belong to RP-008, not to `config/`'s existing schema
+(out of this ticket's module boundary), and are called out individually:
+
+- **`d` and `n_members` have no `Scenario` field.** Neither RP-004's `Scenario` nor any of its
+  sub-models carries a spatial-dimension or ensemble-size knob. `run_flight_from_scenario` takes
+  them as explicit keyword arguments (`d=3`, `n_members=1` by default) -- a forward note for a
+  later ticket to add properly to the schema, not a silent omission.
+- **Initial conditions are derived from the Scenario, not a free input.** A real flight starts at
+  ignition: `V0=0`, `h0=Site.elevation`, `mass0=Vehicle.dry_mass+Motor.propellant_mass`,
+  `theta0`/`psi0` from `Site.rail_elevation`/`rail_azimuth` (`dynamics/frames.py`). This also
+  means every Scenario-driven run starts exactly at the `V->0` singularity `rhs_point.py` must
+  guard -- not a corner case, the normal case.
+- **Thrust comes from `Motor.thrust_curve` directly, not the model registry.** `Motor` has no
+  `ModelSelection` field for a thrust family (unlike `Environment.atmosphere/wind/gravity`), so
+  there is nothing to resolve against `models.registry`'s `"thrust"` entries here -- those exist
+  for direct/standalone use (e.g. `tests/analytic/test_vacuum_ballistic.py`), independently of
+  any `Scenario`. Only `kind="samples"` is supported (linear interpolation over the given
+  samples); `kind="named"` is meant to already be resolved to `"samples"` by `loaders/` before
+  the config is built (`config/motor.py`'s own docstring), so reaching this function with
+  `"named"` is caller misuse and raises `ModelError`.
+- **Mass flow comes from `models/mass/linear_burn.py`, built directly from `Motor`** (same
+  reasoning as thrust: no `ModelSelection` field exists for the mass family either).
+- **Drag is always zero.** No aerodynamics adapter is registered (`models/README.md`: "none
+  yet"), and `Vehicle.aero`'s selection is accepted but never resolved against the registry for
+  this reason -- M1 is zero-lift by construction (§5.4.1) and this package has no drag source to
+  call yet either. A real aero adapter plugs in here once one exists (`register_model`, §6.2).
+- **`Environment.gravity` is the only family actually resolved against `models.registry`.**
+  `Environment.wind` and `Control.sensor` are validated (shape-only) but never looked up or used
+  -- M1 has no side force and no control/actuation (§5.4.1).
+- **Flight duration is a fixed, generous constant**, not derived from an apogee/ground-impact
+  event (no event-based "run until X" exists at this layer, §4.2 -- `FixedStepRK4` always
+  integrates the whole supplied grid). Good enough for `api.run_simulation` to be wired up and
+  functional; a real duration estimate is a later ticket's job.
+
+All of the above are RP-008's own judgment calls (the ticket's module boundary excludes
+`config/`), flagged in its report rather than reconciled silently.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from typing import Any
+
+import numpy as np
+
+import rocket_physics
+from rocket_physics.config.motor import ThrustCurveSpec
+from rocket_physics.config.scenario import Scenario
+from rocket_physics.config.schema_version import CURRENT_SCHEMA_VERSION
+from rocket_physics.dynamics.frames import (
+    rail_azimuth_to_heading,
+    rail_elevation_to_flight_path_angle,
+)
+from rocket_physics.dynamics.rhs_point import DEFAULT_V_EPS, ModelOutput, make_point_mass_rhs
+from rocket_physics.errors import ModelError
+from rocket_physics.metrics import flight as flight_metrics
+from rocket_physics.models.mass.linear_burn import LinearBurnMass, LinearBurnMassConfig
+from rocket_physics.models.registry import ModelRegistry
+from rocket_physics.numerics.grid import make_step_grid
+from rocket_physics.numerics.rk4 import FixedStepRK4
+from rocket_physics.progress import NullSink, ProgressSink
+from rocket_physics.types.results import Provenance, SimulationResult
+from rocket_physics.types.state import State, point_state
+from rocket_physics.types.trajectory import EventLog, Trajectory
+
+#: A fixed, generous flight-duration ceiling for `run_flight_from_scenario` -- see this module's
+#: own docstring ("Flight duration is a fixed, generous constant").
+DEFAULT_FLIGHT_DURATION_S = 120.0
+
+
+def run_flight(
+    layout: State,
+    y0: np.ndarray,
+    t_grid: np.ndarray,
+    *,
+    gravity_magnitude: Callable[[np.ndarray], np.ndarray],
+    thrust: Callable[[float], ModelOutput],
+    drag: Callable[[float, np.ndarray], ModelOutput],
+    mass_flow_rate: Callable[[Any], ModelOutput],
+    rail_length: float | None = None,
+    model_selection: Mapping[str, str] | None = None,
+    seed: int = 0,
+    schema_version: int = CURRENT_SCHEMA_VERSION,
+    integrator_name: str = "FixedStepRK4",
+    v_eps: float = DEFAULT_V_EPS,
+    progress: ProgressSink | None = None,
+) -> SimulationResult:
+    """The pure integration point: assemble M1's RHS (`dynamics/rhs_point.py`), integrate it
+    with `FixedStepRK4`, and package the result (§5.2). `rail_exit_speed` is only computed (and
+    only appears in `.metrics`) when `rail_length` is given -- the other two metrics (`apogee`,
+    `apogee_time`) are always meaningful and always present."""
+    progress_sink = progress or NullSink()
+
+    rhs = make_point_mass_rhs(
+        layout,
+        gravity_magnitude=gravity_magnitude,
+        thrust=thrust,
+        drag=drag,
+        mass_flow_rate=mass_flow_rate,
+        v_eps=v_eps,
+    )
+    integrator_result = FixedStepRK4().integrate(rhs, y0, t_grid)
+    trajectory = Trajectory(t=integrator_result.t, y=integrator_result.y, layout=layout)
+    progress_sink.on_step(1.0, "flight complete")
+
+    metrics: dict[str, float] = {
+        "apogee": float(np.max(flight_metrics.apogee(trajectory))),
+        "apogee_time": float(np.max(flight_metrics.apogee_time(trajectory))),
+    }
+    if rail_length is not None:
+        metrics["rail_exit_speed"] = float(
+            np.max(flight_metrics.rail_exit_speed(trajectory, rail_length))
+        )
+
+    step_size = float(t_grid[1] - t_grid[0]) if t_grid.shape[0] > 1 else 0.0
+    provenance = Provenance(
+        package_version=rocket_physics.__version__,
+        # §10 wants `git describe`; shelling out to git from a pure L3 function would be exactly
+        # the kind of impure, out-of-process call Seam 4 exists to keep out of this layer -- a
+        # later ticket supplies it from the caller's own environment, not from in here.
+        git_describe="unknown",
+        schema_version=schema_version,
+        seed=seed,
+        model_selection=dict(model_selection) if model_selection else {},
+        integrator_name=integrator_name,
+        step_size=step_size,
+    )
+
+    return SimulationResult(
+        trajectory=trajectory,
+        events=EventLog(),
+        metrics=metrics,
+        config_echo={},
+        provenance=provenance,
+    )
+
+
+def _thrust_from_curve(thrust_curve: ThrustCurveSpec) -> Callable[[float], np.ndarray]:
+    """`Motor.thrust_curve` -> a `thrust(t)` callable, by linear interpolation over the given
+    samples. See this module's own docstring for why this reads `Motor.thrust_curve` directly
+    rather than going through `models.registry`'s `"thrust"` family."""
+    if thrust_curve.kind != "samples":
+        raise ModelError(
+            "run_flight_from_scenario: motor.thrust_curve.kind must be 'samples' here -- "
+            "'named' curves are meant to already be resolved by loaders/ before the config is "
+            "built (config/motor.py's own docstring)"
+        )
+    t_samples = np.asarray(thrust_curve.t, dtype=float)
+    f_samples = np.asarray(thrust_curve.F, dtype=float)
+    return lambda t: np.asarray(np.interp(t, t_samples, f_samples))
+
+
+def run_flight_from_scenario(
+    scenario: Scenario,
+    registry: ModelRegistry,
+    progress: ProgressSink | None = None,
+    *,
+    d: int = 3,
+    n_members: int = 1,
+    flight_duration_s: float = DEFAULT_FLIGHT_DURATION_S,
+) -> SimulationResult:
+    """Resolve a validated `Scenario` (plus the real `ModelRegistry`) into `run_flight`'s inputs
+    and run it. This is what `simulations/registry.py` registers as the `"flight"` entry's
+    `run` callable, and so what `api.run_simulation("flight", ...)` ultimately calls. See this
+    module's own docstring for the judgment calls behind every resolution choice below."""
+    layout = point_state(d=d)
+
+    gravity_entry = registry.get("gravity", scenario.environment.gravity.name)
+    gravity_adapter = gravity_entry.factory(
+        gravity_entry.config_model(**scenario.environment.gravity.params)
+    )
+
+    mass_flow_fn = LinearBurnMass(
+        LinearBurnMassConfig(
+            propellant_mass_kg=scenario.motor.propellant_mass,
+            burn_time_s=scenario.motor.burn_time,
+        )
+    ).flow_rate
+
+    y0 = np.zeros((n_members, layout.n_state))
+    y0[:, layout.slices["h"]] = scenario.site.elevation
+    y0[:, layout.slices["V"]] = 0.0  # ignition: V=0 -- exactly the rhs_point.py V->0 singularity
+    y0[:, layout.slices["mass"]] = scenario.vehicle.dry_mass + scenario.motor.propellant_mass
+    if d >= 2:
+        y0[:, layout.slices["theta"]] = rail_elevation_to_flight_path_angle(
+            scenario.site.rail_elevation
+        )
+    if d == 3:
+        y0[:, layout.slices["psi"]] = rail_azimuth_to_heading(scenario.site.rail_azimuth)
+
+    t_grid = make_step_grid(
+        0.0,
+        flight_duration_s,
+        max_step=scenario.integration.max_step,
+        control_sample_rate_hz=scenario.integration.control_sample_rate_hz,
+    )
+
+    return run_flight(
+        layout,
+        y0,
+        t_grid,
+        gravity_magnitude=gravity_adapter.magnitude,
+        thrust=_thrust_from_curve(scenario.motor.thrust_curve),
+        drag=lambda t, v: 0.0,  # no aerodynamics adapter exists yet, see module docstring
+        mass_flow_rate=mass_flow_fn,
+        rail_length=scenario.site.rail_length,
+        model_selection={"gravity": scenario.environment.gravity.name},
+        seed=scenario.seed,
+        schema_version=scenario.schema_version,
+        v_eps=DEFAULT_V_EPS,
+        progress=progress,
+    )
