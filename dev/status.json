@@ -12,7 +12,7 @@
       "id": 1,
       "name": "Core API, driven by the fx27 project",
       "status": "in_progress",
-      "next": "developer: RP-001 (repo/package skeleton) then RP-008 (M1 point-mass, gravity-turn). RP-009/010/011/012 are DEFERRED, do not start without explicit user go-ahead.",
+      "next": "developer: finish RP-007 (6 remaining LaTeX model stubs, docs skeleton, docs<->code checker) then RP-008 (M1 point-mass, gravity-turn). RP-001-006 done, 190 tests passing. RP-009/010/011/012 remain DEFERRED, do not start without explicit user go-ahead.",
       "pending_approvals": []
     }
   ],
