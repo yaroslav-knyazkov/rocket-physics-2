@@ -1,21 +1,32 @@
 """simulations/flight.py: `run_flight` -- the pure integration-point core (§7, RP-008). Returns
 a `SimulationResult`; never writes (I2). Seam under test: `run_flight(layout, y0, t_grid, ...)`
-taking already-resolved model callables -- `simulations.flight.run_flight_from_scenario` (one
-layer up, exercised by `tests/unit/test_api.py`) is what resolves a `Scenario` into these.
+taking already-resolved model callables. The second half of this file tests the other seam one
+layer up, `run_flight_from_scenario(scenario, registry, ...)` -- the Scenario-translation logic
+(theta0/psi0/mass0, rail_length->rail_exit_speed, named-thrust-curve error path) that DEF-1
+(`dev/docs/qa-report-stage1.md`) flagged as covered only incidentally, through
+`tests/unit/test_api.py`'s one happy-path end-to-end test.
 """
 
 from __future__ import annotations
 
 import json
 import math
+import tomllib
+from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
 
-from rocket_physics.simulations.flight import run_flight
+from rocket_physics.config.scenario import Scenario
+from rocket_physics.errors import ModelError
+from rocket_physics.models.registry import ModelRegistry, register_builtin_adapters
+from rocket_physics.simulations.flight import run_flight, run_flight_from_scenario
 from rocket_physics.types.state import point_state
 
 G = 9.80665
+
+DEMO_ROCKET_TOML = Path(__file__).resolve().parent.parent.parent / "data" / "demo_rocket.toml"
 
 
 def _zero_thrust_drag_vacuum_kwargs(**overrides):
@@ -123,3 +134,71 @@ def test_d1_d2_d3_agree_on_altitude_and_speed_for_a_purely_vertical_scenario() -
     np.testing.assert_allclose(h1, h3, atol=1e-9)
     np.testing.assert_allclose(v1, v2, atol=1e-9)
     np.testing.assert_allclose(v1, v3, atol=1e-9)
+
+
+# -- `run_flight_from_scenario`: Scenario -> initial-state translation (DEF-1) ------------------
+
+
+def _load_demo_rocket_data() -> dict[str, Any]:
+    return tomllib.loads(DEMO_ROCKET_TOML.read_text(encoding="utf-8"))
+
+
+def _demo_scenario_from(data: dict[str, Any]) -> Scenario:
+    return Scenario.validate(data)
+
+
+def _builtin_registry() -> ModelRegistry:
+    registry = ModelRegistry()
+    register_builtin_adapters(registry)
+    return registry
+
+
+def test_run_flight_from_scenario_derives_theta0_psi0_mass0_from_the_scenario() -> None:
+    data = _load_demo_rocket_data()
+    scenario = _demo_scenario_from(data)
+    layout = point_state(d=3)
+
+    result = run_flight_from_scenario(
+        scenario, _builtin_registry(), d=3, flight_duration_s=1.0
+    )
+    y0 = result.trajectory.y[0, 0, :]
+
+    # rail_elevation=85 deg, rail_azimuth=90 deg, dry_mass=5.0 + propellant_mass=0.5 (fixture).
+    assert y0[layout.slices["theta"]][0] == pytest.approx(math.radians(85.0))
+    assert y0[layout.slices["psi"]][0] == pytest.approx(math.radians(90.0))
+    assert y0[layout.slices["mass"]][0] == pytest.approx(5.5)
+    assert y0[layout.slices["h"]][0] == pytest.approx(100.0)  # site.elevation
+    assert y0[layout.slices["V"]][0] == pytest.approx(0.0)  # ignition
+
+
+def test_run_flight_from_scenario_omits_psi0_for_d2_but_still_sets_theta0() -> None:
+    data = _load_demo_rocket_data()
+    scenario = _demo_scenario_from(data)
+    layout = point_state(d=2)
+
+    result = run_flight_from_scenario(
+        scenario, _builtin_registry(), d=2, flight_duration_s=1.0
+    )
+    y0 = result.trajectory.y[0, 0, :]
+
+    assert y0[layout.slices["theta"]][0] == pytest.approx(math.radians(85.0))
+    assert "psi" not in layout.slices
+
+
+def test_run_flight_from_scenario_includes_rail_exit_speed_from_site_rail_length() -> None:
+    data = _load_demo_rocket_data()
+    scenario = _demo_scenario_from(data)
+    assert scenario.site.rail_length == pytest.approx(3.0)  # fixture precondition
+
+    result = run_flight_from_scenario(scenario, _builtin_registry(), flight_duration_s=1.0)
+
+    assert "rail_exit_speed" in result.metrics
+
+
+def test_run_flight_from_scenario_raises_model_error_on_a_named_thrust_curve() -> None:
+    data = _load_demo_rocket_data()
+    data["motor"]["thrust_curve"] = {"kind": "named", "name": "some-motor-that-does-not-resolve"}
+    scenario = _demo_scenario_from(data)
+
+    with pytest.raises(ModelError):
+        run_flight_from_scenario(scenario, _builtin_registry(), flight_duration_s=1.0)
