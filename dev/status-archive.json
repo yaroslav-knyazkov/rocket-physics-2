@@ -1,0 +1,14 @@
+{
+  "stages": [
+    {
+      "id": 1,
+      "name": "Core API, driven by the fx27 project",
+      "status": "done",
+      "next": "Stage 1 closed (RP-001-008 done, QA passed 279/279, README refreshed). RP-009 (fx27 validation), RP-010/011/012 (M2/M3 models), any GUI/CLI work: DEFERRED -- do not start without explicit user go-ahead. security module stays deferred until deploy/network exposure.",
+      "pending_approvals": []
+    }
+  ],
+  "decisions": [],
+  "legacy_keys": {},
+  "generated": "2026-11-28"
+}
