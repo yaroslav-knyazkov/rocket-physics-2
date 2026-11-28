@@ -30,9 +30,10 @@ build-backend = "uv_build"
 # default "prepend" mode collides the moment two of them hold a same-named test_*.py file.
 addopts = "-m 'not perf and not crosscheck and not validation and not docs' --strict-markers --import-mode=importlib"
 # importlib mode does not add directories to sys.path (that's the point); tests/tolerances.py
-# is a shared module every test file imports directly (`from tolerances import ...`), so its
-# directory is added explicitly here rather than falling back to prepend-mode sys.path tricks.
-pythonpath = ["tests"]
+# and tools/layers.py are shared modules test files import directly (`from tolerances import
+# ...`, `from layers import ...`), so their directories are added explicitly here rather than
+# falling back to prepend-mode sys.path tricks.
+pythonpath = ["tests", "tools"]
 markers = [
     "perf: performance budget tests (tests/perf/), excluded by default",
     "crosscheck: differential tests against rocket-physics v1 (tests/crosscheck_v1/), excluded by default",

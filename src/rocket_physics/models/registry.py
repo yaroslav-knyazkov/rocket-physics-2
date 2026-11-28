@@ -1,0 +1,111 @@
+"""`family -> {name -> ModelInfo}` (§6.2), the mechanism `api.list_models()` (RP-008, Seam 1)
+will wrap directly.
+
+Populated by **explicit imports only — no filesystem scanning**, and importing this module has
+**no module-level side effects** (§6.2): merely `import`ing `rocket_physics.models.registry`
+leaves every registry empty. `register_builtin_adapters` is the explicit opt-in a caller invokes
+to populate one with this package's own trivial test adapters.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
+
+import pydantic
+
+from rocket_physics.errors import ConfigError
+
+
+@dataclass(frozen=True)
+class ModelInfo:
+    """One registry entry: `name`/`title`/`docs_label` for the catalogue (§6.2), the pydantic
+    `config_model` a caller validates input against, and the `factory` that turns a validated
+    config instance into a working adapter."""
+
+    family: str
+    name: str
+    title: str
+    docs_label: str
+    config_model: type[pydantic.BaseModel]
+    factory: Callable[[Any], Any]
+
+
+class ModelRegistry:
+    """Stateless apart from its own entries (I4-adjacent: a registry is bookkeeping, not a
+    model) — `register`/`get`/`list`, nothing else."""
+
+    def __init__(self) -> None:
+        self._entries: dict[str, dict[str, ModelInfo]] = {}
+
+    def register(self, entry: ModelInfo) -> None:
+        family_entries = self._entries.setdefault(entry.family, {})
+        if entry.name in family_entries:
+            raise ConfigError(f"a model is already registered as {entry.family}.{entry.name!r}")
+        family_entries[entry.name] = entry
+
+    def get(self, family: str, name: str) -> ModelInfo:
+        try:
+            return self._entries[family][name]
+        except KeyError as exc:
+            raise ConfigError(f"no model registered for {family}.{name!r}") from exc
+
+    def list(self, family: str | None = None) -> list[ModelInfo]:
+        if family is None:
+            return [entry for entries in self._entries.values() for entry in entries.values()]
+        return list(self._entries.get(family, {}).values())
+
+
+def register_builtin_adapters(registry: ModelRegistry) -> None:
+    """Explicitly imports and registers this package's four trivial test adapters (RP-006): no
+    filesystem scanning, and nothing here runs unless a caller invokes this function — merely
+    importing `rocket_physics.models.registry` does not populate anything (§6.2)."""
+    from rocket_physics.models.atmosphere.constant import (
+        ConstantAtmosphere,
+        ConstantAtmosphereConfig,
+    )
+    from rocket_physics.models.gravity.constant import ConstantGravity, ConstantGravityConfig
+    from rocket_physics.models.thrust.constant import ConstantThrust, ConstantThrustConfig
+    from rocket_physics.models.wind.zero import ZeroWind, ZeroWindConfig
+
+    registry.register(
+        ModelInfo(
+            family="atmosphere",
+            name="constant",
+            title="Constant density",
+            docs_label="model:atmosphere",
+            config_model=ConstantAtmosphereConfig,
+            factory=ConstantAtmosphere,
+        )
+    )
+    registry.register(
+        ModelInfo(
+            family="wind",
+            name="zero",
+            title="No wind",
+            docs_label="model:wind",
+            config_model=ZeroWindConfig,
+            factory=ZeroWind,
+        )
+    )
+    registry.register(
+        ModelInfo(
+            family="thrust",
+            name="constant",
+            title="Constant thrust",
+            docs_label="model:thrust",
+            config_model=ConstantThrustConfig,
+            factory=ConstantThrust,
+        )
+    )
+    registry.register(
+        ModelInfo(
+            family="gravity",
+            name="constant",
+            title="Constant gravity",
+            docs_label="model:gravity",
+            config_model=ConstantGravityConfig,
+            factory=ConstantGravity,
+        )
+    )

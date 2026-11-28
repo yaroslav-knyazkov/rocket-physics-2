@@ -1,0 +1,49 @@
+"""`Scenario` (§5.1): the top-level config aggregate — `vehicle`, `motor`, `site`,
+`environment`, `control`, `dynamics`, `integration`, `seed`, `schema_version`.
+
+`dynamics` uses the **corrected** point/planar/6dof naming (§5.4.1's `State.kind`, `types/
+state.py`), not §5.1's own "3DOF | frozen-attitude | 6DOF" wording — that wording predates the
+architecture's own M1 correction and does not match the layout kinds RP-003 actually built.
+Flagged as a judgment call in the RP-004 report.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Literal
+
+import pydantic
+
+from rocket_physics.config._base import ConfigModel
+from rocket_physics.config.control import ControlSpec
+from rocket_physics.config.environment import Environment
+from rocket_physics.config.motor import Motor
+from rocket_physics.config.schema_version import CURRENT_SCHEMA_VERSION
+from rocket_physics.config.site import Site
+from rocket_physics.config.vehicle import Vehicle
+
+
+class IntegrationSpec(ConfigModel):
+    """Numerics parameters a `Scenario` carries declaratively (§4.2 Seam 2) — `numerics/grid.py`
+    and `numerics/rk4.py` (RP-005) are the consumers of these exact names."""
+
+    max_step: float = pydantic.Field(gt=0.0)
+    control_sample_rate_hz: float | None = pydantic.Field(default=None, gt=0.0)
+    event_time_tolerance_s: float = pydantic.Field(default=1e-6, gt=0.0)
+
+
+class Scenario(ConfigModel):
+    vehicle: Vehicle
+    motor: Motor
+    site: Site
+    environment: Environment
+    control: ControlSpec
+    dynamics: Literal["point", "planar", "6dof"]
+    integration: IntegrationSpec
+    seed: int = pydantic.Field(ge=0)
+    schema_version: int = CURRENT_SCHEMA_VERSION
+
+    @classmethod
+    def json_schema(cls) -> dict[str, Any]:
+        """For the §6.2 catalogue (`api.list_simulations()` et al., Seam 1, RP-008): a plain
+        JSON Schema dict, not a pydantic-specific object."""
+        return cls.model_json_schema()

@@ -1,0 +1,61 @@
+# Generic test fixture (RP-004): round numbers, an invented small single-stage rocket. No
+# project-specific material — real reference data belongs under tests/validation/fx27/data/
+# (RP-009, deferred). Dimensions/masses are plausible but not meant to model anything real.
+
+dynamics = "point"
+seed = 42
+schema_version = 1
+
+[vehicle]
+dry_mass = 5.0
+reference_area = 0.02
+length = 1.2
+cg_dry = 0.6
+inertia_dry = { roll = 0.01, pitch = 1.5, yaw = 1.5 }
+geometry = { nose_length = 0.3, body_length = 0.8, fin_count = 4.0 }
+
+[vehicle.aero]
+name = "constant"
+
+[motor]
+propellant_mass = 0.5
+burn_time = 2.0
+nozzle_exit_area = 0.001
+cg_offset = 0.1
+inertia_contribution = 0.0005
+
+[motor.thrust_curve]
+kind = "samples"
+t = [0.0, 0.5, 1.0, 1.5, 2.0]
+F = [100.0, 150.0, 150.0, 120.0, 0.0]
+
+[site]
+latitude = 45.0
+longitude = -71.0
+elevation = 100.0
+rail_length = 3.0
+rail_azimuth = 90.0
+rail_elevation = 85.0
+
+[environment.atmosphere]
+name = "constant"
+params = { density_kg_m3 = 1.225 }
+
+[environment.wind]
+name = "zero"
+
+[environment.gravity]
+name = "constant"
+params = { magnitude_m_s2 = 9.80665 }
+
+[control]
+law = "open-loop"
+sample_rate_hz = 10.0
+
+[control.sensor]
+name = "ideal"
+
+[integration]
+max_step = 0.01
+control_sample_rate_hz = 10.0
+event_time_tolerance_s = 0.000001
