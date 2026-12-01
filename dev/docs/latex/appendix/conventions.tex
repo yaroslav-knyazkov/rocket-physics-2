@@ -4,9 +4,11 @@
 \subsection{Conventions}
 \label{sec:appendix:conventions}
 
-\restodo{Document the frame and sign conventions \texttt{src/rocket\_physics/dynamics/frames.py}
-implements (ENU / body / rail frame definitions and transforms) and the units policy
-(\texttt{src/rocket\_physics/units.py}, SI throughout, conversions only at the I5 edge).}
+\restodo{State the frame and sign conventions in full: the local east--north--up frame used for
+translation, the body frame used for rotation, the launch-rail frame and the transforms between
+them; the sense of each angle and the sign of each moment; and the units policy -- SI throughout
+every derivation and every computed quantity, with conversions confined to whatever reads a
+configuration or writes a report.}
 
 \subsection{Notation}
 \label{sec:appendix:notation}
@@ -18,14 +20,14 @@ Three rules, binding on every section of this document:
           upright: $F_{\text{weight}}$, $F_{\text{thrust}}$, $F_{\text{aero}}$.
     \item Moments are written $M_{\text{\dots}}$, with the same subscript rule:
           $M_{\text{aero}}$, $M_{\text{thrust}}$.
-    \item Vector quantities are set bold with \texttt{\symbol{92}bm}, never with
-          \texttt{\symbol{92}vec}: $\bm{F}_{\text{thrust}}$, $\bm{v}$, $\bm{\omega}$. A
+    \item Vector quantities are set bold, never with an arrow accent:
+          $\bm{F}_{\text{thrust}}$, $\bm{v}$, $\bm{\omega}$. A
           non-bold symbol of the same name is that vector's magnitude or a scalar component of
           it -- $T = \lVert \bm{F}_{\text{thrust}} \rVert$.
 \end{enumerate}
 
-\ai{The rest of this subsection is mine rather than stated by the user, and covers the symbol
-collisions the three rules above do not settle.}
+\ai{The remaining conventions are proposals, offered for review: they settle the symbol
+collisions the three rules above leave open.}
 
 \ai{Mach number is written $\mathit{Ma}$, not $M$, because $\bm{M}$ and $M$ are moments. Pitch
 rate is $q$ and dynamic pressure is $\bar{q}$; they are told apart by the bar alone, so neither

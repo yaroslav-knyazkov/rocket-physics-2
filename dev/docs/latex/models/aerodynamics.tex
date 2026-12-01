@@ -1,10 +1,11 @@
 \subsection{Aerodynamics}
 \label{model:aerodynamics}
 
-\restodo{Derive the aerodynamic models this package implements (Barrowman-style analytic
-coefficients, a table-driven \texttt{Cd}/\texttt{Cl} lookup, and a trivial constant-coefficient
-test adapter) and label each equation \texttt{eq:aerodynamics:<name>} so
-\texttt{tools/check\_model\_docs.py} can verify \texttt{src/rocket\_physics/models/aerodynamics/}
-against this section. M1 (\texttt{dynamics/rhs\_point.py}, \S5.4.1) is zero-lift by construction
-and does not use this family at all; no adapter exists yet
-(\texttt{src/rocket\_physics/models/README.md}).}
+\restodo{Derive the aerodynamic coefficients: the Barrowman analytic treatment, which gives the
+normal-force derivative and the centre-of-pressure location from the body and fin geometry; the
+alternative of interpolating $C_D$ and $C_N$ from tabulated or wind-tunnel data as functions of
+Mach number and angle of attack; and the constant-coefficient idealisation. The centre of
+pressure obtained here is what sets the static margin and therefore the whole of the stability
+discussion in \S\ref{sec:systems-flight:m2}. Not yet used in any simulated run: the point-mass
+model is zero-lift by construction (\S\ref{sec:systems-flight:m1}) and needs only a drag
+coefficient.}

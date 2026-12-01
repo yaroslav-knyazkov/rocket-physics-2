@@ -3,7 +3,9 @@
 % header note. Until 2026-12-01 this file repeated the heading and the document had two
 % consecutive, identically titled "Analysis" sections.
 
-\restodo{Document the analysis this package supports once \texttt{src/rocket\_physics/metrics/}
-and \texttt{optimizations/} have real content: apogee targeting, airbrake sizing, motor
-selection (\texttt{optimizations/problems/}), and the dispersion/sensitivity studies M3's
-ensemble axis enables (\S5.4 M3, \S5.3).}
+\restodo{Describe the studies a computed trajectory is used for, each stated as a problem rather
+than as a procedure: targeting a required apogee, sizing an airbrake to shed a known excess of
+energy, selecting a motor against a performance envelope, and the dispersion and sensitivity
+studies that ask how far the outcome moves when wind, thrust or mass are perturbed. That last
+group presupposes the six-degree-of-freedom model (\S\ref{sec:systems-flight:m3}), since
+dispersion is driven by the vehicle's attitude response to wind.}

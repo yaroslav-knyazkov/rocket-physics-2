@@ -1,11 +1,16 @@
 \subsection{Constants}
 \label{sec:appendix:constants}
 
-\restodo{Document the physical constants in \texttt{src/rocket\_physics/constants.py} (standard
-gravity, the ISA sea-level reference values, etc.) -- this file and that module are each other's
-1:1 counterpart (\S7).}
+\restodo{Tabulate the physical constants the models use, each with its value, its units and its
+source: standard gravity, the sea-level reference density, pressure and temperature of the
+standard atmosphere, the temperature lapse rate, the specific gas constant for dry air and the
+ratio of specific heats. Distinguish the defined values from the measured ones, since only the
+latter carry an uncertainty.}
 
 \label{eq:appendix:standard-gravity}
-\restodo{Cite the standard gravity constant's source (3rd CGPM, 1901; ISO 80000-3) --
-\texttt{src/rocket\_physics/constants.py}'s \texttt{STANDARD\_GRAVITY\_M\_S2} already carries the
-\texttt{Implements:} back-reference to this label (\S8.3).}
+\restodo{Standard gravity is a defined, not a measured, quantity:
+$g_0 = 9.80665\ \text{m/s}^2$ exactly, fixed by the 3rd General Conference on Weights and
+Measures (1901) and restated in ISO 80000-3. Cite both, and state that it is a conventional
+reference value for the acceleration at the Earth's surface rather than the local acceleration
+at any particular place -- which is what the latitude-dependent gravity model
+(\S\ref{model:gravity}) is for.}

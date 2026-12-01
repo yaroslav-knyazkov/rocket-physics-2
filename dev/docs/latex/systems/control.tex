@@ -1,7 +1,12 @@
 \subsection{Control}
 \label{sec:systems-control}
 
-\restodo{Document the control systems this package implements once an actuation-dependent
-dynamics model lands (\texttt{src/rocket\_physics/models/actuation/}, \S5.4 M2+) -- e.g. an
-airbrake apogee-targeting controller. Out of scope for M1 (\S5.4.1, no actuation in the
-zero-lift gravity turn).}
+\restodo{Derive the control systems the vehicle carries, each as a loop closed on a stated
+measurement with a stated authority: an airbrake controller targeting a commanded apogee by
+modulating drag during the coast, and attitude control through a gimballed nozzle or canards for
+a vehicle that cannot rely on passive stability alone. State for each the actuator it drives
+(\S\ref{model:actuation}), the sampling rate it runs at (\S\ref{sec:numerical:sampled}), and the
+stability margin it leaves against actuator lag. Nothing here applies to the zero-lift point-mass
+model (\S\ref{sec:systems-flight:m1}), which has no actuated surface and no moment equation to
+act on; control becomes expressible only once attitude is dynamical
+(\S\ref{sec:systems-flight:m2}).}

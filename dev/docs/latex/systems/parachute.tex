@@ -3,22 +3,19 @@
 \subsection{Recovery and parachute descent}
 \label{sec:systems-parachute}
 
-\restodo{Document the recovery phase: deployment, canopy inflation and the descent that follows.
-Unlike the launch rail (\S\ref{sec:systems-rail}), this phase has \emph{no} counterpart anywhere
-in \texttt{src/} yet -- no model family, no config field, no metric -- so this subsection is
-writing the scope, not describing existing code, and every name it introduces is new.
-Write up: the deployment \emph{events} (apogee detection for a drogue, a configured altitude for
-the main, both already shaped like the \texttt{apogee} / \texttt{ground\_impact} kinds in
-\texttt{EventLog}); the discontinuity deployment introduces into the right-hand side, since the
-drag area $C_D S$ jumps rather than varying smoothly, which makes this an event-and-restart
-problem for the integrator rather than something to be stepped through
-(\S\ref{sec:numerical:integration}); the descent equation itself, a drag--weight balance
-approaching the terminal velocity $v_{\text{term}} = \sqrt{2 m g / (\rho\, C_D S)}$; the
-two-stage drogue-then-main sequence and the reefed-opening load that sizes the recovery hardware;
-and wind drift under canopy, which together with the ascent dispersion
-(\S\ref{sec:systems-flight:m3}) gives the landing footprint.
-Decide and record one scope question before deriving anything: whether the descending vehicle is
-modelled as a point mass hanging under a drag area (adequate for a landing-footprint estimate) or
-as a coupled canopy--payload system with its own pendulum dynamics (needed for load cases and
-canopy-collapse behaviour). The first is a near-free addition to M1; the second is a model
-family of its own.}
+\restodo{Derive the recovery phase: deployment, canopy inflation and the descent that follows.
+Nothing of this phase is modelled yet -- it is the one part of the flight for which this report
+has no physics at all, so the scope has to be set before anything can be written down.
+Treat deployment as an event: a drogue released at apogee, a main canopy at a chosen altitude
+(\S\ref{sec:numerical:integration}). Deployment makes the drag area $C_D S$ jump rather than vary
+smoothly, so the equation of motion is discontinuous there and the solution has to be restarted
+at the event instead of stepped across it. The descent itself is a drag--weight balance
+approaching the terminal velocity $v_{\text{term}} = \sqrt{2 m g / (\rho\, C_D S)}$, reached
+within a few seconds of full inflation; add the two-stage drogue-then-main sequence, the
+reefed-opening load that sizes the recovery hardware, and the drift under canopy which, together
+with the dispersion accumulated during ascent (\S\ref{sec:systems-flight:m3}), gives the landing
+footprint.
+Settle one modelling question first: whether the descending vehicle is a point mass hanging under
+a drag area, which is enough for a landing footprint, or a coupled canopy--payload system with
+its own pendulum dynamics, which is what load cases and canopy collapse need. The first is a
+small addition to the point-mass equations; the second is a model family in its own right.}

@@ -1,7 +1,9 @@
 \subsection{Gravity}
 \label{model:gravity}
 
-\restodo{Derive the gravity models (constant, inverse-square, WGS84) and label each equation
-\texttt{eq:gravity:<name>}. The constant-magnitude adapter already implemented
-(\texttt{src/rocket\_physics/models/gravity/constant.py}) is what M1's own closed-form
-validation needs (\texttt{tests/analytic/test\_vacuum\_ballistic.py}).}
+\restodo{Derive the three gravity models this report uses: constant magnitude, inverse-square
+with altitude, and the ellipsoidal (WGS84) variation of surface gravity with latitude. State for
+each the altitude range over which it is indistinguishable from the next one up, since that is
+what justifies using the simplest. Constant magnitude is the one in use today -- it is also what
+makes the vacuum-ballistic closed form available as a check on the point-mass equations
+(\S\ref{sec:systems-flight:m1}).}

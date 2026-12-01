@@ -1,8 +1,8 @@
 \subsection{Sensors}
 \label{model:sensors}
 
-\restodo{Derive the sensor models (an ideal/identity sensor and a noisy sensor sourced from an
-injected \texttt{numpy.random.Generator}, I3) and label each equation
-\texttt{eq:sensors:<name>} so \texttt{tools/check\_model\_docs.py} can verify
-\texttt{src/rocket\_physics/models/sensors/} against this section. Unused by M1 (\S5.4.1); no
-adapter exists yet (\texttt{src/rocket\_physics/models/README.md}).}
+\restodo{Derive the sensor models: the ideal sensor, which reports the true state, and a noisy
+sensor adding bias, scale-factor error and zero-mean random noise drawn from a seeded source, so
+that a run stays reproducible. Sensor models matter only for a simulation in which a controller
+acts on measurements rather than on the true state, which is also the point at which sample rate
+and latency start to matter (\S\ref{sec:numerical:sampled}). Not used in any current run.}

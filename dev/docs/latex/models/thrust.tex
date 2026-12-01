@@ -1,9 +1,9 @@
 \subsection{Thrust}
 \label{model:thrust}
 
-\restodo{Derive the thrust models (a thrust-curve lookup, ambient-pressure correction, and the
-constant-thrust test adapter already implemented) and label each equation
-\texttt{eq:thrust:<name>} so \texttt{tools/check\_model\_docs.py} can verify
-\texttt{src/rocket\_physics/models/thrust/} against this section. The constant adapter
-(\texttt{src/rocket\_physics/models/thrust/constant.py}) is what M1's own closed-form validation
-(\texttt{tests/analytic/test\_vacuum\_ballistic.py}, RP-008) needs.}
+\restodo{Derive the thrust magnitude: the measured thrust curve as a function of time since
+ignition, and the correction from the sea-level curve to the ambient pressure at the current
+altitude through the nozzle exit area. State the total impulse and the specific impulse as
+integrals of that curve, since those are the quantities a motor is actually selected on. Constant
+thrust is the idealisation in use today, and the one for which the ascent has a closed-form
+solution to check against (\S\ref{sec:systems-flight:m1}).}

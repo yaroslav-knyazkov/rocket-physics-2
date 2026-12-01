@@ -1,7 +1,9 @@
 \subsection{Atmosphere}
 \label{model:atmosphere}
 
-\restodo{Derive the atmosphere models this package implements (ISA below the tropopause, a
-table-driven profile, and the trivial constant-density test adapter) and label each equation
-\texttt{eq:atmosphere:<name>} so \texttt{tools/check\_model\_docs.py} can verify
-\texttt{src/rocket\_physics/models/atmosphere/} against this section.}
+\restodo{Derive the atmosphere models: the standard atmosphere below the tropopause, from which
+density, pressure, temperature and the speed of sound follow as functions of altitude; a
+profile interpolated from measured or sounding data; and the constant-density idealisation used
+when the point of a run is to isolate some other effect. Density enters every aerodynamic force
+through the dynamic pressure, and the speed of sound sets the Mach number the coefficients
+depend on.}

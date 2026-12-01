@@ -4,10 +4,12 @@
 \subsection{State layouts}
 \label{sec:numerical:states}
 
-\restodo{Document the state-vector layouts per dynamics model (\texttt{src/rocket\_physics/types/state.py}):
-M1's \texttt{pos(d), V, theta[, psi], mass} (\S5.4.1, dimension-parametric \texttt{d in \{1,2,3\}}),
-and the deferred M2 (\texttt{pos(2), vel(2), pitch, pitch\_rate, mass}) and M3
-(\texttt{pos(3), vel(3), quat(4), omega(3), mass}) layouts as a forward note only (\S5.4). This
-section is purely descriptive -- it has no \texttt{eq:} labels of its own and
-\texttt{tools/check\_model\_docs.py} does not check it (\S8.1 scopes the checker to
-\texttt{docs/models/} only).}
+\restodo{Set out the state vector each dynamics model integrates, and why each is parameterised
+the way it is. The point-mass model carries position, speed, flight-path angle, heading and mass,
+in one, two or three dimensions (\S\ref{sec:systems-flight:m1}); the pitch-plane rigid body
+replaces the flight-path angle with an independent pitch attitude and its rate
+(\S\ref{sec:systems-flight:m2}); the six-degree-of-freedom model replaces that scalar attitude
+with a quaternion and a three-component angular velocity
+(\S\ref{sec:systems-flight:m3}). Worth stating explicitly that the progression is not a
+refinement of one layout but three different parameterisations of the same vehicle, which is why
+derived quantities have to be defined by name rather than by position in the vector.}

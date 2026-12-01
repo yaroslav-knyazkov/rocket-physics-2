@@ -1,8 +1,9 @@
 \subsection{Metrics}
 \label{sec:analysis:metrics}
 
-\restodo{Document each pure \texttt{Trajectory -> number} function in
-\texttt{src/rocket\_physics/metrics/} (\texttt{flight.py}: apogee, apogee time, rail exit speed;
-\texttt{stability.py}, \texttt{loads.py}, \texttt{dispersion.py} once their models land) --
-deliberately split by concern from the start, unlike v1's single 20.7 KB
-\texttt{flight\_stats.py} (\S7).}
+\restodo{Define each quantity extracted from a computed trajectory, as a formula rather than as
+a procedure: apogee altitude and the time at which it occurs, speed at rail exit, maximum Mach
+number and maximum dynamic pressure, the static-margin history through the burn, structural load
+cases, and the landing point and its dispersion. The stability, load and dispersion metrics are
+only meaningful once the models that produce attitude and wind response are in use, so state for
+each metric which dynamics model it presupposes.}

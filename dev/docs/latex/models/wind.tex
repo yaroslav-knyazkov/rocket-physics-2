@@ -1,9 +1,10 @@
 \subsection{Wind}
 \label{model:wind}
 
-\restodo{Derive the wind models (a power-law boundary-layer profile and a sounding-driven
-profile) and label each equation \texttt{eq:wind:<name>} so
-\texttt{tools/check\_model\_docs.py} can verify \texttt{src/rocket\_physics/models/wind/} against
-this section. The zero-wind test adapter
-(\texttt{src/rocket\_physics/models/wind/zero.py}) is already implemented; M1 (\S5.4.1) has no
-side force by construction and does not use this family at all -- it is kept for M2+.}
+\restodo{Derive the wind models: the power-law boundary-layer profile, in which wind speed grows
+with altitude above the surface roughness, and a profile interpolated from a measured sounding,
+including the change of wind direction with height. Wind enters the physics only through the
+velocity of the vehicle relative to the air, and therefore through the angle of attack -- which
+is why it is a disturbance rather than a mere velocity offset, and why it has no effect at all on
+the zero-lift point-mass model (\S\ref{sec:systems-flight:m1}). Zero wind is the idealisation in
+use today.}

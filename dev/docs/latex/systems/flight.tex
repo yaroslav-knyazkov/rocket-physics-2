@@ -5,11 +5,14 @@
 \subsection{Flight}
 \label{sec:systems-flight}
 
-This subsection assembles the equations of motion that the dynamics models integrate
-(\texttt{src/rocket\_physics/dynamics/rhs\_*.py}, \S5.4 of
-\texttt{dev/docs/architecture-stage1.md}). The model families documented in
-\texttt{dev/docs/latex/models/} (\S8.1) each supply one force, one moment or one scalar rate;
-this is the one place where they are summed into a right-hand side.
+This subsection assembles the equations of motion that each dynamics model integrates. The model
+families of \S\ref{sec:models} each supply one force, one moment or one scalar rate; this is the
+one place where they are summed into a single right-hand side. Three models are developed, in
+increasing order of what they can represent: a point mass following a gravity turn
+(\S\ref{sec:systems-flight:m1}), a rigid body free to pitch in a vertical plane
+(\S\ref{sec:systems-flight:m2}), and a rigid body free to rotate about all three axes
+(\S\ref{sec:systems-flight:m3}). Only the first is simulated at present; the other two are
+derived here and not yet implemented.
 
 \textbf{Scope: atmospheric flight only.} Every force and moment that appears in an equation
 below acts on a vehicle flying inside the atmosphere. The space-flight perturbations are
@@ -21,7 +24,8 @@ something else.
 \label{sec:systems-flight:forces}
 
 Notation follows \S\ref{sec:appendix:notation}: forces are written $\bm{F}_{\text{\dots}}$,
-moments $\bm{M}_{\text{\dots}}$, and every vector quantity is set with \texttt{\symbol{92}bm}. Exactly three forces act on the vehicle in atmospheric flight.
+moments $\bm{M}_{\text{\dots}}$, and every vector quantity is set bold. Exactly three forces act
+on the vehicle in atmospheric flight.
 
 \paragraph{Weight (gravity force).} The gravity model (\S\ref{model:gravity}) returns the local
 gravitational acceleration $\bm{g}$; the force on the vehicle is proportional to its current
@@ -117,11 +121,10 @@ and \emph{not} $\mathrm{d}(m\bm{v})/\mathrm{d}t = \sum \bm{F}$: the momentum flu
 propellant is already accounted for inside $T$, so adding a $\dot{m}\bm{v}$ term would count it
 twice. Second, $\bm{M}_{\text{total}}$ is taken about the centre of mass, which \emph{moves} as
 propellant burns -- so $\bm{r}_{\text{cg}}$ is a function of time wherever it appears below.
-\simtodo{No module assembles \eqref{eq:flight:newton} yet. \texttt{dynamics/rhs\_point.py}
-(RP-008) implements the M1 reduction in \S\ref{sec:systems-flight:m1} directly in
-flight-path-angle form; the Cartesian vector form above becomes live code only at M2
-(\texttt{rhs\_planar.py}, RP-011). An \texttt{Implements: eq:flight:newton} back-reference
-belongs on whichever function first sums the three forces as vectors.}
+\simtodo{\eqref{eq:flight:newton} is not summed as a vector equation in any simulated run yet.
+The point-mass model reduces it to scalar rates along and normal to the velocity before
+integrating (\S\ref{sec:systems-flight:m1}), so the Cartesian vector form above is first needed
+by the pitch-plane rigid body (\S\ref{sec:systems-flight:m2}).}
 
 \nomenclature{$m$}{Vehicle mass (kg), a state variable: $\dot m \neq 0$ during the burn}
 \nomenclature{$\dot{m}$}{Propellant mass flow rate (kg/s), non-negative}
@@ -159,18 +162,17 @@ reserved here so the symbols stay unambiguous if a future orbital model needs th
         mass.}
 \end{description}
 
-\ai{Two more names worth reserving while this list is open, neither of them requested: the
-third-body perturbation $\bm{F}_{\text{3body}}$ (the Sun's and Moon's differential pull,
-conventionally the next term after Earth oblateness for anything above low orbit), and
-$\bm{F}_{\text{j2}}$ for the oblateness perturbation itself -- though that one arguably belongs
-in \S\ref{model:gravity} as a gravity model rather than here as a separate force.}
-\restodo{Both of the two names immediately above are mine, not the user's: confirm they are
-wanted at all before anything is derived under them.}
+\ai{Two further names are worth reserving while this list is open, and are proposals rather than
+part of the intended scope: the third-body perturbation $\bm{F}_{\text{3body}}$ (the Sun's and
+Moon's differential pull, conventionally the next term after Earth oblateness for anything above
+low orbit), and $\bm{F}_{\text{j2}}$ for the oblateness perturbation itself -- though that one
+arguably belongs in \S\ref{model:gravity} as a gravity model rather than here as a separate
+force. Both need confirming before anything is derived under them.}
 
 \subsubsection{M1 -- point mass, zero-lift gravity turn}
 \label{sec:systems-flight:m1}
 
-M1 is the classical zero-lift gravity turn (\S5.4.1, specified by the user). Thrust and drag act
+M1 is the classical zero-lift gravity turn. Thrust and drag act
 \emph{exactly} along the velocity vector, so there is no lift, no side force and no moment;
 $\hat{\bm{e}}_T = \hat{\bm{v}}_{\text{rel}} = \hat{\bm{v}}$ and $C_N \equiv 0$ in
 \S\ref{sec:systems-flight:forces}'s force definitions. The vehicle's attitude equals its
@@ -220,19 +222,18 @@ flight-path angle at low speed rather than divide by it:
     \end{cases}
 \end{equation*}
 %
-with $V_{\varepsilon}$ a declared threshold, not an incidental constant. This is the one real
-numerical trap in M1, and it is a requirement on the code, not a remark: the RHS must never raise
-on out-of-domain input (\S10).
+with $V_{\varepsilon}$ a declared threshold rather than an incidental constant. This is the one
+genuine numerical trap in M1: the equations must stay evaluable at every speed a run can reach,
+zero included.
 
 Per-dimension state layouts: $d = 1$ is a vertical ascent with $\theta \equiv \pi/2$, the
 $\theta$ equation dropping out entirely, state $(h, V, m)$; $d = 2$ is the planar gravity turn,
 state $(x, h, V, \theta, m)$; $d = 3$ keeps $\psi$ as a constant state,
 $(x, y, h, V, \theta, \psi, m)$.
-\simtodo{\texttt{dynamics/rhs\_point.py} (RP-008) is M1's implementing module and the home of an
-\texttt{Implements: eq:flight:m1} back-reference, together with the $V_{\varepsilon}$ guard and
-its own test. Until that lands, this derivation is paper-only. Closed-form validation target:
-$T = D = 0$ reduces \eqref{eq:flight:m1} to vacuum ballistics
-(\texttt{tests/analytic/test\_vacuum\_ballistic.py}).}
+\simtodo{Of the three models developed here, M1 is the one being brought into simulation first,
+together with the low-speed treatment of $\theta$ above. Its closed-form check: at $T = D = 0$,
+\eqref{eq:flight:m1} reduces to vacuum ballistics, for which apogee, range and flight time are
+known exactly and can be compared against a computed trajectory.}
 
 \nomenclature{$V$}{Speed along the flight path (m/s), an M1 state variable}
 \nomenclature{$\theta$}{Flight-path angle above the horizontal (rad) -- \emph{kinematic} in M1}
@@ -242,13 +243,12 @@ $T = D = 0$ reduces \eqref{eq:flight:m1} to vacuum ballistics
 \subsubsection{M2 -- pitch-plane rigid body}
 \label{sec:systems-flight:m2}
 
-\ai{The whole of this subsubsection is a derivation choice, not a user-dictated one: the user
-specified M1's equations explicitly and asked for M2 and M3 to be \emph{developed in the paper}
-along the lines \S5.4 sketches (independent attitude state, angle of attack, normal force,
-aerodynamic moment, pitch inertia, CP versus CG, static margin). Everything below -- the choice
-of Cartesian translation plus one moment equation, the dimensionless-derivative form of the
-aerodynamic moment, which terms are dropped -- is mine and needs the user's review before it is
-treated as settled.}
+\ai{This subsubsection is a proposed formulation, offered for review rather than settled: the
+choice of Cartesian translation alongside a single moment equation, the dimensionless-derivative
+form of the aerodynamic moment, and which small terms are dropped are all open to revision. The
+physical content it has to cover is not: an independent attitude state, angle of attack, normal
+force, aerodynamic moment, pitch inertia, centre of pressure against centre of mass, and static
+margin.}
 
 M2 is where attitude becomes \emph{dynamical}: an independent state with its own moment equation.
 That is the entire content of the M1 $\to$ M2 step, and with it arrive a non-zero angle of
@@ -276,9 +276,9 @@ and a moment equation about the centre of mass, with $I_{yy}(t)$ the pitch momen
 %
 The pitch attitude $\vartheta$ is deliberately \emph{not} written $\theta$: at M2 the two differ
 by exactly the angle of attack, and conflating the kinematic flight-path angle of M1 with a
-genuine attitude state is the single most likely modelling error in this step. Both must stay
-separately named in the code as well -- the architecture requires a \texttt{pitch} state
-distinct from the \texttt{flight\_path\_angle} accessor.
+genuine attitude state is the single most likely modelling error in this step. The two must be
+reported as separate quantities, never as one: their difference is precisely what drives every
+aerodynamic moment below.
 
 \paragraph{Angle of attack.} With $\gamma = \operatorname{atan2}
 \!\left( v_{\text{rel},h},\, v_{\text{rel},x} \right)$ the relative-wind direction in the plane,
@@ -328,7 +328,7 @@ misalignment angle $\delta$ commanded by the actuation model,
 \end{equation*}
 %
 which vanishes for $\delta = 0$. This term, not the force, is what makes a control system
-possible at all; it is the seam \S\ref{sec:systems-control} plugs into.
+possible at all, and it is where the control systems of \S\ref{sec:systems-control} act.
 
 \paragraph{Validation target.} Linearising \eqref{eq:flight:m2} about a trimmed condition gives
 the short-period pitch oscillation
@@ -341,15 +341,14 @@ the short-period pitch oscillation
 \end{equation*}
 %
 a closed-form check on the moment equation in the same way vacuum ballistics checks M1.
-\simtodo{\texttt{dynamics/rhs\_planar.py} (RP-011) is M2's implementing module; it is
-\textbf{deferred} -- the user asked for the derivation in the paper now and the code only once
-M1 is built and validated, so \eqref{eq:flight:m2} is deliberately paper-only. An
-\texttt{Implements: eq:flight:m2} back-reference lands with that ticket.}
+\simtodo{\eqref{eq:flight:m2} is derived here but not yet simulated: the pitch-plane model is
+deliberately deferred until the point-mass model is built and validated against its own closed
+form.}
 \restodo{Jet damping and the $\dot{I}_{yy}\,q$ term are both dropped from
 \eqref{eq:flight:m2}, which uses $I\,\dot{q} = M$ rather than $\mathrm{d}(I q)/\mathrm{d}t = M$.
-For a short-burn amateur-scale vehicle this is standard practice; for a long burn it is not.
-Needs a source for the jet-damping coefficient's standard form before either term is added, and
-a stated criterion for when they matter.}
+For a short burn on an amateur-scale vehicle this is standard practice; for a long burn it is
+not. Needs a source for the jet-damping coefficient's standard form before either term is added,
+and a stated criterion for when they matter.}
 
 \nomenclature{$\vartheta$, $q$}{Pitch attitude (rad) and pitch rate (rad/s) -- M2 state variables}
 \nomenclature{$\alpha$, $\beta$}{Angle of attack and sideslip angle (rad)}
@@ -362,11 +361,11 @@ calibers}
 \subsubsection{M3 -- full 6-DOF rigid body}
 \label{sec:systems-flight:m3}
 
-\ai{As with M2, this subsubsection is a derivation choice of mine against \S5.4's sketch
-(quaternion attitude, full inertia tensor, roll and roll damping, fin cant, 3D wind and crosswind
-weathercocking, lateral drift), not a user-dictated formulation. The quaternion convention, the
-decision to integrate in the body frame and the choice of aerodynamic angle definitions all need
-the user's review.}
+\ai{As with M2, this is a proposed formulation offered for review: the quaternion convention, the
+decision to integrate rotation in the body frame and the definitions chosen for the aerodynamic
+angles are all open. The physical content it has to cover is fixed -- quaternion attitude, the
+full inertia tensor, roll and roll damping, fin cant, three-dimensional wind and crosswind
+weathercocking, and lateral drift.}
 
 M3 is a strict superset of M2 in physics but \emph{not} in state layout: scalar pitch is replaced
 by a quaternion, which is exactly why state layouts are descriptors and metrics are written
@@ -402,11 +401,14 @@ The quaternion equation is norm-preserving analytically but not numerically; the
 either renormalise or use a method that preserves the constraint
 (\S\ref{sec:numerical:integration}).
 
-\paragraph{Aerodynamic angles with 3D wind.} Resolving the relative velocity into body axes,
-$\bm{v}^{\,b}_{\text{rel}} = \bm{R}^{\!\top} \left( \bm{v} - \bm{v}_{\text{wind}}
-(\bm{r}, t) \right) = (u, v, w)^{\!\top}$, gives both aerodynamic angles:
+\paragraph{Aerodynamic angles with 3D wind.} Resolving the relative velocity into body axes gives
+both aerodynamic angles at once:
 %
 \begin{equation*}
+    \bm{v}^{\,b}_{\text{rel}}
+      = \bm{R}^{\!\top} \left( \bm{v} - \bm{v}_{\text{wind}}(\bm{r}, t) \right)
+      = (u, v, w)^{\!\top},
+    \qquad
     \alpha = \operatorname{atan2}(w, u),
     \qquad
     \beta  = \arcsin\!\left(
@@ -439,11 +441,11 @@ roll rate; the roll damping derivative $C_{l_p} < 0$ limits it, and the equilibr
 where the two balance. Roll matters beyond cosmetics: it couples the pitch and yaw channels
 through the gyroscopic term above, and roll--pitch resonance during a burn is a real failure mode
 rather than a curiosity.
-\simtodo{\texttt{dynamics/rhs\_6dof.py} (RP-012) is M3's implementing module; it is
-\textbf{deferred} behind M2 by the same user decision, so \eqref{eq:flight:m3} is paper-only for
-now. Strongest available validation is differential rather than closed-form: a 6-DOF run
-constrained to the pitch plane -- zero roll, zero sideslip, planar wind -- must reproduce
-\eqref{eq:flight:m2}'s trajectory to integration tolerance.}
+\simtodo{\eqref{eq:flight:m3} is derived here but not yet simulated, and is deferred behind the
+pitch-plane model for the same reason. Its strongest available check is differential rather than
+closed-form: a six-degree-of-freedom run constrained to the pitch plane -- zero roll, zero
+sideslip, wind confined to that plane -- must reproduce \eqref{eq:flight:m2}'s trajectory to
+within integration tolerance.}
 
 \nomenclature{$\bm{q}$, $\bm{\omega}$}{Attitude quaternion (body to ENU) and body
 angular velocity (rad/s)}

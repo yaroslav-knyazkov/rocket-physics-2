@@ -1,9 +1,13 @@
 \subsection{Integration}
 \label{sec:numerical:integration}
 
-\restodo{Document the integration scheme behind \texttt{src/rocket\_physics/numerics/} (Seam 2):
-the fixed-step, ensemble-vectorised RK4 production adapter (\texttt{rk4.py}) and the
-\texttt{solve\_ivp} verification adapter (\texttt{scipy\_ivp.py}) behind one \texttt{Integrator}
-protocol (D2, \S9), plus zero-crossing event detection and bisection refinement
-(\texttt{events.py}). \texttt{tests/properties/test\_order.py} is the convergence-order check
-this section's derivation feeds.}
+\restodo{Derive the time integration: the fixed-step fourth-order Runge--Kutta scheme used for
+production runs, its local and global error orders, and the step size the stiffest part of the
+ascent demands. Set beside it an adaptive-step reference solution, used not for speed but as an
+independent check that the fixed-step result has converged. Then treat events -- rail exit,
+burnout, apogee, parachute deployment, ground impact -- as zero crossings of scalar functions of
+the state, located by bisection to a stated tolerance rather than to the nearest step, since the
+quantities reported at those instants are read off exactly there. The discontinuities some
+events introduce in the right-hand side call for restarting the integration at the event rather
+than stepping across it. The practical check on all of this is that halving the step must reduce
+the error by the order claimed.}
