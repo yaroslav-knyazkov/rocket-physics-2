@@ -74,7 +74,7 @@ print(result.trajectory.position)    # shape (3, N_steps)
 print(result.provenance.model_names) # which models were used
 ```
 
-For more context, see the physics documentation in `docs/models/` (LaTeX) and the
+For more context, see the physics documentation in `dev/docs/latex/models/` (LaTeX) and the
 architecture guide in `dev/docs/architecture-stage1.md`.
 
 ## Running tests
@@ -98,16 +98,18 @@ dependencies and Python version are correct.
 
 ## Documentation
 
-**Physics:** The equations of motion, model assumptions, and numerical methods are derived in `docs/`
-as a LaTeX document. Start at `docs/main.tex` or build with `make -C docs/`.
+**Physics:** The equations of motion, model assumptions, and numerical methods are derived in
+`dev/docs/latex/` as a LaTeX document. Start at `dev/docs/latex/main.tex` or build with
+`make -C dev/docs/latex/`.
 
 **Code–docs coupling:** Every equation meant for implementation carries a `\label{eq:...}` in the LaTeX,
 and each implementing function has an `Implements: eq:...` docstring. The script `tools/check_model_docs.py`
 (run as a test) verifies that code and LaTeX stay in sync — if you write a LaTeX equation and don't mark
 it `\simtodo` or implement it, the test fails.
 
-**Architecture and tickets:** `dev/docs/` holds the stage-by-stage build plan (`task-stage1.md`),
-architectural decisions (`architecture-stage1.md`), and decision records (`adr/`).
+**Architecture and tickets:** `dev/docs/` also holds the stage-by-stage build plan
+(`task-stage1.md`), architectural decisions (`architecture-stage1.md`), and decision records
+(`adr/`) — process artifacts, alongside the `latex/` product document.
 
 ## For consumers
 
@@ -126,8 +128,8 @@ If you are using this package from another project (`fx27` or similar):
 2. Install the development dependencies: `uv sync`.
 3. Run tests: `uv run pytest`.
 4. All code changes must include tests; use `hypothesis` for property-based tests on invariants.
-5. If you add or modify an equation, update `docs/models/<family>.tex` first, then update the code,
-   then run `uv run pytest tools/test_model_docs.py` to ensure they stay in sync.
+5. If you add or modify an equation, update `dev/docs/latex/models/<family>.tex` first, then update
+   the code, then run `uv run pytest tests/test_model_docs.py` to ensure they stay in sync.
 
 ## License
 

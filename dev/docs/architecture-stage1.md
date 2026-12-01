@@ -41,7 +41,7 @@ Implementation plan: `dev/docs/task-stage1.md`. Start at ticket **RP-001**.
 - **M2 (2D с собственным уравнением моментов) и M3 (6 степеней свободы) — отложены.** Их описание в
   §5.4 оставлено как заготовка на будущее, чтобы раскладки состояний и швы их выдержали, но
   `developer` их не начинает: пользователь попросит M2 отдельно, когда M1 будет готов и проверен.
-- **LaTeX ведёт за собой код:** `docs/models/<модель>.tex` соответствует
+- **LaTeX ведёт за собой код:** `dev/docs/latex/models/<модель>.tex` соответствует
   `src/rocket_physics/models/<модель>/` один к одному; каждая реализованная формула имеет метку
   `\label{eq:<модель>:<имя>}`, а функция в коде — строку `Implements: eq:<модель>:<имя>`. Скрипт
   сверяет обе стороны, расхождение падает как тест.
@@ -648,33 +648,44 @@ rocket-physics-2/
 │   │                           #   rocket_physics.api, exactly as an fx27 run file does.
 │   └── perf/                   # budget tests, marker 'perf', excluded by default
 │
-├── docs/                       # ── THE LaTeX PRODUCT DOC (physics derivations) ──
-│   ├── main.tex                # see §8
-│   ├── preamble.tex            # \simtodo / \restodo / \figtodo / \comptodo macros (from v1)
-│   ├── models/                 # one .tex per models/<family>  (1:1, §8)
-│   ├── numerical/              # states.tex, integration.tex, sampled.tex
-│   ├── systems/                # flight.tex (full EOM assembly), control.tex
-│   ├── analysis/               # analysis.tex, metrics.tex
-│   ├── appendix/               # conventions.tex, constants.tex, model-inventory.tex
-│   ├── assumptions/  backlog/  intro/
-│   └── Makefile                # latexmk + makeindex for nomenclature
-│
 ├── tools/
 │   ├── check_model_docs.py     # LaTeX <-> code label checker (§8), runs in CI as a test
 │   └── bench.py                # perf budget harness
 │
-└── dev/                        # agent kit artifacts — unchanged, separate from docs/
-    └── docs/  (architecture-*.md, task-*.md, adr/, ...)
+└── dev/docs/
+    ├── latex/                  # ── THE LaTeX PRODUCT DOC (physics derivations) ──
+    │   ├── main.tex            # see §8
+    │   ├── preamble.tex        # \simtodo / \restodo / \figtodo / \comptodo macros (from v1)
+    │   ├── models/             # one .tex per models/<family>  (1:1, §8)
+    │   ├── numerical/          # states.tex, integration.tex, sampled.tex
+    │   ├── systems/            # flight.tex (full EOM assembly), control.tex
+    │   ├── analysis/           # analysis.tex, metrics.tex
+    │   ├── appendix/           # conventions.tex, constants.tex, model-inventory.tex
+    │   ├── assumptions/  backlog/  intro/
+    │   └── Makefile            # latexmk + makeindex for nomenclature
+    │
+    └── architecture-*.md, task-*.md, adr/, ...   # agent kit artifacts (process)
 ```
+
+> **Location note (user decision, 2026-12-01).** The LaTeX tree lives at `dev/docs/latex/`, not at a
+> top-level `docs/`. Rationale: it mirrors v1's own layout (`dev/docs/latex/`, `dev/docs/latex-v2/`),
+> so the two projects' paper trees are found in the same place. Build command is therefore
+> `make -C dev/docs/latex` (or `latexmk -pdf main.tex` run from that directory); the Makefile and
+> `.latexmkrc` are relative to their own directory and needed no change. `tests/test_model_docs.py`
+> pins `DOCS_ROOT = REPO_ROOT / "dev" / "docs" / "latex"`. Earlier paragraphs in this document that
+> still say `docs/...` for a `.tex` file mean `dev/docs/latex/...`.
 
 Deliberate choices worth naming:
 
 - **`src/` layout** (not a flat package): the installed package is what tests import, so a missing
   `__init__.py` or a wrong `pyproject` entry fails locally instead of in the consumer. Directly
   relevant to C1 — v1's "not installed into the interpreter" is the failure this prevents.
-- **`docs/` (LaTeX product doc) is separate from `dev/docs/` (agent kit).** The physics paper is a
-  deliverable of the product; `dev/docs/` is process. Mixing them means the paper inherits the kit's
-  archival churn.
+- **`dev/docs/latex/` (LaTeX product doc) is its own subtree, separate from the agent-kit files
+  sitting next to it in `dev/docs/`.** The physics paper is a deliverable of the product; the
+  `architecture-*.md` / `task-*.md` / `adr/` files are process. They share the parent directory
+  (user decision 2026-12-01, matching v1) but never the same subtree, so the paper does not inherit
+  the kit's archival churn. In particular, `dev/docs/latex/` is not subject to the kit's
+  ~150 KB archival threshold.
 - **No `projects/` directory and no `examples/` runner, ever** (I6, C5). Usage examples live as
   doctest-able snippets in `README.md` and in `docs/`; generic test fixtures live in `tests/data/`.
   Anything runnable belongs to fx27.
