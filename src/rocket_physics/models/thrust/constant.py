@@ -1,5 +1,6 @@
 """The `thrust` test adapter (§4.2 Seam 3): constant thrust, independent of time and ambient
-pressure. Docs: docs/models/thrust.tex (§8.1, RP-007); no `Implements:` line (test double)."""
+pressure. Docs: dev/docs/latex/models/thrust.tex (§8.1, RP-007); no `Implements:` line (test
+double)."""
 
 from __future__ import annotations
 

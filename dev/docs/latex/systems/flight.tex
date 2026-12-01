@@ -1,37 +1,451 @@
-\section{Systems}
-\label{sec:systems}
+% No \section{} here: main.tex already opens \section{Systems} before \input-ing this file, and
+% \label{sec:systems} lives there with it -- the same way models/*.tex never repeat
+% \section{Models}. Each systems/*.tex contributes \subsection{} level and below only.
 
 \subsection{Flight}
 \label{sec:systems-flight}
 
-\restodo{Assemble the full equations of motion each dynamics model solves, from the
-model-family outputs documented in \texttt{docs/models/} (\S8.1) and \S5.4's rollout table.
-Label the assembled EOM for each dynamics model \texttt{eq:flight:<name>} so
-\texttt{tools/check\_model\_docs.py} can verify \texttt{src/rocket\_physics/dynamics/rhs\_*.py}
-against the matching subsection below.}
+This subsection assembles the equations of motion that the dynamics models integrate
+(\texttt{src/rocket\_physics/dynamics/rhs\_*.py}, \S5.4 of
+\texttt{dev/docs/architecture-stage1.md}). The model families documented in
+\texttt{dev/docs/latex/models/} (\S8.1) each supply one force, one moment or one scalar rate;
+this is the one place where they are summed into a right-hand side.
+
+\textbf{Scope: atmospheric flight only.} Every force and moment that appears in an equation
+below acts on a vehicle flying inside the atmosphere. The space-flight perturbations are
+deliberately absent from the equations; their names are reserved in
+\S\ref{sec:systems-flight:forces} so that a later model cannot quietly reuse a symbol for
+something else.
+
+\subsubsection{Forces and moments in atmospheric flight}
+\label{sec:systems-flight:forces}
+
+Notation follows \S\ref{sec:appendix:notation}: forces are written $\bm{F}_{\text{\dots}}$,
+moments $\bm{M}_{\text{\dots}}$, and every vector quantity is set with \texttt{\symbol{92}bm}. Exactly three forces act on the vehicle in atmospheric flight.
+
+\paragraph{Weight (gravity force).} The gravity model (\S\ref{model:gravity}) returns the local
+gravitational acceleration $\bm{g}$; the force on the vehicle is proportional to its current
+mass, which is itself a state variable:
+%
+\begin{equation*}
+    \bm{F}_{\text{weight}} = m(t)\,\bm{g}(\bm{r}) .
+\end{equation*}
+%
+In the constant-magnitude model $\bm{g} = -g_0\,\hat{\bm{e}}_{\text{up}}$; the inverse-square and
+WGS84 models replace that expression without changing anything in this subsection.
+
+\paragraph{Thrust.} The thrust model (\S\ref{model:thrust}) returns a magnitude
+$T(t, p_{\text{a}})$ -- a function of time through the motor curve and of ambient pressure
+through the nozzle exit term -- acting along the thrust direction $\hat{\bm{e}}_T$:
+%
+\begin{equation*}
+    \bm{F}_{\text{thrust}} = T(t, p_{\text{a}})\,\hat{\bm{e}}_T .
+\end{equation*}
+%
+What $\hat{\bm{e}}_T$ \emph{is} differs per dynamics model and is the main thing that separates
+them: in M1 it is the velocity direction $\hat{\bm{v}}$ (\S\ref{sec:systems-flight:m1}), in M2
+and M3 it is the vehicle's own body axis $\hat{\bm{x}}_b$, deflected by any gimbal angle the
+actuation model (\S\ref{model:actuation}) commands.
+
+Only \emph{one} thrust force is modelled. The generalisation to $N$ simultaneously firing motors
+is a sum, at the force level and at the moment level,
+%
+\begin{equation*}
+    \bm{F}_{\text{thrust}} = \sum_{k=1}^{N} \bm{F}_{\text{thrust},k},
+    \qquad
+    \bm{M}_{\text{thrust}} = \sum_{k=1}^{N}
+        \left( \bm{r}_k - \bm{r}_{\text{cg}} \right) \times \bm{F}_{\text{thrust},k},
+\end{equation*}
+%
+where $\bm{r}_k$ is the $k$-th nozzle's attachment point. Every equation in this subsection is
+written for $N = 1$ and $\bm{r}_1$ on the vehicle's axis.
+\simtodo{Multi-motor thrust: the paper states the $N$-motor sum above, the simulator implements
+$N = 1$ only. A clustered, staged or differentially throttled vehicle needs (i) a thrust model
+returning a per-motor vector rather than one magnitude, (ii) the moment sum above wired into M2
+/ M3's rotational equation, which is where asymmetric or differential thrust first becomes
+observable, and (iii) a mass model that depletes per motor. Not expressible in M1 at all: a
+point mass cannot feel a thrust moment.}
+
+\paragraph{Aerodynamic force.} The aerodynamics model (\S\ref{model:aerodynamics}) acts on the
+velocity of the vehicle \emph{relative to the air}, which is where the wind model
+(\S\ref{model:wind}) enters, and scales with the dynamic pressure built from the density the
+atmosphere model (\S\ref{model:atmosphere}) returns:
+%
+\begin{equation*}
+    \bm{v}_{\text{rel}} = \bm{v} - \bm{v}_{\text{wind}}(\bm{r}, t),
+    \qquad
+    \bar{q} = \tfrac{1}{2}\, \rho(h)\, \lVert \bm{v}_{\text{rel}} \rVert^{2},
+    \qquad
+    \hat{\bm{v}}_{\text{rel}} = \frac{\bm{v}_{\text{rel}}}
+                                     {\lVert \bm{v}_{\text{rel}} \rVert} .
+\end{equation*}
+%
+Decomposed in wind axes into a component along the relative wind and one across it,
+%
+\begin{equation*}
+    \bm{F}_{\text{aero}}
+      = -\,\bar{q}\, S_{\text{ref}} \left[
+            C_D(\alpha, \mathit{Ma})\, \hat{\bm{v}}_{\text{rel}}
+          + C_N(\alpha, \mathit{Ma})\, \hat{\bm{n}}
+        \right],
+    \qquad \hat{\bm{n}} \perp \hat{\bm{v}}_{\text{rel}},
+\end{equation*}
+%
+with $S_{\text{ref}}$ the reference area, $\alpha$ the angle of attack and $\mathit{Ma}$ the Mach
+number. Writing $D = \bar{q} S_{\text{ref}} C_D$ for the drag magnitude, the zero-lift case
+$C_N \equiv 0$ reduces this to $\bm{F}_{\text{aero}} = -D\,\hat{\bm{v}}_{\text{rel}}$, which is
+all M1 ever needs.
+
+\paragraph{Total force and moment.} Summing the three forces gives the translational equation of
+motion; the rotational one sums the moments about the instantaneous centre of mass:
+%
+\begin{equation}
+    \label{eq:flight:newton}
+    m(t)\, \frac{\mathrm{d}\bm{v}}{\mathrm{d}t}
+      = \bm{F}_{\text{weight}} + \bm{F}_{\text{thrust}} + \bm{F}_{\text{aero}},
+    \qquad
+    \frac{\mathrm{d}m}{\mathrm{d}t} = -\dot{m}(t) .
+\end{equation}
+%
+\begin{equation*}
+    \bm{M}_{\text{total}} = \bm{M}_{\text{aero}} + \bm{M}_{\text{thrust}} .
+\end{equation*}
+%
+Two points of physics worth stating once, because both are classic sources of a factor-of-two or
+sign error. First, \eqref{eq:flight:newton} is $m\,\mathrm{d}\bm{v}/\mathrm{d}t = \sum \bm{F}$
+and \emph{not} $\mathrm{d}(m\bm{v})/\mathrm{d}t = \sum \bm{F}$: the momentum flux of the expelled
+propellant is already accounted for inside $T$, so adding a $\dot{m}\bm{v}$ term would count it
+twice. Second, $\bm{M}_{\text{total}}$ is taken about the centre of mass, which \emph{moves} as
+propellant burns -- so $\bm{r}_{\text{cg}}$ is a function of time wherever it appears below.
+\simtodo{No module assembles \eqref{eq:flight:newton} yet. \texttt{dynamics/rhs\_point.py}
+(RP-008) implements the M1 reduction in \S\ref{sec:systems-flight:m1} directly in
+flight-path-angle form; the Cartesian vector form above becomes live code only at M2
+(\texttt{rhs\_planar.py}, RP-011). An \texttt{Implements: eq:flight:newton} back-reference
+belongs on whichever function first sums the three forces as vectors.}
+
+\nomenclature{$m$}{Vehicle mass (kg), a state variable: $\dot m \neq 0$ during the burn}
+\nomenclature{$\dot{m}$}{Propellant mass flow rate (kg/s), non-negative}
+\nomenclature{$\bm{v}$, $\bm{v}_{\text{rel}}$}{Velocity, and velocity relative to the air (m/s)}
+\nomenclature{$\bar{q}$}{Dynamic pressure $\tfrac12 \rho \lVert\bm{v}_{\text{rel}}\rVert^2$ (Pa)}
+\nomenclature{$S_{\text{ref}}$}{Aerodynamic reference area (m\textsuperscript{2})}
+\nomenclature{$T$, $D$}{Thrust and drag magnitudes (N)}
+\nomenclature{$\mathit{Ma}$}{Mach number (set upright-italic, to leave $\bm{M}$ for moments)}
+
+\paragraph{Reserved names: space-flight forces, out of scope.} The following act on a vehicle
+outside the atmosphere. None of them appears in any equation of this document; the names are
+reserved here so the symbols stay unambiguous if a future orbital model needs them.
+
+\begin{description}
+    \item[$\bm{F}_{\text{srp}}$ -- solar radiation pressure.]
+        \restodo{Reserve the solar radiation pressure force: momentum transfer from incident
+        sunlight, scaling as the illuminated area times the solar flux over $c$, with a
+        reflectivity coefficient and an eclipse/shadow function. Needs a source for the solar
+        constant and a decision on the surface model (cannonball vs faceted) before it can be
+        written down.}
+    \item[$\bm{M}_{\text{mag}}$ -- magnetic torque from the residual dipole.]
+        \restodo{Reserve the magnetic disturbance as a \emph{torque} on a residual magnetic
+        dipole, $\bm{M}_{\text{mag}} = \bm{m}_{\text{res}} \times \bm{B}$, not as a Lorentz
+        force on a charged body. Rationale: for an uncharged metal airframe the net-charge
+        Lorentz force is negligible except in the specific cases of electrodynamic tethers and
+        strongly charging plasma environments, whereas the residual-dipole torque is the
+        standard, routinely dominant magnetic disturbance in attitude control. Needs a
+        geomagnetic field model (IGRF or a dipole approximation) and a residual-dipole estimate
+        for the vehicle.}
+    \item[$\bm{F}_{\text{gg}}$, $\bm{M}_{\text{gg}}$ -- gravity gradient.]
+        \restodo{Reserve the gravity-gradient force and torque -- the effect of $\bm{g}$ varying
+        across the vehicle's own length rather than being uniform over it. The torque form
+        $\bm{M}_{\text{gg}} = 3\mu r^{-3}\,(\hat{\bm{r}} \times \bm{I}\hat{\bm{r}})$ needs the
+        full inertia tensor, so it is M3-shaped at the earliest and meaningless for a point
+        mass.}
+\end{description}
+
+\ai{Two more names worth reserving while this list is open, neither of them requested: the
+third-body perturbation $\bm{F}_{\text{3body}}$ (the Sun's and Moon's differential pull,
+conventionally the next term after Earth oblateness for anything above low orbit), and
+$\bm{F}_{\text{j2}}$ for the oblateness perturbation itself -- though that one arguably belongs
+in \S\ref{model:gravity} as a gravity model rather than here as a separate force.}
+\restodo{Both of the two names immediately above are mine, not the user's: confirm they are
+wanted at all before anything is derived under them.}
 
 \subsubsection{M1 -- point mass, zero-lift gravity turn}
 \label{sec:systems-flight:m1}
 
-\restodo{Derive the zero-lift gravity-turn point-mass equations of motion
-(\texttt{dynamics/rhs\_point.py}, \S5.4.1, the only dynamics model in scope now -- RP-008):
-\texttt{dV/dt = (T-D)/m - g sin(theta)}, \texttt{dtheta/dt = -g cos(theta)/V} together with its
-\texttt{V -> 0} guard (singular at ignition and at a vertical apogee), the position rates for
-\texttt{d} in \{1,2,3\}, \texttt{dpsi/dt = 0}, and \texttt{dm/dt = -\.{m}(t)}. State is
-\texttt{pos(d), V, theta[, psi], mass}, not Cartesian \texttt{(pos, vel)} -- deliberately, so
-\texttt{theta} cannot be mistaken for a rotational-dynamics state (\S5.4.1).}
+M1 is the classical zero-lift gravity turn (\S5.4.1, specified by the user). Thrust and drag act
+\emph{exactly} along the velocity vector, so there is no lift, no side force and no moment;
+$\hat{\bm{e}}_T = \hat{\bm{v}}_{\text{rel}} = \hat{\bm{v}}$ and $C_N \equiv 0$ in
+\S\ref{sec:systems-flight:forces}'s force definitions. The vehicle's attitude equals its
+velocity direction at all times, which makes the flight-path angle $\theta$ a \emph{derived
+kinematic} quantity rather than a rotational state: the angle of attack is identically zero by
+construction, so ``zero lift'' is an identity here, not an assumption bolted on afterwards.
+This is explicitly not a frozen-attitude model, which would hold $\theta$ fixed and thereby
+imply the very lift force it then ignores.
 
-\subsubsection{M2 -- pitch-plane rigid body (deferred)}
+Because the force directions are tied to the velocity, the natural state is the flight-path-angle
+parameterisation $\left( \text{pos}(d),\, V,\, \theta\, [,\, \psi],\, m \right)$ rather than
+Cartesian $(\bm{r}, \bm{v})$ -- deliberately, so that $\theta$ and $\psi$ are named states a
+reader cannot mistake for rotational-dynamics states. With $V = \lVert \bm{v} \rVert$,
+$T = \lVert \bm{F}_{\text{thrust}} \rVert$ and $D = \lVert \bm{F}_{\text{aero}} \rVert$
+(a pure drag, by the paragraph above):
+%
+\begin{equation}
+    \label{eq:flight:m1}
+    \begin{aligned}
+        \frac{\mathrm{d}V}{\mathrm{d}t}      &= \frac{T - D}{m} - g \sin\theta,  \\
+        \frac{\mathrm{d}\theta}{\mathrm{d}t} &= -\,\frac{g \cos\theta}{V},       \\
+        \frac{\mathrm{d}x}{\mathrm{d}t}      &= V \cos\theta \cos\psi,           \\
+        \frac{\mathrm{d}y}{\mathrm{d}t}      &= V \cos\theta \sin\psi,
+                                                 & & (d = 3 \text{ only})        \\
+        \frac{\mathrm{d}h}{\mathrm{d}t}      &= V \sin\theta,                    \\
+        \frac{\mathrm{d}\psi}{\mathrm{d}t}   &= 0,                               \\
+        \frac{\mathrm{d}m}{\mathrm{d}t}      &= -\dot{m}(t) .
+    \end{aligned}
+\end{equation}
+%
+The first equation is the velocity component of \eqref{eq:flight:newton} resolved along
+$\hat{\bm{v}}$; the second is the same equation resolved \emph{normal} to $\hat{\bm{v}}$, where
+only gravity has a component -- this is what ``gravity turn'' means, and no torque is involved in
+it. $\mathrm{d}\psi/\mathrm{d}t = 0$ follows from the absence of a side force, so the trajectory
+stays in a single vertical plane: at $d = 3$ the third dimension buys the \emph{orientation} of
+that plane (from the launch rail's azimuth), not out-of-plane motion.
+
+The $\theta$ equation is singular at $V = 0$, which is exactly the state at ignition and
+near-exactly the state at a vertical apogee. The right-hand side must therefore hold the
+flight-path angle at low speed rather than divide by it:
+%
+\begin{equation*}
+    \frac{\mathrm{d}\theta}{\mathrm{d}t} =
+    \begin{cases}
+        -\,g \cos\theta / V, & V > V_{\varepsilon}, \\
+        0,                   & V \leq V_{\varepsilon},
+    \end{cases}
+\end{equation*}
+%
+with $V_{\varepsilon}$ a declared threshold, not an incidental constant. This is the one real
+numerical trap in M1, and it is a requirement on the code, not a remark: the RHS must never raise
+on out-of-domain input (\S10).
+
+Per-dimension state layouts: $d = 1$ is a vertical ascent with $\theta \equiv \pi/2$, the
+$\theta$ equation dropping out entirely, state $(h, V, m)$; $d = 2$ is the planar gravity turn,
+state $(x, h, V, \theta, m)$; $d = 3$ keeps $\psi$ as a constant state,
+$(x, y, h, V, \theta, \psi, m)$.
+\simtodo{\texttt{dynamics/rhs\_point.py} (RP-008) is M1's implementing module and the home of an
+\texttt{Implements: eq:flight:m1} back-reference, together with the $V_{\varepsilon}$ guard and
+its own test. Until that lands, this derivation is paper-only. Closed-form validation target:
+$T = D = 0$ reduces \eqref{eq:flight:m1} to vacuum ballistics
+(\texttt{tests/analytic/test\_vacuum\_ballistic.py}).}
+
+\nomenclature{$V$}{Speed along the flight path (m/s), an M1 state variable}
+\nomenclature{$\theta$}{Flight-path angle above the horizontal (rad) -- \emph{kinematic} in M1}
+\nomenclature{$\psi$}{Heading angle (rad), constant in M1 (no side force)}
+\nomenclature{$V_{\varepsilon}$}{Speed threshold below which M1 holds $\theta$ (m/s)}
+
+\subsubsection{M2 -- pitch-plane rigid body}
 \label{sec:systems-flight:m2}
 
-\restodo{Deferred (RP-011 -- not started; the user will ask for M2 explicitly once M1 is built
-and validated, \S5.4). Reserve this subsection for the pitch-plane rigid-body EOM: independent
-attitude state, angle of attack, normal force, aerodynamic moment, pitch inertia, CP vs CG and
-static margin.}
+\ai{The whole of this subsubsection is a derivation choice, not a user-dictated one: the user
+specified M1's equations explicitly and asked for M2 and M3 to be \emph{developed in the paper}
+along the lines \S5.4 sketches (independent attitude state, angle of attack, normal force,
+aerodynamic moment, pitch inertia, CP versus CG, static margin). Everything below -- the choice
+of Cartesian translation plus one moment equation, the dimensionless-derivative form of the
+aerodynamic moment, which terms are dropped -- is mine and needs the user's review before it is
+treated as settled.}
 
-\subsubsection{M3 -- full 6-DOF rigid body (deferred)}
+M2 is where attitude becomes \emph{dynamical}: an independent state with its own moment equation.
+That is the entire content of the M1 $\to$ M2 step, and with it arrive a non-zero angle of
+attack, a normal force, and everything the word ``stability'' refers to. Motion is confined to a
+vertical pitch plane spanned by $\hat{\bm{x}}$ (downrange, horizontal) and $\hat{\bm{h}}$
+(vertical, up). The state is $\left( \bm{r}(2),\, \bm{v}(2),\, \vartheta,\, q,\, m \right)$,
+seven components: position, velocity, pitch attitude, pitch rate, mass.
+
+Translation is \eqref{eq:flight:newton} written in the plane. Attitude adds a kinematic relation
+and a moment equation about the centre of mass, with $I_{yy}(t)$ the pitch moment of inertia:
+%
+\begin{equation}
+    \label{eq:flight:m2}
+    \begin{aligned}
+        \frac{\mathrm{d}\bm{r}}{\mathrm{d}t}      &= \bm{v},                   \\
+        m\,\frac{\mathrm{d}\bm{v}}{\mathrm{d}t}   &= \bm{F}_{\text{weight}}
+                                                   + \bm{F}_{\text{thrust}}
+                                                   + \bm{F}_{\text{aero}},     \\
+        \frac{\mathrm{d}\vartheta}{\mathrm{d}t}   &= q,                        \\
+        I_{yy}(t)\, \frac{\mathrm{d}q}{\mathrm{d}t} &= M_{\text{aero}}
+                                                   + M_{\text{thrust}},        \\
+        \frac{\mathrm{d}m}{\mathrm{d}t}           &= -\dot{m}(t) .
+    \end{aligned}
+\end{equation}
+%
+The pitch attitude $\vartheta$ is deliberately \emph{not} written $\theta$: at M2 the two differ
+by exactly the angle of attack, and conflating the kinematic flight-path angle of M1 with a
+genuine attitude state is the single most likely modelling error in this step. Both must stay
+separately named in the code as well -- the architecture requires a \texttt{pitch} state
+distinct from the \texttt{flight\_path\_angle} accessor.
+
+\paragraph{Angle of attack.} With $\gamma = \operatorname{atan2}
+\!\left( v_{\text{rel},h},\, v_{\text{rel},x} \right)$ the relative-wind direction in the plane,
+%
+\begin{equation*}
+    \alpha = \vartheta - \gamma .
+\end{equation*}
+%
+$\alpha \neq 0$ is precisely what M1 excluded. It is the argument of both the normal force and
+the aerodynamic moment, and it is what makes wind a disturbance rather than a mere velocity
+offset.
+
+\paragraph{Aerodynamic force and moment.} In the linear regime the normal force grows with the
+normal-force derivative $C_{N_\alpha}$, and acts at the centre of pressure $x_{\text{cp}}$:
+%
+\begin{equation*}
+    N = \bar{q}\, S_{\text{ref}}\, C_{N_\alpha}\, \alpha,
+    \qquad
+    M_{\text{aero}} = \bar{q}\, S_{\text{ref}}\, d_{\text{ref}}
+        \left[
+            C_{m_\alpha}\, \alpha
+            + C_{m_q}\, \frac{q\, d_{\text{ref}}}{2\, \lVert \bm{v}_{\text{rel}} \rVert}
+        \right],
+    \qquad
+    C_{m_\alpha} = -\, C_{N_\alpha}\, \mathit{SM} .
+\end{equation*}
+%
+The first bracketed term is the static restoring moment, the second the aerodynamic pitch
+damping ($C_{m_q} < 0$). The static margin, in calibers of body diameter $d_{\text{ref}}$, is
+%
+\begin{equation*}
+    \mathit{SM} = \frac{x_{\text{cp}} - x_{\text{cg}}(t)}{d_{\text{ref}}} ,
+\end{equation*}
+%
+with the body axis measured positive aft from the nose tip. $\mathit{SM} > 0$ -- centre of
+pressure aft of centre of mass -- makes $C_{m_\alpha}$ negative and the moment restoring: the
+vehicle weathercocks into the relative wind. $\mathit{SM} < 0$ is statically unstable and no
+amount of damping fixes it. Because $x_{\text{cg}}$ moves as propellant burns while
+$x_{\text{cp}}$ moves with Mach number and $\alpha$, $\mathit{SM}$ is a time history to be
+reported, not a single number.
+
+\paragraph{Thrust moment.} With the nozzle on the body axis at $x_e$ and a gimbal or
+misalignment angle $\delta$ commanded by the actuation model,
+%
+\begin{equation*}
+    M_{\text{thrust}} = -\, T \left( x_e - x_{\text{cg}}(t) \right) \sin\delta ,
+\end{equation*}
+%
+which vanishes for $\delta = 0$. This term, not the force, is what makes a control system
+possible at all; it is the seam \S\ref{sec:systems-control} plugs into.
+
+\paragraph{Validation target.} Linearising \eqref{eq:flight:m2} about a trimmed condition gives
+the short-period pitch oscillation
+%
+\begin{equation*}
+    \omega_n = \sqrt{
+        \frac{\bar{q}\, S_{\text{ref}}\, d_{\text{ref}}\, C_{N_\alpha}\, \mathit{SM}}
+             {I_{yy}}
+    } ,
+\end{equation*}
+%
+a closed-form check on the moment equation in the same way vacuum ballistics checks M1.
+\simtodo{\texttt{dynamics/rhs\_planar.py} (RP-011) is M2's implementing module; it is
+\textbf{deferred} -- the user asked for the derivation in the paper now and the code only once
+M1 is built and validated, so \eqref{eq:flight:m2} is deliberately paper-only. An
+\texttt{Implements: eq:flight:m2} back-reference lands with that ticket.}
+\restodo{Jet damping and the $\dot{I}_{yy}\,q$ term are both dropped from
+\eqref{eq:flight:m2}, which uses $I\,\dot{q} = M$ rather than $\mathrm{d}(I q)/\mathrm{d}t = M$.
+For a short-burn amateur-scale vehicle this is standard practice; for a long burn it is not.
+Needs a source for the jet-damping coefficient's standard form before either term is added, and
+a stated criterion for when they matter.}
+
+\nomenclature{$\vartheta$, $q$}{Pitch attitude (rad) and pitch rate (rad/s) -- M2 state variables}
+\nomenclature{$\alpha$, $\beta$}{Angle of attack and sideslip angle (rad)}
+\nomenclature{$I_{yy}$, $\bm{I}$}{Pitch moment of inertia (kg\,m\textsuperscript{2}) and the full
+inertia tensor}
+\nomenclature{$\mathit{SM}$}{Static margin, $(x_{\text{cp}} - x_{\text{cg}})/d_{\text{ref}}$, in
+calibers}
+\nomenclature{$d_{\text{ref}}$}{Reference body diameter, the caliber (m)}
+
+\subsubsection{M3 -- full 6-DOF rigid body}
 \label{sec:systems-flight:m3}
 
-\restodo{Deferred (RP-012 -- not started; blocked behind RP-011, \S5.4). Reserve this subsection
-for the quaternion-attitude 6-DOF EOM: full inertia tensor, roll and roll damping, fin cant, 3D
-wind and crosswind weathercocking, lateral drift and landing dispersion.}
+\ai{As with M2, this subsubsection is a derivation choice of mine against \S5.4's sketch
+(quaternion attitude, full inertia tensor, roll and roll damping, fin cant, 3D wind and crosswind
+weathercocking, lateral drift), not a user-dictated formulation. The quaternion convention, the
+decision to integrate in the body frame and the choice of aerodynamic angle definitions all need
+the user's review.}
+
+M3 is a strict superset of M2 in physics but \emph{not} in state layout: scalar pitch is replaced
+by a quaternion, which is exactly why state layouts are descriptors and metrics are written
+against named accessors rather than column indices. The state is
+$\left( \bm{r}(3),\, \bm{v}(3),\, \bm{q}(4),\, \bm{\omega}(3),\, m \right)$, fourteen
+components. Translation is integrated in the local ENU frame; rotation in the body frame, where
+the inertia tensor is constant in shape and only its magnitudes change as propellant burns.
+$\bm{R}(\bm{q})$ denotes the body-to-ENU rotation matrix.
+%
+\begin{equation}
+    \label{eq:flight:m3}
+    \begin{aligned}
+        \frac{\mathrm{d}\bm{r}}{\mathrm{d}t}   &= \bm{v},                             \\
+        m\, \frac{\mathrm{d}\bm{v}}{\mathrm{d}t}
+            &= \bm{F}_{\text{weight}}
+             + \bm{R}(\bm{q}) \left(
+                   \bm{F}^{\,b}_{\text{thrust}} + \bm{F}^{\,b}_{\text{aero}}
+               \right),                                                               \\
+        \frac{\mathrm{d}\bm{q}}{\mathrm{d}t}
+            &= \tfrac{1}{2}\, \bm{q} \otimes
+               \begin{pmatrix} 0 \\ \bm{\omega} \end{pmatrix},                        \\
+        \bm{I}(t)\, \frac{\mathrm{d}\bm{\omega}}{\mathrm{d}t}
+            &= \bm{M}^{\,b}_{\text{aero}} + \bm{M}^{\,b}_{\text{thrust}}
+             - \bm{\omega} \times \left( \bm{I}(t)\, \bm{\omega} \right),             \\
+        \frac{\mathrm{d}m}{\mathrm{d}t} &= -\dot{m}(t) .
+    \end{aligned}
+\end{equation}
+%
+A superscript $b$ marks a quantity resolved in body axes. The $-\bm{\omega} \times (\bm{I}
+\bm{\omega})$ term is the gyroscopic coupling that has no M2 counterpart: in the pitch plane
+$\bm{\omega}$ and $\bm{I}\bm{\omega}$ are parallel and the cross product vanishes identically.
+The quaternion equation is norm-preserving analytically but not numerically; the integrator must
+either renormalise or use a method that preserves the constraint
+(\S\ref{sec:numerical:integration}).
+
+\paragraph{Aerodynamic angles with 3D wind.} Resolving the relative velocity into body axes,
+$\bm{v}^{\,b}_{\text{rel}} = \bm{R}^{\!\top} \left( \bm{v} - \bm{v}_{\text{wind}}
+(\bm{r}, t) \right) = (u, v, w)^{\!\top}$, gives both aerodynamic angles:
+%
+\begin{equation*}
+    \alpha = \operatorname{atan2}(w, u),
+    \qquad
+    \beta  = \arcsin\!\left(
+                 \frac{v}{\lVert \bm{v}^{\,b}_{\text{rel}} \rVert}
+             \right) .
+\end{equation*}
+%
+A crosswind therefore enters as a sideslip angle, the normal force at a centre of pressure aft of
+the centre of mass turns the nose into the relative wind -- weathercocking -- and the vehicle
+accumulates lateral drift in the direction it has turned. That chain is the physical origin of
+landing dispersion, and it is unrepresentable in M1 and only half-representable in M2.
+
+\paragraph{Moments, including roll.} The force-induced moment is the normal force acting at the
+centre of pressure, plus the damping and roll terms written as dimensionless derivatives:
+%
+\begin{equation*}
+    \bm{M}^{\,b}_{\text{aero}} = \left( \bm{r}_{\text{cp}} - \bm{r}_{\text{cg}}(t) \right)
+        \times \bm{F}^{\,b}_{\text{aero}}
+        + \bm{M}^{\,b}_{\text{damp}},
+    \qquad
+    M_{\text{roll}} = \bar{q}\, S_{\text{ref}}\, d_{\text{ref}} \left[
+            C_{l_\delta}\, \delta_c
+          + C_{l_p}\, \frac{p\, d_{\text{ref}}}
+                           {2 \lVert \bm{v}_{\text{rel}} \rVert}
+        \right] .
+\end{equation*}
+%
+Roll is new at M3 and has no pitch-plane analogue. A fin cant angle $\delta_c$ drives a steady
+roll rate; the roll damping derivative $C_{l_p} < 0$ limits it, and the equilibrium roll rate is
+where the two balance. Roll matters beyond cosmetics: it couples the pitch and yaw channels
+through the gyroscopic term above, and roll--pitch resonance during a burn is a real failure mode
+rather than a curiosity.
+\simtodo{\texttt{dynamics/rhs\_6dof.py} (RP-012) is M3's implementing module; it is
+\textbf{deferred} behind M2 by the same user decision, so \eqref{eq:flight:m3} is paper-only for
+now. Strongest available validation is differential rather than closed-form: a 6-DOF run
+constrained to the pitch plane -- zero roll, zero sideslip, planar wind -- must reproduce
+\eqref{eq:flight:m2}'s trajectory to integration tolerance.}
+
+\nomenclature{$\bm{q}$, $\bm{\omega}$}{Attitude quaternion (body to ENU) and body
+angular velocity (rad/s)}
+\nomenclature{$p$}{Roll rate, the body-axis component of $\bm{\omega}$ (rad/s)}
+\nomenclature{$\delta_c$}{Fin cant angle (rad), the roll driver in M3}

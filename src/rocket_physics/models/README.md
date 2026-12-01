@@ -2,18 +2,18 @@
 
 Model <-> LaTeX index table (§8.1 of `dev/docs/architecture-stage1.md`: naming is 1:1). Each
 code package below is checked against its LaTeX counterpart by `tools/check_model_docs.py`
-(RP-007); the `docs/models/*.tex` files themselves land with that same ticket.
+(RP-007); the `dev/docs/latex/models/*.tex` files themselves land with that same ticket.
 
 | Family | Code | LaTeX | Tests | Trivial test adapter (this ticket) |
 |---|---|---|---|---|
-| Atmosphere | `models/atmosphere/` | `docs/models/atmosphere.tex` | `tests/unit/models/test_atmosphere_constant.py` | `constant.py` (constant density) |
-| Gravity | `models/gravity/` | `docs/models/gravity.tex` | `tests/unit/models/test_gravity_constant.py` | `constant.py` (constant magnitude) |
-| Aerodynamics | `models/aerodynamics/` | `docs/models/aerodynamics.tex` | — | none yet (M1 is zero-lift by construction, §5.4.1) |
-| Thrust | `models/thrust/` | `docs/models/thrust.tex` | `tests/unit/models/test_thrust_constant.py` | `constant.py` (constant thrust) |
-| Mass | `models/mass/` | `docs/models/mass.tex` | `tests/unit/models/test_mass_linear_burn.py` | `linear_burn.py` (constant flow rate for the burn duration, RP-008) -- **not** in `register_builtin_adapters` (see below) |
-| Wind | `models/wind/` | `docs/models/wind.tex` | `tests/unit/models/test_wind_zero.py` | `zero.py` (no wind) |
-| Actuation | `models/actuation/` | `docs/models/actuation.tex` | — | none yet |
-| Sensors | `models/sensors/` | `docs/models/sensors.tex` | — | none yet |
+| Atmosphere | `models/atmosphere/` | `dev/docs/latex/models/atmosphere.tex` | `tests/unit/models/test_atmosphere_constant.py` | `constant.py` (constant density) |
+| Gravity | `models/gravity/` | `dev/docs/latex/models/gravity.tex` | `tests/unit/models/test_gravity_constant.py` | `constant.py` (constant magnitude) |
+| Aerodynamics | `models/aerodynamics/` | `dev/docs/latex/models/aerodynamics.tex` | — | none yet (M1 is zero-lift by construction, §5.4.1) |
+| Thrust | `models/thrust/` | `dev/docs/latex/models/thrust.tex` | `tests/unit/models/test_thrust_constant.py` | `constant.py` (constant thrust) |
+| Mass | `models/mass/` | `dev/docs/latex/models/mass.tex` | `tests/unit/models/test_mass_linear_burn.py` | `linear_burn.py` (constant flow rate for the burn duration, RP-008) -- **not** in `register_builtin_adapters` (see below) |
+| Wind | `models/wind/` | `dev/docs/latex/models/wind.tex` | `tests/unit/models/test_wind_zero.py` | `zero.py` (no wind) |
+| Actuation | `models/actuation/` | `dev/docs/latex/models/actuation.tex` | — | none yet |
+| Sensors | `models/sensors/` | `dev/docs/latex/models/sensors.tex` | — | none yet |
 
 Every family has a `typing.Protocol` in `protocols.py` (Seam 3, §4.2) regardless of whether an
 adapter exists for it yet. `registry.py` is the `family -> {name -> ModelInfo}` catalogue:

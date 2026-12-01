@@ -1,0 +1,27 @@
+% No \section{} here -- main.tex owns \section{Systems} (see systems/flight.tex's header note).
+
+\subsection{Launch rail}
+\label{sec:systems-rail}
+
+\restodo{Document the rail-constrained phase of the flight: from ignition until the vehicle's
+last rail button leaves the rail, its motion is confined to one axis and its attitude is held by
+the rail rather than by aerodynamics. Three pieces of the package already exist and this
+subsection has to agree with them rather than invent new concepts.
+\texttt{Site.rail\_length}, \texttt{Site.rail\_azimuth} and \texttt{Site.rail\_elevation}
+(\texttt{src/rocket\_physics/config/site.py}) carry the configured geometry in metres and
+degrees. \texttt{dynamics/frames.py}'s \texttt{rail\_elevation\_to\_flight\_path\_angle} and
+\texttt{rail\_azimuth\_to\_heading} turn that geometry into M1's initial $\theta_0$ and $\psi_0$
+-- in M1 the rail is \emph{only} an initial condition, since a point mass has no attitude to
+constrain (\S\ref{sec:systems-flight:m1}). \texttt{metrics/flight.py}'s
+\texttt{rail\_exit\_speed} is, under M1, an arc-length proxy (the speed at the point where
+distance travelled first reaches \texttt{rail\_length}) and explicitly not a detected event,
+though the \texttt{rail\_exit} kind is already reserved in \texttt{EventLog}.
+Then write up: the one-dimensional constrained equation of motion along the rail axis (the
+components of thrust and weight along it, a normal reaction absorbing the rest, and zero angle of
+attack enforced by the constraint rather than assumed); rail exit as a true event for the
+integrator's bisection to refine (\S\ref{sec:numerical:integration}); and why rail-exit speed is
+the quantity that matters -- it fixes the dynamic pressure available to the fins at the instant
+the constraint disappears, which is the classic too-slow-off-the-rail failure. A genuinely
+rail-constrained phase first becomes expressible at M2 (\S5.4's M2 row,
+\S\ref{sec:systems-flight:m2}), so this subsection is derivation-ready but has no implementing
+module yet.}

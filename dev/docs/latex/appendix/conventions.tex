@@ -7,3 +7,31 @@
 \restodo{Document the frame and sign conventions \texttt{src/rocket\_physics/dynamics/frames.py}
 implements (ENU / body / rail frame definitions and transforms) and the units policy
 (\texttt{src/rocket\_physics/units.py}, SI throughout, conversions only at the I5 edge).}
+
+\subsection{Notation}
+\label{sec:appendix:notation}
+
+Three rules, binding on every section of this document:
+
+\begin{enumerate}
+    \item Forces are written $F_{\text{\dots}}$ -- a descriptive word in the subscript, set
+          upright: $F_{\text{weight}}$, $F_{\text{thrust}}$, $F_{\text{aero}}$.
+    \item Moments are written $M_{\text{\dots}}$, with the same subscript rule:
+          $M_{\text{aero}}$, $M_{\text{thrust}}$.
+    \item Vector quantities are set bold with \texttt{\symbol{92}bm}, never with
+          \texttt{\symbol{92}vec}: $\bm{F}_{\text{thrust}}$, $\bm{v}$, $\bm{\omega}$. A
+          non-bold symbol of the same name is that vector's magnitude or a scalar component of
+          it -- $T = \lVert \bm{F}_{\text{thrust}} \rVert$.
+\end{enumerate}
+
+\ai{The rest of this subsection is mine rather than stated by the user, and covers the symbol
+collisions the three rules above do not settle.}
+
+\ai{Mach number is written $\mathit{Ma}$, not $M$, because $\bm{M}$ and $M$ are moments. Pitch
+rate is $q$ and dynamic pressure is $\bar{q}$; they are told apart by the bar alone, so neither
+appears unbarred where the other would fit. The attitude quaternion is $\bm{q}$ -- bold, hence a
+vector quantity by rule 3, and therefore not the pitch rate. Static margin is $\mathit{SM}$, in
+calibers of reference diameter $d_{\text{ref}}$. Body-frame components carry a superscript $b$
+($\bm{F}^{\,b}_{\text{aero}}$); an unmarked vector is in the local ENU frame. Derivatives are
+written with an upright $\mathrm{d}$, and an overdot is reserved for the mass flow rate
+$\dot{m}$.}

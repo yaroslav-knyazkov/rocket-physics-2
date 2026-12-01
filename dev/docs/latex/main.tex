@@ -46,6 +46,12 @@
 % ---------- Equation numbering ----------
 \numberwithin{equation}{subsection}
 
+% ---------- Contents depth ----------
+% Down to \subsubsection only. \paragraph{} is used inside the longer derivations (e.g. the M2
+% and M3 subsubsections) as a visible run-in heading, which is worth having in the body and not
+% worth eleven extra lines in a 47-line table of contents.
+\setcounter{tocdepth}{3}
+
 % ---------- Nomenclature ----------
 % \nomenclature{symbol}{description} calls live next to each symbol's definition in the section
 % files; \printnomenclature below collects and prints them. Needs the extra makeindex pass the
@@ -77,8 +83,15 @@
 
 \newpage
 \section{Systems}
+\label{sec:systems}
+% \label{sec:systems} lives here, next to the \section{} it names, rather than inside
+% systems/flight.tex -- that file used to repeat \section{Systems} itself, producing two
+% identical headings. Order: the general EOM assembly first (flight), then the systems that
+% constrain or follow it (control, rail, parachute).
 \input{systems/flight.tex}
 \input{systems/control.tex}
+\input{systems/rail.tex}
+\input{systems/parachute.tex}
 
 \newpage
 \section{Models}
@@ -98,6 +111,7 @@
 
 \newpage
 \section{Analysis}
+\label{sec:analysis}
 \input{analysis/analysis.tex}
 \input{analysis/metrics.tex}
 

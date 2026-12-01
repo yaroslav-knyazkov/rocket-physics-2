@@ -1,5 +1,6 @@
 """Physical constants (§7): each carries an Implements:/Docs: back-reference to
-docs/appendix/constants.tex (§8.3) so RP-007's checker can later verify code <-> paper agreement.
+dev/docs/latex/appendix/constants.tex (§8.3) so RP-007's checker can later verify code <-> paper
+agreement.
 
 Seam: the constant's value — a known-good external literal (CGPM 1901 / ISO 80000-3), not
 something this test re-derives the way the module would.

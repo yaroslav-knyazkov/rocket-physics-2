@@ -1,0 +1,24 @@
+% No \section{} here -- main.tex owns \section{Systems} (see systems/flight.tex's header note).
+
+\subsection{Recovery and parachute descent}
+\label{sec:systems-parachute}
+
+\restodo{Document the recovery phase: deployment, canopy inflation and the descent that follows.
+Unlike the launch rail (\S\ref{sec:systems-rail}), this phase has \emph{no} counterpart anywhere
+in \texttt{src/} yet -- no model family, no config field, no metric -- so this subsection is
+writing the scope, not describing existing code, and every name it introduces is new.
+Write up: the deployment \emph{events} (apogee detection for a drogue, a configured altitude for
+the main, both already shaped like the \texttt{apogee} / \texttt{ground\_impact} kinds in
+\texttt{EventLog}); the discontinuity deployment introduces into the right-hand side, since the
+drag area $C_D S$ jumps rather than varying smoothly, which makes this an event-and-restart
+problem for the integrator rather than something to be stepped through
+(\S\ref{sec:numerical:integration}); the descent equation itself, a drag--weight balance
+approaching the terminal velocity $v_{\text{term}} = \sqrt{2 m g / (\rho\, C_D S)}$; the
+two-stage drogue-then-main sequence and the reefed-opening load that sizes the recovery hardware;
+and wind drift under canopy, which together with the ascent dispersion
+(\S\ref{sec:systems-flight:m3}) gives the landing footprint.
+Decide and record one scope question before deriving anything: whether the descending vehicle is
+modelled as a point mass hanging under a drag area (adequate for a landing-footprint estimate) or
+as a coupled canopy--payload system with its own pendulum dynamics (needed for load cases and
+canopy-collapse behaviour). The first is a near-free addition to M1; the second is a model
+family of its own.}

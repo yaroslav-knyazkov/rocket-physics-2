@@ -1,5 +1,7 @@
-\section{Analysis}
-\label{sec:analysis}
+% No \section{} here: main.tex already opens \section{Analysis} before \input-ing this file, and
+% \label{sec:analysis} lives there with it -- same fix, same reason, as systems/flight.tex's
+% header note. Until 2026-12-01 this file repeated the heading and the document had two
+% consecutive, identically titled "Analysis" sections.
 
 \restodo{Document the analysis this package supports once \texttt{src/rocket\_physics/metrics/}
 and \texttt{optimizations/} have real content: apogee targeting, airbrake sizing, motor

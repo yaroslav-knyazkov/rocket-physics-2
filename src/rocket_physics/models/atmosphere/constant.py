@@ -1,6 +1,7 @@
 """The `atmosphere` test adapter (§4.2 Seam 3): constant density regardless of altitude.
 
-Docs: docs/models/atmosphere.tex (§8.1) — RP-007 creates the file; this adapter has no equation
+Docs: dev/docs/latex/models/atmosphere.tex (§8.1) — RP-007 creates the file; this adapter has no
+equation
 of its own to cite (it is a test double, not a physics model), so it carries no `Implements:`
 line.
 """

@@ -1,5 +1,5 @@
-"""The `wind` test adapter (§4.2 Seam 3): no wind, ever. Docs: docs/models/wind.tex (§8.1,
-RP-007); no `Implements:` line — a test double has no equation of its own."""
+"""The `wind` test adapter (§4.2 Seam 3): no wind, ever. Docs: dev/docs/latex/models/wind.tex
+(§8.1, RP-007); no `Implements:` line — a test double has no equation of its own."""
 
 from __future__ import annotations
 
