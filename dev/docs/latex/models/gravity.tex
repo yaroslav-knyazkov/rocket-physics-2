@@ -1,9 +1,32 @@
 \subsection{Gravity}
 \label{model:gravity}
 
-\restodo{Derive the three gravity models this report uses: constant magnitude, inverse-square
-with altitude, and the ellipsoidal (WGS84) variation of surface gravity with latitude. State for
-each the altitude range over which it is indistinguishable from the next one up, since that is
-what justifies using the simplest. Constant magnitude is the one in use today -- it is also what
-makes the vacuum-ballistic closed form available as a check on the point-mass equations
+The gravity model returns the local gravitational acceleration $\bm{g}(\bm{r})$. The force it puts
+on the vehicle scales with the current mass, itself a state variable:
+%
+\begin{equation*}
+    \bm{F}_{\text{weight}} = m(t)\,\bm{g}(\bm{r}) .
+\end{equation*}
+%
+In the constant-magnitude model $\bm{g} = -g_0\,\hat{\bm{e}}_{\text{up}}$. The inverse-square and
+WGS84 models replace that expression and nothing else: the equations of motion
+(\S\ref{sec:systems-flight:forces}) see only $\bm{F}_{\text{weight}}$.
+
+\restodo{Derive the three gravity models this report uses: constant magnitude, inverse-square with
+altitude, and the ellipsoidal (WGS84) variation of surface gravity with latitude. State for each
+the altitude range over which it is indistinguishable from the next one up, since that is what
+justifies using the simplest. Constant magnitude is the one in use today, and what makes the
+vacuum-ballistic closed form available as a check on the point-mass equations
 (\S\ref{sec:systems-flight:m1}).}
+
+\paragraph{Reserved: gravity gradient.} \restodo{Reserve $\bm{F}_{\text{gg}}$,
+$\bm{M}_{\text{gg}}$ -- the effect of $\bm{g}$ varying across the vehicle's own length instead of
+being uniform over it. Out of scope here, and the torque form $\bm{M}_{\text{gg}} = 3\mu
+r^{-3}\,(\hat{\bm{r}} \times \bm{I}\hat{\bm{r}})$ needs the full inertia tensor, so it is
+M3-shaped at the earliest and meaningless for a point mass. The name is reserved so the symbol
+stays unambiguous if a later orbital model needs it.}
+
+\ai{One further gravity name is worth reserving, as a proposal offered for review rather than part
+of the intended scope: $\bm{F}_{\text{j2}}$ for the Earth-oblateness perturbation, which belongs
+with the gravity models above rather than among the separate disturbance forces. Needs confirming
+before anything is derived under it.}

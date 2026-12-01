@@ -1,11 +1,130 @@
 \subsection{Aerodynamics}
 \label{model:aerodynamics}
 
+The aerodynamics model acts on the velocity of the vehicle \emph{relative to the air} -- which is
+where the wind model (\S\ref{model:wind}) enters -- and scales with the dynamic pressure built
+from the density the atmosphere model (\S\ref{model:atmosphere}) returns:
+%
+\begin{equation*}
+    \bm{v}_{\text{rel}} = \bm{v} - \bm{v}_{\text{wind}}(\bm{r}, t),
+    \qquad
+    \bar{q} = \tfrac{1}{2}\, \rho(h)\, \lVert \bm{v}_{\text{rel}} \rVert^{2},
+    \qquad
+    \hat{\bm{v}}_{\text{rel}} = \frac{\bm{v}_{\text{rel}}}
+                                     {\lVert \bm{v}_{\text{rel}} \rVert} .
+\end{equation*}
+%
+Decomposed in wind axes into components along and across the relative wind,
+%
+\begin{equation*}
+    \bm{F}_{\text{aero}}
+      = -\,\bar{q}\, S_{\text{ref}} \left[
+            C_D(\alpha, \mathit{Ma})\, \hat{\bm{v}}_{\text{rel}}
+          + C_N(\alpha, \mathit{Ma})\, \hat{\bm{n}}
+        \right],
+    \qquad \hat{\bm{n}} \perp \hat{\bm{v}}_{\text{rel}},
+\end{equation*}
+%
+with $S_{\text{ref}}$ the reference area, $\alpha$ the angle of attack and $\mathit{Ma}$ the Mach
+number. Writing $D = \bar{q} S_{\text{ref}} C_D$ for the drag magnitude, the zero-lift case
+$C_N \equiv 0$ reduces this to $\bm{F}_{\text{aero}} = -D\,\hat{\bm{v}}_{\text{rel}}$, which is
+all the point-mass model ever needs (\S\ref{sec:systems-flight:m1}).
+
 \restodo{Derive the aerodynamic coefficients: the Barrowman analytic treatment, which gives the
 normal-force derivative and the centre-of-pressure location from the body and fin geometry; the
-alternative of interpolating $C_D$ and $C_N$ from tabulated or wind-tunnel data as functions of
-Mach number and angle of attack; and the constant-coefficient idealisation. The centre of
-pressure obtained here is what sets the static margin and therefore the whole of the stability
-discussion in \S\ref{sec:systems-flight:m2}. Not yet used in any simulated run: the point-mass
-model is zero-lift by construction (\S\ref{sec:systems-flight:m1}) and needs only a drag
+alternative of interpolating $C_D$ and $C_N$ from tabulated or wind-tunnel data against Mach
+number and angle of attack; and the constant-coefficient idealisation. Not yet used in any
+simulated run: the point-mass model is zero-lift by construction and needs only a drag
 coefficient.}
+
+\paragraph{Angle of attack.} $\alpha$ is the angle between the vehicle's own axis and the relative
+wind: identically zero in the zero-lift point-mass model, non-zero as soon as attitude is a
+dynamical state. In the pitch plane, with $\gamma = \operatorname{atan2}
+\!\left( v_{\text{rel},h},\, v_{\text{rel},x} \right)$ the relative-wind direction and
+$\vartheta$ the pitch attitude,
+%
+\begin{equation*}
+    \alpha = \vartheta - \gamma .
+\end{equation*}
+%
+In three dimensions, resolving $\bm{v}_{\text{rel}}$ into body axes gives both aerodynamic angles
+at once:
+%
+\begin{equation*}
+    \bm{v}^{\,b}_{\text{rel}}
+      = \bm{R}^{\!\top} \left( \bm{v} - \bm{v}_{\text{wind}}(\bm{r}, t) \right)
+      = (u, v, w)^{\!\top},
+    \qquad
+    \alpha = \operatorname{atan2}(w, u),
+    \qquad
+    \beta  = \arcsin\!\left(
+                 \frac{v}{\lVert \bm{v}^{\,b}_{\text{rel}} \rVert}
+             \right) .
+\end{equation*}
+%
+$\alpha$ is the argument of both the normal force and the aerodynamic moment below, and it is what
+makes wind a disturbance rather than a mere velocity offset.
+
+\paragraph{Normal force, aerodynamic moment and static margin.} In the linear regime the normal
+force grows with the derivative $C_{N_\alpha}$ and acts at the centre of pressure
+$x_{\text{cp}}$:
+%
+\begin{equation*}
+    N = \bar{q}\, S_{\text{ref}}\, C_{N_\alpha}\, \alpha,
+    \qquad
+    M_{\text{aero}} = \bar{q}\, S_{\text{ref}}\, d_{\text{ref}}
+        \left[
+            C_{m_\alpha}\, \alpha
+            + C_{m_q}\, \frac{q\, d_{\text{ref}}}{2\, \lVert \bm{v}_{\text{rel}} \rVert}
+        \right],
+    \qquad
+    C_{m_\alpha} = -\, C_{N_\alpha}\, \mathit{SM} .
+\end{equation*}
+%
+The first bracketed term is the static restoring moment, the second the aerodynamic pitch damping
+($C_{m_q} < 0$). The static margin, in calibers of body diameter $d_{\text{ref}}$, is
+%
+\begin{equation*}
+    \mathit{SM} = \frac{x_{\text{cp}} - x_{\text{cg}}(t)}{d_{\text{ref}}} ,
+\end{equation*}
+%
+with the body axis measured positive aft from the nose tip. $\mathit{SM} > 0$ -- centre of
+pressure aft of centre of mass -- makes $C_{m_\alpha}$ negative and the moment restoring: the
+vehicle weathercocks into the relative wind. $\mathit{SM} < 0$ is statically unstable and no
+amount of damping fixes it. $x_{\text{cg}}$ moves as propellant burns while $x_{\text{cp}}$ moves
+with Mach number and $\alpha$, so $\mathit{SM}$ is a time history to be reported, not a single
+number.
+
+\paragraph{Three-dimensional moments, including roll.} The force-induced moment is the aerodynamic
+force acting at the centre of pressure, plus damping and roll terms written as dimensionless
+derivatives:
+%
+\begin{equation*}
+    \bm{M}^{\,b}_{\text{aero}} = \left( \bm{r}_{\text{cp}} - \bm{r}_{\text{cg}}(t) \right)
+        \times \bm{F}^{\,b}_{\text{aero}}
+        + \bm{M}^{\,b}_{\text{damp}},
+    \qquad
+    M_{\text{roll}} = \bar{q}\, S_{\text{ref}}\, d_{\text{ref}} \left[
+            C_{l_\delta}\, \delta_c
+          + C_{l_p}\, \frac{p\, d_{\text{ref}}}
+                           {2 \lVert \bm{v}_{\text{rel}} \rVert}
+        \right] .
+\end{equation*}
+%
+A fin cant angle $\delta_c$ drives a steady roll rate, the roll damping derivative $C_{l_p} < 0$
+limits it, and the equilibrium roll rate is where the two balance. A crosswind enters as a
+sideslip angle $\beta$, and the normal force at a centre of pressure aft of the centre of mass
+then turns the nose into the relative wind. Neither effect has a pitch-plane counterpart; what
+each does to the trajectory belongs to the dynamics model that integrates it
+(\S\ref{sec:systems-flight:m3}).
+
+\nomenclature{$\bm{v}_{\text{rel}}$}{Velocity relative to the air (m/s)}
+\nomenclature{$\bar{q}$}{Dynamic pressure $\tfrac12 \rho \lVert\bm{v}_{\text{rel}}\rVert^2$ (Pa)}
+\nomenclature{$S_{\text{ref}}$}{Aerodynamic reference area (m\textsuperscript{2})}
+\nomenclature{$d_{\text{ref}}$}{Reference body diameter, the caliber (m)}
+\nomenclature{$D$}{Drag magnitude (N)}
+\nomenclature{$\mathit{Ma}$}{Mach number (set upright-italic, to leave $\bm{M}$ for moments)}
+\nomenclature{$\alpha$, $\beta$}{Angle of attack and sideslip angle (rad)}
+\nomenclature{$\mathit{SM}$}{Static margin, $(x_{\text{cp}} - x_{\text{cg}})/d_{\text{ref}}$, in
+calibers}
+\nomenclature{$\delta_c$}{Fin cant angle (rad), the roll driver}

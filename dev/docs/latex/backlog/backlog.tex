@@ -3,6 +3,37 @@
 
 \restodo{Collect the deferred work: physics derived in this report but not yet simulated, known
 gaps in the models, and candidate directions beyond the current scope -- among them the
-multi-motor thrust generalisation and the space-flight perturbations whose names are reserved in
-\S\ref{sec:systems-flight:forces}. The backlog of the previous edition of this report is the
-starting point, and needs rewriting rather than copying.}
+multi-motor thrust generalisation (\S\ref{model:thrust}) and the space-flight disturbances
+reserved below. The backlog of the previous edition of this report is the starting point, and
+needs rewriting rather than copying.}
+
+\subsection{Reserved names: space-flight disturbances}
+\label{sec:backlog:reserved}
+
+The following act on a vehicle outside the atmosphere and have no model family in this report.
+Neither appears in any equation; the names are reserved so the symbols stay unambiguous if a
+future orbital model needs them. The gravity-gradient force and torque are reserved with the
+gravity models instead (\S\ref{model:gravity}), being an effect of $\bm{g}$ rather than a separate
+mechanism.
+
+\begin{description}
+    \item[$\bm{F}_{\text{srp}}$ -- solar radiation pressure.]
+        \restodo{Reserve the solar radiation pressure force: momentum transfer from incident
+        sunlight, scaling as the illuminated area times the solar flux over $c$, with a
+        reflectivity coefficient and an eclipse/shadow function. Needs a source for the solar
+        constant and a decision on the surface model (cannonball vs faceted) before it can be
+        written down.}
+    \item[$\bm{M}_{\text{mag}}$ -- magnetic torque from the residual dipole.]
+        \restodo{Reserve the magnetic disturbance as a \emph{torque} on a residual magnetic
+        dipole, $\bm{M}_{\text{mag}} = \bm{m}_{\text{res}} \times \bm{B}$, not as a Lorentz force
+        on a charged body: for an uncharged metal airframe the net-charge Lorentz force is
+        negligible outside electrodynamic tethers and strongly charging plasma environments,
+        whereas the residual-dipole torque is the routinely dominant magnetic disturbance in
+        attitude control. Needs a geomagnetic field model (IGRF or a dipole approximation) and a
+        residual-dipole estimate for the vehicle.}
+\end{description}
+
+\ai{One further name is worth reserving here, as a proposal rather than part of the intended
+scope: the third-body perturbation $\bm{F}_{\text{3body}}$ -- the Sun's and Moon's differential
+pull, conventionally the next term after Earth oblateness for anything above low orbit. Needs
+confirming before anything is derived under it.}

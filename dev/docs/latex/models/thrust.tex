@@ -1,9 +1,55 @@
 \subsection{Thrust}
 \label{model:thrust}
 
-\restodo{Derive the thrust magnitude: the measured thrust curve as a function of time since
-ignition, and the correction from the sea-level curve to the ambient pressure at the current
-altitude through the nozzle exit area. State the total impulse and the specific impulse as
-integrals of that curve, since those are the quantities a motor is actually selected on. Constant
-thrust is the idealisation in use today, and the one for which the ascent has a closed-form
-solution to check against (\S\ref{sec:systems-flight:m1}).}
+The thrust model returns a magnitude $T(t, p_{\text{a}})$ -- a function of time through the motor
+curve and of ambient pressure through the nozzle exit term -- acting along the thrust direction
+$\hat{\bm{e}}_T$:
+%
+\begin{equation*}
+    \bm{F}_{\text{thrust}} = T(t, p_{\text{a}})\,\hat{\bm{e}}_T .
+\end{equation*}
+%
+What $\hat{\bm{e}}_T$ \emph{is} belongs to the dynamics model, not here: the velocity direction
+$\hat{\bm{v}}$ in the point-mass model (\S\ref{sec:systems-flight:m1}), the vehicle's own body
+axis $\hat{\bm{x}}_b$ in the rigid-body models, deflected there by whatever gimbal angle the
+actuation model (\S\ref{model:actuation}) commands.
+
+\restodo{Derive the thrust magnitude: the measured curve as a function of time since ignition, and
+the correction from the sea-level curve to the ambient pressure at the current altitude through
+the nozzle exit area. State total impulse and specific impulse as integrals of that curve, since
+those are the quantities a motor is actually selected on. Constant thrust is the idealisation in
+use today, and the one for which the ascent has a closed-form solution to check against
+(\S\ref{sec:systems-flight:m1}).}
+
+\paragraph{Thrust moment.} With the nozzle on the body axis at $x_e$ and a gimbal or
+misalignment angle $\delta$,
+%
+\begin{equation*}
+    M_{\text{thrust}} = -\, T \left( x_e - x_{\text{cg}}(t) \right) \sin\delta ,
+\end{equation*}
+%
+which vanishes for $\delta = 0$. This term, not the force, is what makes a control system possible
+at all, and it is where the control systems of \S\ref{sec:systems-control} act. The moment is
+defined with the thrust that produces it; the actuation model (\S\ref{model:actuation}) owns only
+how fast a commanded $\delta$ is attained.
+
+\paragraph{Multiple motors.} Only \emph{one} thrust force is modelled. The generalisation to $N$
+simultaneously firing motors is a sum, at force and at moment level,
+%
+\begin{equation*}
+    \bm{F}_{\text{thrust}} = \sum_{k=1}^{N} \bm{F}_{\text{thrust},k},
+    \qquad
+    \bm{M}_{\text{thrust}} = \sum_{k=1}^{N}
+        \left( \bm{r}_k - \bm{r}_{\text{cg}} \right) \times \bm{F}_{\text{thrust},k},
+\end{equation*}
+%
+where $\bm{r}_k$ is the $k$-th nozzle's attachment point. Everything else in this report is
+written for $N = 1$ with $\bm{r}_1$ on the vehicle's axis.
+\simtodo{The paper states the $N$-motor sum above; the simulator implements $N = 1$ only. A
+clustered, staged or differentially throttled vehicle needs (i) a thrust model returning a
+per-motor vector rather than one magnitude, (ii) the moment sum wired into the rigid-body
+rotational equations (\S\ref{sec:systems-flight:m2}, \S\ref{sec:systems-flight:m3}), where
+asymmetric or differential thrust first becomes observable, and (iii) a mass model that depletes
+per motor. Not expressible in the point-mass model at all: a point mass cannot feel a moment.}
+
+\nomenclature{$T$}{Thrust magnitude (N)}
