@@ -4,11 +4,43 @@
 \subsection{Conventions}
 \label{sec:appendix:conventions}
 
-\restodo{State the frame and sign conventions in full: the local east--north--up frame used for
-translation, the body frame used for rotation, the launch-rail frame and the transforms between
-them; the sense of each angle and the sign of each moment; and the units policy -- SI throughout
-every derivation and every computed quantity, with conversions confined to whatever reads a
-configuration or writes a report.}
+\paragraph{The body triad.} Of the frame and sign conventions this subsection owes, one is
+settled, and settled by adoption rather than by choice; the rest are still owed, and are listed
+after it. The body frame is right-handed, with $\hat{\bm{b}}_x$ along the body axis pointing
+forward out the nose, $\hat{\bm{b}}_z$ pointing out of the vehicle's underside, and
+$\hat{\bm{b}}_y$ completing the triad to starboard, so that
+$\hat{\bm{b}}_x \times \hat{\bm{b}}_y = \hat{\bm{b}}_z$. This is the standard flight-dynamics body
+frame -- Etkin, \emph{Dynamics of Atmospheric Flight}, and Stevens and Lewis, \emph{Aircraft
+Control and Simulation}, state it in these terms -- and it is the frame missile and rocket
+aerodynamic data are referred to, Barrowman's method among them
+(\S\ref{model:aerodynamics:coefficients}). Adopting anything else would mean negating a column of
+every coefficient table the report ever reads in.
+
+Three things follow from it rather than being free choices of their own. A positive rotation about
+$\hat{\bm{b}}_y$ lifts the nose, so the pitch rate $q$ and the pitching moment $M_{\text{aero}}$
+are nose-up positive. The pitch-plane angle of attack $\alpha_z = \operatorname{atan2}(w, u)$
+(\S\ref{model:aerodynamics}) is positive when the nose is above the relative wind: with
+$\hat{\bm{b}}_z$ pointing downward, a nose-up attitude gives the relative velocity a positive
+body-$z$ component, which is why that expression reproduces $\vartheta - \chi$ in the pitch plane.
+And the yaw-plane angle $\alpha_y = \operatorname{atan2}(v, u)$ is positive when the nose is to
+port of the relative wind. So the two angles of \S\ref{model:aerodynamics} are the conventional
+angle of attack and sideslip angle of flight dynamics, under their own names and with their own
+signs, and each is paired with the force component carrying its own subscript.
+
+% Partial resolution, this round: the body triad's handedness is settled above, with a citation,
+% which is what models/aerodynamics.tex's old sign-pairing restodo was blocking on. Still open and
+% held by the restodo below: the ENU and launch-rail frames and the transforms between them and
+% this triad, the remaining angle senses and moment signs, and the units-policy statement. A
+% separate open item lives in models/aerodynamics.tex: fixing the triad exposed a sign conflict
+% between the renamed body-axis coefficients C_Y/C_Z and the rocketry normal-force convention the
+% equations there were written in. That is a decision for the user, not a convention to look up,
+% and is deliberately not pre-empted here.
+\restodo{What remains to be stated in full is the rest of this list: the local east--north--up
+frame used for translation and the launch-rail frame, and the transforms between each of them and
+the body triad above; the sense of the remaining angles and the sign of each moment; and the units
+policy -- SI throughout every derivation and every computed quantity, with conversions confined to
+whatever reads a configuration or writes a report. The body triad itself is no longer part of what
+is owed.}
 
 \subsection{Inertial frames}
 \label{sec:appendix:frames}

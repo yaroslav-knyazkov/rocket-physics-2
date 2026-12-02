@@ -10,12 +10,10 @@
 
 This subsection holds the equations of motion and nothing else: each model family of
 \S\ref{sec:models} supplies one force, one moment or one scalar rate, and here they are summed
-into a single right-hand side and integrated. Its scope is atmospheric flight alone; space-flight
-perturbations appear in no equation here, their names reserved in the backlog
-(\S\ref{sec:backlog:reserved}) so that a later model cannot quietly reuse a symbol. Three models follow, in increasing order of what
+into a single right-hand side and integrated. Three models follow, in increasing order of what
 they can represent -- a point mass on a gravity turn (\S\ref{sec:systems-flight:m1}), a rigid
 body free to pitch in a vertical plane (\S\ref{sec:systems-flight:m2}), and a rigid body free to
-rotate about all three axes (\S\ref{sec:systems-flight:m3}). Only the first is simulated.
+rotate about all three axes (\S\ref{sec:systems-flight:m3}).
 
 \subsubsection{Force and moment assembly}
 \label{sec:systems-flight:forces}
@@ -70,7 +68,7 @@ body (\S\ref{sec:systems-flight:m2}).}
 \label{sec:systems-flight:m1}
 
 M1 is the classical zero-lift gravity turn: $\hat{\bm{e}}_T = \hat{\bm{v}}_{\text{rel}} =
-\hat{\bm{v}}$ and $C_N \equiv 0$, so thrust and drag act exactly along the velocity vector and no
+\hat{\bm{v}}$ and $C_Z \equiv 0$, so thrust and drag act exactly along the velocity vector and no
 moment arises. Attitude is the velocity direction, which makes the angle of attack
 (\S\ref{model:aerodynamics}) identically zero and ``zero lift'' an identity rather than an
 assumption bolted on afterwards -- and in particular not a frozen attitude, which would hold the
@@ -155,6 +153,11 @@ to vacuum ballistics, whose apogee, range and flight time are known exactly and 
 against a computed trajectory.}
 
 \nomenclature[C]{$V$}{Speed along the flight path (m/s), an M1 state variable}
+% The $D$ entry lives here rather than with the aerodynamics model: M1 is the only place in the
+% report that uses the symbol, the zero-incidence case being the only one in which the whole
+% aerodynamic force is a drag. Documented once, next to its single use.
+\nomenclature[E]{$D$}{Drag magnitude (N): in M1, where incidence is identically zero, the whole
+aerodynamic force acts along the flight path and $D = \lVert \bm{F}_{\text{aero}} \rVert$}
 \nomenclature[A]{$x$, $y$, $z$}{Downrange, crossrange and altitude coordinates of the local ENU
 frame (m)}
 \nomenclature[D]{$\theta$}{Flight-path angle above the horizontal (rad) -- \emph{kinematic} in M1}

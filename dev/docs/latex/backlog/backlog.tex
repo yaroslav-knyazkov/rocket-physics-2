@@ -111,6 +111,49 @@ also apportions the $0.53\%$ pole-to-equator spread in measured surface gravity:
 accounts for $0.18\%$ of it and Earth rotation for the remaining $0.35\%$, so a non-rotating model
 that adds $J_2$ reproduces only the smaller share.
 
+\subsection{Deferred: aerodynamic coefficient tables}
+\label{sec:backlog:aero-tables}
+
+The tabulated tier of \S\ref{model:aerodynamics:coefficients} is written there as a tier and not
+as a model, because everything that would make it one is a decision about data this report does
+not have yet. Unlike the two lower tiers, nothing here is settled by reading a source: a citation
+can say what interpolation schemes exist, not which one this vehicle's coefficients should be read
+with. Four things are owed, and the first decides the other three rather than being independent of
+them:
+
+\begin{enumerate}
+    \item[(a)] \emph{A source.} Wind-tunnel measurements, a computational run, or a
+        semi-empirical code -- each delivers a different set of coefficients, over a different
+        range of Mach number and incidence, with a different declared reference area, reference
+        diameter and moment reference station. The last of those is the one most easily got wrong:
+        a table of moment coefficients is meaningless without the station they were taken about,
+        and that station is not in general the centre of pressure.
+    \item[(b)] \emph{A dimensionality per coefficient, not per table.} $C(\mathit{Ma})$ alone
+        already buys the transonic drag rise, which is the largest effect no lower tier has;
+        $C(\mathit{Ma}, \alpha_z)$ adds pitch-plane incidence; the full
+        $C(\mathit{Ma}, \alpha_y, \alpha_z)$ is worth its size only once out-of-plane behaviour is
+        being asked about. There is no reason for the axial and the transverse coefficients to
+        make the same choice.
+    \item[(c)] \emph{An interpolation scheme.} Linear interpolation is continuous but not
+        differentiable at the nodes, which an implicit integrator's Jacobian notices; a spline is
+        smooth but can overshoot a monotone column and invent a local extremum the data does not
+        have. The choice interacts with the grid spacing, so it is made against a real table and
+        not in advance of one.
+    \item[(d)] \emph{A behaviour outside the table's support.} Clamping and extrapolation differ
+        in whether they can produce a divergent moment, which matters more than their accuracy: a
+        clamped coefficient is wrong by a bounded amount, while an extrapolated one can be wrong
+        without bound and can cross zero, turning a restoring moment into a divergent one at
+        exactly the conditions -- very high incidence, very low speed -- where a run is already in
+        trouble.
+\end{enumerate}
+
+The centre of pressure rides on the same decisions. Under this tier $x_{\text{cp}}$ can itself be
+carried as a function of Mach number and incidence rather than the single fixed station tiers 1
+and 2 treat it as, which puts a second source of variation into the static margin alongside
+$x_{\text{cg}}(t)$ -- the transonic forward shift of the centre of pressure being the case that
+matters, and precisely the one Barrowman's subsonic method cannot produce at all. It is the same
+item under another name: the same source supplies it, and (b), (c) and (d) apply to it unchanged.
+
 \subsection{Reserved names: space-flight disturbances}
 \label{sec:backlog:reserved}
 
