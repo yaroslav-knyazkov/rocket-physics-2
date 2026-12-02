@@ -54,8 +54,11 @@ exactly the inert parts of the assembly below. Two numbers off a data sheet are 
 needs, which is what makes it the simplest usable entry in the family.
 
 \paragraph{Thrust-curve coupled.} The flow rate is instead the one the motor curve implies point
-by point. Specific impulse is the impulse delivered per unit weight of propellant expended, so it
-is exactly the constant of proportionality between thrust and flow rate:
+by point. This is the standard characterisation of solid-motor performance and the more accurate
+of the two models, since it depletes the vehicle along the flow-rate profile the measured curve
+implies instead of assuming that profile uniform. Specific impulse is the impulse delivered per
+unit weight of propellant expended, so it is exactly the constant of proportionality between
+thrust and flow rate:
 %
 \begin{equation*}
     \dot{m}(t) = \frac{T(t)}{g_0\, I_{\text{sp}}},
@@ -77,44 +80,6 @@ $I_{\text{tot}}$ being the motor's total impulse. (An upright descriptive subscr
 impulse; a pair of axis indices, as in $I_{yy}$ below, marks a moment of inertia. The two are
 unrelated quantities that the propulsion and the dynamics literatures both call $I$.)
 
-\paragraph{The two agree about burnout and disagree about everything in between.} The second
-model's burnout mass looks like new information and is not. Specific impulse is itself defined
-from the same two numbers the first model uses,
-$I_{\text{sp}} = I_{\text{tot}} / (m_{\text{prop},0}\, g_0)$, and substituting that into the
-expression above returns $m_b = m_0 - m_{\text{prop},0}$ identically. So the two models predict the
-\emph{same} burnout mass whenever each is calibrated from the other's inputs -- the constant rate
-taken as $m_{\text{prop},0}/t_b$ and the specific impulse as the curve's own average. A discrepancy
-in burnout mass between them is therefore not a modelling difference but an inconsistent data
-sheet, and worth checking as such.
-
-What they do disagree about is the path between the two endpoints. Writing $\tau = t/t_b$ and
-$\Phi(\tau) = I_{\text{tot}}^{-1}\int_0^{\tau t_b} T\,\mathrm{d}t$ for the fraction of total
-impulse already delivered,
-%
-\begin{equation*}
-    \frac{m_{\text{coupled}}(t) - m_{\text{const}}(t)}{m_{\text{prop},0}}
-      = \tau - \Phi(\tau) ,
-\end{equation*}
-%
-which vanishes at both ends of the burn and is extremal where the curve crosses its own mean
-thrust. The departure is set by how far the curve is from neutral and by nothing else: a neutral
-curve, $\Phi(\tau) = \tau$, makes the two models identical, and the more progressive or regressive
-the curve, the further apart they run. A linearly regressive curve of the same total impulse,
-$T = 2\bar{T}(1 - \tau)$, gives $\Phi = 2\tau - \tau^2$ and a separation $\tau^2 - \tau$, so the
-coupled model is lighter by a full quarter of the propellant load at mid-burn -- the worst case
-among curve shapes a real motor produces, since a regressive curve front-loads its impulse while
-the constant-rate model spends it evenly.
-
-A quarter of the propellant load is the error in $m$, not in the trajectory. It enters the
-equations of motion only through $T/m$, so with $\zeta = m_{\text{prop},0}/m_0$ the propellant mass
-fraction the relative error in axial acceleration at mid-burn is about
-$\tfrac{1}{4}\zeta / (1 - \tfrac{1}{2}\zeta)$: near $9\%$ for a vehicle that is $30\%$ propellant,
-near $3\%$ at $10\%$ propellant, and in both cases signed -- the constant-rate model is
-systematically heavy over the first half of the burn and light over the second, so the errors do
-not cancel in apogee the way a random error would. That is the case for the extra coupling, and it
-is a case about the curve rather than about the vehicle: for a motor whose curve is close to
-neutral there is nothing to gain.
-
 One approximation is buried in the second model and should be stated rather than discovered.
 Specific impulse is not in fact constant through a burn -- it rises and falls with chamber
 pressure -- but published motor data gives total impulse and propellant mass, which fixes only the
@@ -129,6 +94,7 @@ Propulsion Elements}, is the reference for them and for the grain-geometry terms
 below.
 
 \subsubsection{Centre of gravity over time}
+\label{model:mass:cg}
 
 \notsim{not coded: no run tracks a centre of mass, a point mass having no moment arm to measure
 from one.}
@@ -169,25 +135,9 @@ $-(x_p - x_{\text{cg}})$: the centre of mass always moves \emph{away} from the s
 propellant is leaving from. Stations increase aft (\S\ref{sec:appendix:conventions}), so for a
 motor mounted aft of the centre of mass, $x_p > x_{\text{cg}}$, the station $x_{\text{cg}}$
 decreases and the centre of mass travels forward; for a tank ahead of it the centre of mass travels
-aft.
-
-What that does to stability follows at once. In the baseline aerodynamic treatment $x_{\text{cp}}$
-is a fixed station (\S\ref{model:aerodynamics}), so static margin inherits all of its time
-dependence from this history and none of its own:
-%
-\begin{equation*}
-    \frac{\mathrm{d}\mathit{SM}}{\mathrm{d}t}
-      = -\,\frac{1}{d_{\text{ref}}}\, \frac{\mathrm{d}x_{\text{cg}}}{\mathrm{d}t} .
-\end{equation*}
-%
-A motor aft of the centre of mass therefore drives $\mathit{SM}$ \emph{up} through the burn, which
-is the stabilising direction and the case nearly every single-stage rocket is built in: the vehicle
-is least stable at the instant it leaves the rail, which is also the instant it has least dynamic
-pressure, and both margins improve together from there. A forward tank reverses it, and reverses it
-in the dangerous direction -- a vehicle with adequate margin at ignition can cross into
-$\mathit{SM} < 0$ before burnout, with no event in the trajectory to mark the transition. The sign
-of $x_p - x_{\text{cg}}$ is thus not a detail of the mass model but the single fact that decides
-whether the burn is self-correcting or self-destabilising.
+aft. Which of the two a vehicle is decides whether its burn is stabilising or destabilising; that
+consequence is a property of the static-margin metric rather than of the mass model, and is taken
+up where the metric is defined (\S\ref{sec:analysis:metrics:static-margin}).
 
 With $x_p$ fixed the history is also monotone, and bounded in a way that is worth quoting. The
 centre of mass lies between $x_s$ and $x_p$ at all times and approaches $x_s$ as the propellant

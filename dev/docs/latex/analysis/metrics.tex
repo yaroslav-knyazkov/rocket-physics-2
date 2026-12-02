@@ -4,12 +4,43 @@
 \notsim{coded in part: apogee altitude, the time it occurs, and speed at rail exit -- the three a
 point-mass trajectory can support, and all three computed from the trajectory rather than located
 as events (\S\ref{sec:numerical:integration}). Maximum Mach number and dynamic pressure need an
-air state no run reads (\S\ref{model:atmosphere}); the static-margin history, the load cases and
-the landing point need models the simulator does not have at all.}
+air state no run reads (\S\ref{model:atmosphere}); the static-margin history (below), the load
+cases and the landing point need models the simulator does not have at all.}
 
 \restodo{Define each quantity extracted from a computed trajectory, as a formula rather than as
 a procedure: apogee altitude and the time at which it occurs, speed at rail exit, maximum Mach
-number and maximum dynamic pressure, the static-margin history through the burn, structural load
-cases, and the landing point and its dispersion. The stability, load and dispersion metrics are
-only meaningful once the models that produce attitude and wind response are in use, so state for
-each metric which dynamics model it presupposes.}
+number and maximum dynamic pressure, structural load cases, and the landing point and its
+dispersion. The load and dispersion metrics are only meaningful once the models that produce
+attitude and wind response are in use, so state for each metric which dynamics model it
+presupposes.}
+
+\subsubsection{Static margin history}
+\label{sec:analysis:metrics:static-margin}
+
+\notsim{defined here, not coded: the metric reads a centre-of-mass history, which no run produces
+(\S\ref{model:mass}), and a centre of pressure, which no run has either
+(\S\ref{model:aerodynamics}).}
+
+The history $\mathit{SM}(t) = \big( x_{\text{cp}} - x_{\text{cg}}(t) \big) / d_{\text{ref}}$ in
+calibers, and the number reported from it is $\min_t \mathit{SM}(t)$ together with the time at
+which that minimum occurs. The metric presupposes the baseline aerodynamic treatment, in which
+$x_{\text{cp}}$ is a fixed reference station and not a time history
+(\S\ref{model:aerodynamics}); with $x_{\text{cp}}$ fixed the margin inherits all of its time
+dependence from the centre-of-mass history derived in \S\ref{model:mass:cg} and none of its own,
+%
+\begin{equation*}
+    \frac{\mathrm{d}\mathit{SM}}{\mathrm{d}t}
+      = -\,\frac{1}{d_{\text{ref}}}\, \frac{\mathrm{d}x_{\text{cg}}}{\mathrm{d}t} ,
+\end{equation*}
+%
+so the margin is constant outside the burn and the minimum is attained within it -- at one end of
+the burn or the other whenever that history is monotone.
+
+A motor aft of the centre of mass drives $\mathit{SM}$ up through the burn: the centre of mass
+moves forward away from the emptying station, so its distance to a fixed $x_{\text{cp}}$ grows. A
+tank ahead of the centre of mass drives it down, by the same argument with the sign reversed. The
+second case is the one the metric exists for: a vehicle with adequate margin at ignition can cross
+into $\mathit{SM} < 0$ before burnout, and nothing in the trajectory marks the crossing, so it is
+found only by evaluating the history. Which case a given vehicle is, and the worked excursion
+$\zeta (x_p - x_s)/d_{\text{ref}}$ that goes with it, needs a reference-vehicle configuration this
+project does not yet have, and is held in \S\ref{sec:backlog:mass-open}.
