@@ -113,6 +113,20 @@
       "choice": "User specified the model progression explicitly: start with point-mass (translational only, no attitude), then a 2D model, then a 3D model — refining the architect's offered 3DOF/frozen-attitude/6DOF framing into this concrete build order. Architect to translate into stage-1 ticket order.",
       "author": "user",
       "user_approved": true
+    },
+    {
+      "date": "2026-12-02",
+      "topic": "LaTeX report (dev/docs/latex/, worktree wt/latex-skeleton): C_Y/C_Z sign convention after the C_A/C_N -> C_X/C_Z rename",
+      "choice": "Option B: keep the rocketry/Barrowman sign sense (positive slopes) rather than switching to the aircraft/6DOF convention (Etkin; Stevens & Lewis), and add a uniform minus to all three transverse-force definitions (A_x = A_y = A_z = -q_bar*S*C_{X,Y,Z}) so C_Y/C_Z here equal minus their aircraft-convention counterparts. Declared explicitly in aerodynamics.tex (not left as a todo) so Barrowman/OpenRocket/RASAero data imports with no negation.",
+      "author": "user",
+      "user_approved": true
+    },
+    {
+      "date": "2026-12-02",
+      "topic": "LaTeX report mass.tex: reference vehicle for CG-travel direction (motor-aft/stabilising vs forward-tank/destabilising) and worked zeta*(x_p-x_s)/d_ref numbers",
+      "choice": "Kept in backlog (dev/docs/latex/backlog/backlog.tex §sec:backlog:mass-open) until a real reference-vehicle configuration exists (tracked as RP-009/fx27) — the project's only test fixture (tests/data/demo_rocket.toml) is explicitly disclaimed by its own authors as not modelling anything real, so no invented numbers enter the report. The general rule (direction, sign, closed-form excursion) is derived in full in mass.tex; only the vehicle-specific case and worked numbers are deferred.",
+      "author": "user",
+      "user_approved": true
     }
   ],
   "deferred_decisions": [],
