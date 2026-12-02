@@ -1,16 +1,71 @@
 \subsection{Constants}
 \label{sec:appendix:constants}
 
-\restodo{Tabulate the physical constants the models use, each with its value, its units and its
-source: standard gravity, the sea-level reference density, pressure and temperature of the
-standard atmosphere, the temperature lapse rate, the specific gas constant for dry air and the
-ratio of specific heats. Distinguish the defined values from the measured ones, since only the
-latter carry an uncertainty.}
+Every constant the models use, with its value, its units and its source. The distinction that
+runs through the table is between \emph{defined} and \emph{measured} values: a defined value is
+exact by convention and carries no uncertainty, so rounding it is the only error available, while
+a measured one is the current best estimate of a physical quantity and carries an uncertainty that
+a derivation may need. Values derived from defining values -- $e^2$ below -- inherit exactness and
+are listed as derived rather than as either.
+
+\begin{center}
+\begin{tabular}{llll}
+    \textbf{Symbol} & \textbf{Value} & \textbf{Units} & \textbf{Status and source} \\
+    \hline
+    $g_0$   & $9.80665$                    & m/s$^2$   & Defined; 3rd CGPM (1901), ISO 80000-3 \\
+    $\mu_E$ & $3.986004418 \times 10^{14}$ & m$^3$/s$^2$ & Measured; WGS84/EGM96 \\
+    $R_E$   & $6378137.0$                  & m         & Defined; WGS84 semi-major axis \\
+    $J_2$   & $1.08263 \times 10^{-3}$     & --        & Measured; EGM96, adopted by WGS84 \\
+    $f$     & $1/298.257223563$            & --        & Defined; WGS84 flattening \\
+    $e^2$   & $6.694380 \times 10^{-3}$    & --        & Derived; $e^2 = f(2-f)$ \\
+\end{tabular}
+\end{center}
+
+Except for $g_0$, every value above is from NIMA TR8350.2, \emph{Department of Defense World
+Geodetic System 1984}, which is the defining document for WGS84 and tabulates the EGM96
+coefficients with it. Four points the table is too narrow to carry:
+
+\begin{itemize}
+    \item \textbf{$R_E$ is the equatorial radius}, not a mean or volumetric one -- WGS84's
+          semi-major axis, which is also the reference radius of the EGM96 harmonic expansion.
+          The two uses share the value, so one symbol serves the $J_2$ magnitude model and the
+          ellipsoid direction model without an inconsistency between them
+          (\S\ref{model:gravity}). Substituting a mean radius of $6371$ km would silently
+          break that agreement.
+    \item \textbf{$\mu_E$ is measured, not $G$ times a measured mass.} The product is known to
+          roughly nine significant figures while $G$ and $M$ are separately known to five or
+          fewer, so $\mu_E$ is always carried as the primitive and never reconstructed from its
+          factors.
+    \item \textbf{$J_2$ is positive under the sign convention used}, which is the
+          potential-energy form with unnormalised Legendre polynomials and geocentric latitude;
+          the fully normalised coefficient of the same field is $\bar{C}_{20} = -J_2/\sqrt{5}$.
+          The convention is stated in full where the expansion is written
+          (\S\ref{model:gravity}), because the value is meaningless without it.
+    \item \textbf{$f$ is defining and $e^2$ is derived}, in that direction only. WGS84 fixes the
+          semi-major axis and the flattening; the eccentricity, the semi-minor axis
+          $R_E(1-f) = 6356752.3$ m and the geodetic-to-geocentric latitude relation all follow.
+\end{itemize}
 
 \label{eq:appendix:standard-gravity}
-\restodo{Standard gravity is a defined, not a measured, quantity:
-$g_0 = 9.80665\ \text{m/s}^2$ exactly, fixed by the 3rd General Conference on Weights and
-Measures (1901) and restated in ISO 80000-3. Cite both, and state that it is a conventional
-reference value for the acceleration at the Earth's surface rather than the local acceleration
-at any particular place -- which is what the latitude-dependent gravity model
-(\S\ref{model:gravity}) is for.}
+Standard gravity is the one entry whose status is worth stating in prose, because it is routinely
+mistaken for a measurement. $g_0 = 9.80665$ m/s$^2$ is \emph{defined}, exactly, by the 3rd General
+Conference on Weights and Measures (1901) and restated in ISO 80000-3; it is a conventional
+reference value for the acceleration at the Earth's surface, not the local acceleration at any
+particular place. No point on the ellipsoid has exactly this acceleration, and the spread across
+latitudes is about $0.53\%$ -- from roughly $9.780$ m/s$^2$ at the equator to $9.832$ m/s$^2$ at
+the poles. Reproducing that variation is what the latitude-dependent gravity model
+(\S\ref{model:gravity}) is for; $g_0$ is for unit conversions, for the constant-magnitude model,
+and for the closed-form checks that need gravity to be a constant.
+
+% The atmospheric constants are deliberately still open: sea-level reference density, pressure and
+% temperature, the temperature lapse rate, the specific gas constant for dry air and the ratio of
+% specific heats. They are a separate ticket from the gravity pass that filled in the table above,
+% and they are gated on the same decision models/atmosphere.tex is gated on -- which standard
+% atmosphere is cited, ISO 2533 or US Standard Atmosphere 1976 -- since the two agree on the
+% sea-level values but not on every layer above. The \restodo below is what keeps this file from
+% reading as finished, and it should shrink to nothing rather than being deleted.
+\restodo{Tabulate the atmospheric constants alongside the table above, each with its value, its
+units and its source, and each marked defined or measured on the same basis: the sea-level
+reference density, pressure and temperature of the standard atmosphere, the temperature lapse
+rate, the specific gas constant for dry air and the ratio of specific heats. Blocked on the choice
+of defining standard that \S\ref{model:atmosphere} also needs.}
