@@ -1,78 +1,24 @@
 \subsection{Gravity}
 \label{model:gravity}
 
-The gravity model returns the local gravitational acceleration $\bm{g}(\bm{r})$. The force it puts
-on the vehicle scales with the current mass, itself a state variable:
+The gravity model supplies the local gravitational acceleration $\bm{g}(\bm{r})$, from which the
+weight force follows as
 %
 \begin{equation*}
-    \bm{F}_{\text{weight}} = m(t)\,\bm{g}(\bm{r}) .
+    \bm{F}_{\text{weight}} = m(t)\,\bm{g}(\bm{r}) ,
 \end{equation*}
 %
-Whichever model supplies $\bm{g}$, it replaces that expression and nothing else: the equations of
-motion (\S\ref{sec:systems-flight:forces}) see only $\bm{F}_{\text{weight}}$.
-
-A gravity model is really two independent choices -- how large $\bm{g}$ is and which way it points
--- and the two are listed separately below because they are separately refinable: a radial
-magnitude with a flat-Earth direction is a legitimate pairing, and so is the reverse. Only at the
-top of both lists do the two choices collapse into one model, and that case is called out where it
-arises.
-
-The constant-magnitude, flat-direction pairing is the one in use today, and the one that keeps the
-vacuum-ballistic closed form available as a check on the point-mass equations
-(\S\ref{sec:systems-flight:m1}). The four bands below are what justify stopping there: each is the
-range over which one entry is indistinguishable from the next one up, which is the only honest
-reason to use the simpler of the two. Two of the four turn out not to be altitude bands at all.
-
-\emph{Constant versus radial magnitude.} Expanding the inverse-square law about the surface,
-%
-\begin{equation*}
-    \frac{g(R_E + h)}{g(R_E)} = \left( 1 + \frac{h}{R_E} \right)^{\!-2}
-        = 1 - \frac{2h}{R_E} + O\!\left( \frac{h^2}{R_E^2} \right) ,
-\end{equation*}
-%
-so the constant model's fractional error grows linearly in altitude at $2/R_E \approx 3.1 \times
-10^{-4}$ per kilometre: $0.031\%$ at 1 km, $0.31\%$ at 10 km, $0.93\%$ at 30 km and $3.1\%$ at 100
-km. The dropped quadratic term is worth under $3\%$ of the deviation itself even at 100 km, so the
-linear estimate is the one to reason with, and inverting it gives the band directly -- constant
-magnitude stays within $0.01\%$ of inverse-square below $0.32$ km, within $0.1\%$ below $3.2$ km
-and within $1\%$ below $32$ km. This is the one genuine altitude band of the four, and it is also
-the reason the radial model is the recommended default: the error it removes is the largest of the
-corrections on either list, and it costs one division to remove.
-
-\emph{Radial versus $J_2$ magnitude.} The oblateness term's relative size is set by $J_2
-(R_E/r)^2$, and the radial component picks up a further factor of three and the latitude
-polynomial (derived below), so it runs from $-1.6 \times 10^{-3}$ over the equator to $+3.2 \times
-10^{-3}$ over the poles, with a transverse component reaching $1.6 \times 10^{-3}$ near
-$45^\circ$. The altitude behaviour is the opposite of the previous case: $(R_E/r)^2$ falls by only
-$3.1\%$ between the surface and 100 km, so this is a \emph{floor} of a few parts in $10^3$ present
-at every sub-orbital altitude, not a deviation that shrinks as the rocket descends. There is no
-band over which the radial model converges on the $J_2$ one, which makes the choice a tolerance
-question rather than an altitude question: below roughly $0.2\%$ of $g$, $J_2$ is needed
-everywhere in the regime; above it, nowhere in it.
-
-Two things put a sounding rocket on the "nowhere" side. The term's leading part is a static offset
-at the launch latitude, indistinguishable from having chosen a better local $g$ than $g_0$; what a
-short flight actually sees is only the \emph{variation} of that offset along a trajectory spanning
-a fraction of a degree of latitude and a thousandth of a radius. And over long propagation the
-same term stops averaging out and accumulates secularly -- nodal regression and apsidal precession
-of several degrees per day in low orbit -- which is why $J_2$ is mandatory for orbital work while
-remaining marginal for a flight measured in minutes.
-
-\emph{Flat versus radial direction.} The angle between the launch-site vertical and the geocentric
-radial at the vehicle is $\arctan\!\big(x/(R_E+h)\big) \approx x/R_E$ in downrange distance $x$:
-$0.54'$ at 1 km downrange, $5.4'$ at 10 km, $0.45^\circ$ at 50 km and $0.90^\circ$ at 100 km. So
-the flat-Earth direction is bounded by a \emph{downrange} band, not an altitude one -- a vertical
-sounding flight can reach any apogee the airframe allows without the fixed direction ever becoming
-the limiting error, and it is range, not height, that retires the model.
-
-\emph{Radial versus ellipsoidal direction.} This band is a constant: the geodetic vertical and the
-geocentric radial differ by at most $0.19^\circ$, at mid-latitudes, independent of altitude and of
-range (derived in \S\ref{model:gravity:direction}). Set against the previous paragraph, the two
-direction errors are equal at about $21$ km downrange. Below that the flat-Earth direction is the
-\emph{more} accurate of the two, because the launch-site vertical is the geodetic vertical and so
-starts with no bias at all, while the geocentric radial carries the full $0.19^\circ$ from the
-first second of flight. The ellipsoidal entry is therefore not a refinement of the model in use
-today; it is a repair to the radial one, and only reachable by adopting that first.
+acting at the centre of mass by definition (\S\ref{sec:appendix:conventions}); whichever model
+supplies $\bm{g}$ replaces that expression and nothing else, since the equations of motion
+(\S\ref{sec:systems-flight:forces}) see only $\bm{F}_{\text{weight}}$. Being a vector, $\bm{g}$
+carries two independent and separately refinable choices -- how large it is and which way it
+points -- so magnitude and direction are listed separately below, collapsing into a single model
+only where one entry supplies both. The scope is the Earth's own field; the pull of other bodies
+is a reserved name rather than a model (\S\ref{sec:backlog:reserved}). In use today is constant
+magnitude with the flat-Earth direction, the pairing that matches the point-mass model
+(\S\ref{sec:systems-flight:m1}) and keeps its vacuum-ballistic closed form available as a check;
+the quantitative case for stopping there -- the bands over which each entry is indistinguishable
+from the next one up -- is set out in \S\ref{sec:backlog:gravity-selection}.
 
 \subsubsection{Magnitude models}
 
@@ -82,13 +28,12 @@ today; it is a repair to the radial one, and only reachable by adopting that fir
     \lVert \bm{g} \rVert = g_0 ,
 \end{equation*}
 %
-with $g_0$ the defined standard gravity tabulated in \S\ref{sec:appendix:constants}. This is the
-cheapest model available and usually not the one worth using: the radial model below is better in
-a way that matters and costs essentially nothing more to evaluate. Constant magnitude earns its
-place in two situations only -- a run deliberately constructed to isolate some other effect, and
-the closed-form checks, which need gravity to be a constant to stay closed-form.
+with $g_0$ the defined standard gravity (\S\ref{sec:appendix:constants}). The cheapest entry
+available, and the one the closed-form checks need, since they stay closed-form only for constant
+gravity.
 
 \paragraph{Radial (inverse-square).} Gravity as a function of distance from the Earth's centre,
+exact for a spherically symmetric body:
 %
 \begin{equation*}
     g(r) = \frac{\mu_E}{r^2},
@@ -98,15 +43,14 @@ the closed-form checks, which need gravity to be a constant to stay closed-form.
     r = \lVert \bm{r} \rVert = R_E + h ,
 \end{equation*}
 %
-where the second equality for $r$ holds for a spherical Earth of radius $R_E$ and geometric
-altitude $h$. The distinction that matters is that the argument is $r$ from the centre of the
-Earth and not an altitude above a flat reference plane. This is the model to default to: it is
-exact for a spherically symmetric body, it degrades gracefully to the constant model at low
-altitude, and it remains valid when a trajectory stops being short enough for a flat Earth.
+with $\mu_E$ the Earth's gravitational parameter and $R_E$ its equatorial radius
+(\S\ref{sec:appendix:constants}), and the second equality for $r$ holding for a spherical Earth of
+geometric altitude $h$. The distinction that matters is that the argument is the distance from the
+centre and not a height above a flat reference plane.
 
-\paragraph{Oblateness correction ($J_2$).} The next refinement that still has a closed form. The
-Earth's gravitational potential is conventionally written as a spherical-harmonic series about the
-central term; truncating it after the first zonal coefficient gives
+\paragraph{Oblateness correction ($J_2$).} The leading non-central term of the Earth's
+spherical-harmonic potential, and the last refinement that still has a closed form. Truncating the
+series after the first zonal coefficient gives
 %
 \begin{equation*}
     U(r, \varphi) = -\frac{\mu_E}{r}
@@ -116,67 +60,27 @@ central term; truncating it after the first zonal coefficient gives
     \bm{g} = -\nabla U ,
 \end{equation*}
 %
-with $\varphi$ the geocentric latitude. $J_2$ is chosen over the alternatives because it is the
-leading non-central term of the same series the numerical fields below truncate much later: it is
-of order $10^{-3}$ relative to the central term, while $J_3$ and the remaining harmonics are
-smaller again by three orders, so $J_2$ captures essentially all of the departure from
-inverse-square that an atmospheric trajectory can see while still being an analytic expression
-rather than a data file. It is also the term that makes surface gravity vary with latitude, which
-is the effect the direction models below have to stay consistent with.
-The expansion above is the one in Vallado, \emph{Fundamentals of Astrodynamics and Applications},
-in its potential-energy form: $U$ negative with $\bm{g} = -\nabla U$, the zonal terms entering the
+with $\varphi$ the geocentric latitude and $J_2$ the second zonal harmonic
+(\S\ref{sec:appendix:constants}); the remaining harmonics are smaller again by three orders, so
+this one term carries essentially all of the departure from inverse-square an atmospheric
+trajectory can see. The convention is the potential-energy form of Vallado, \emph{Fundamentals of
+Astrodynamics and Applications}: $U$ negative with $\bm{g} = -\nabla U$, zonal terms entering the
 bracket as $-J_n (R_E/r)^n P_n(\sin\varphi)$ with $P_n$ the \emph{unnormalised} Legendre
-polynomial, $P_2(\xi) = (3\xi^2 - 1)/2$, and $\varphi$ the \emph{geocentric} latitude. All three
-points matter, because each is where the conventions in circulation diverge: a geopotential
-written positive with $\bm{g} = +\nabla U$ flips every sign, a fully normalised expansion absorbs
-a factor of $\sqrt{5}$ into $\bar{C}_{20} = -J_2/\sqrt{5}$, and substituting geodetic for
-geocentric latitude mis-states $\varphi$ by up to $0.19^\circ$. Under the convention cited, $J_2$
-is \emph{positive}, $J_2 = 1.08263 \times 10^{-3}$ (dimensionless; the EGM96 value, adopted by
-WGS84 and tabulated in \S\ref{sec:appendix:constants}), and the expression as written above
-matches term for term -- no sign or factor correction is needed.
+polynomial, and $\varphi$ \emph{geocentric} -- under which $J_2$ is positive and the expression
+above needs no sign or factor correction. All three points matter, because each is where the
+conventions in circulation diverge: a geopotential written positive with $\bm{g} = +\nabla U$
+flips every sign, a fully normalised expansion absorbs a factor of $\sqrt{5}$, and geodetic
+latitude substituted for geocentric mis-states $\varphi$ by up to the geodetic--geocentric angle
+$\Delta\varphi$ below. The transcription has been verified against the standard WGS84 theoretical
+surface values at the pole and the equator (\S\ref{sec:backlog:gravity-selection}).
 
-The sign is worth confirming rather than trusting, because the familiar surface result appears to
-contradict it. Taking $\bm{g} = -\nabla U$ gives the radial component
-%
-\begin{equation*}
-    g_r = -\frac{\mu_E}{r^2}
-        \left[ 1 - 3 J_2 \left( \frac{R_E}{r} \right)^{\!2}
-        \frac{3\sin^2\varphi - 1}{2} \right] ,
-\end{equation*}
-%
-which at \emph{fixed} $r$ is weaker over the poles by $3J_2$ and stronger over the equator by
-$\tfrac32 J_2$ -- correct for a body whose excess mass sits in an equatorial bulge, and the
-reverse of what is measured at the surface. The surface result then falls out of the geometry
-rather than the potential: evaluated at the polar semi-minor axis, $6356752.3$ m, this
-gives $9.832$ m/s$^2$, and at the equatorial $R_E$ it gives $9.814$ m/s$^2$, the smaller polar
-radius more than repaying the weaker polar field. Subtracting the equatorial centrifugal term of
-$0.0339$ m/s$^2$ leaves $9.780$ m/s$^2$, and $9.832$ against $9.780$ are the standard WGS84
-theoretical values -- which is the check that the convention has been transcribed correctly. It
-also apportions the $0.53\%$ pole-to-equator spread in measured surface gravity: oblateness
-accounts for $0.18\%$ of it and Earth rotation for the remaining $0.35\%$, so a non-rotating model
-that adds $J_2$ reproduces only the smaller share.
-
-\paragraph{Numerical field.} A tabulated or gridded gravity field evaluated by interpolation,
-rather than a closed form: a high-degree spherical-harmonic model of the EGM96/EGM2008 family, or
-a direct grid.
-
-This entry is a documented non-choice, and the decision is not a close one. The $J_2$ truncation
-above already carries oblateness at a few parts in $10^3$; everything a numerical field adds
-beyond it is another two to three orders down, parts in $10^6$ of $g$. Nothing else in the model
-resolves anything like that. Drag coefficients from a geometric method are good to several per
-cent, a motor's total impulse to a couple of per cent against its certified curve, and the density
-the drag is computed in to several per cent on the day of the flight. A gravity field accurate to
-$10^{-6}$, feeding a force summed against terms known to $10^{-2}$, buys nothing but a data file,
-an interpolator and a coordinate convention to get wrong -- so the question of truncation degree
-and order is not answered here because it is not reached.
-
-If it is ever revisited the field would be EGM2008, complete to degree and order 2190, which is
-where this family's reference solution sits. The case for revisiting would be an orbital
-extension, not a higher-flying rocket: over many revolutions the small harmonics accumulate
-instead of averaging out, which is the one regime that makes them observable, and it is the same
-argument that makes $J_2$ itself mandatory there and marginal here. Note also that this model is
-inherently a vector field and so supplies the direction too
-(\S\ref{model:gravity:direction}); the two are one model, not two, and both are declined together.
+\paragraph{Numerical field.} A tabulated or gridded gravity field evaluated by interpolation
+rather than a closed form -- and inherently a vector field, returning magnitude and direction from
+one evaluation (\S\ref{model:gravity:direction}), so this entry and its direction-side counterpart
+are one model chosen or declined together. Declined: beyond the $J_2$ truncation above such a
+field refines $g$ by a few parts in $10^6$, on top of a model whose aerodynamic, propulsive and
+atmospheric terms are known to percent level. Should an orbital extension ever revisit it, this
+family's reference solution is EGM2008, complete to degree and order 2190.
 
 \subsubsection{Direction models}
 \label{model:gravity:direction}
@@ -187,7 +91,7 @@ inherently a vector field and so supplies the direction too
     \hat{\bm{g}} = -\hat{\bm{e}}_{\text{up}} ,
 \end{equation*}
 %
-with $\hat{\bm{e}}_{\text{up}}$ the launch-site vertical. Independent of position, and therefore
+with $\hat{\bm{e}}_{\text{up}}$ the launch-site vertical: independent of position, and therefore
 of time.
 
 \paragraph{Radial.} The direction points at the Earth's centre,
@@ -201,37 +105,22 @@ spherically symmetric body, and using one without the other leaves the model inc
 itself at exactly the ranges where the choice starts to matter.
 
 \paragraph{Ellipsoidal (geodetic vertical).} The direction follows the outward normal to the WGS84
-reference ellipsoid rather than the line to the centre. For an oblate body these are not the same
-direction: the geodetic vertical and the geocentric radial differ by the angle between geodetic
-and geocentric latitude, which vanishes at the equator and at the poles and is largest in
-mid-latitudes. This is the direction-side counterpart of the $J_2$ magnitude correction.
-WGS84 is defined by two parameters, a semi-major axis and a flattening, from which the
-eccentricity follows:
-%
-\begin{equation*}
-    R_E = 6378137.0\ \text{m},
-    \qquad
-    f = \frac{1}{298.257223563},
-    \qquad
-    e^2 = f(2 - f) = 6.694380 \times 10^{-3} ,
-\end{equation*}
-%
-as given in NIMA TR8350.2, \emph{Department of Defense World Geodetic System 1984}, the defining
-document. The first two are exact by definition and the third is derived from them, not measured
-(\S\ref{sec:appendix:constants}). The semi-major axis is the same $R_E$ the magnitude models use,
-which is deliberate and not a coincidence of notation: WGS84's equatorial radius is also the
-reference radius of the EGM96 harmonic expansion, so one symbol serves both and the $J_2$ and
-ellipsoid entries stay dimensionally consistent with each other.
-
-Geodetic latitude $\varphi_{\text{gd}}$ -- the angle the ellipsoid normal makes with the
-equatorial plane -- relates to the geocentric latitude $\varphi$ of the $J_2$ expansion by
+reference ellipsoid rather than the line to the centre -- the direction-side counterpart of the
+$J_2$ magnitude correction, since on an oblate body the geodetic vertical and the geocentric
+radial differ by the angle between geodetic and geocentric latitude. WGS84 is defined by the
+semi-major axis $R_E$, the same symbol the magnitude models use because the ellipsoid and the
+harmonic expansion share that radius, and the flattening $f$, from which the eccentricity
+$e^2 = f(2-f)$ follows (\S\ref{sec:appendix:constants}; NIMA TR8350.2, \emph{Department of Defense
+World Geodetic System 1984}, is the defining document). Geodetic latitude $\varphi_{\text{gd}}$ --
+the angle the ellipsoid normal makes with the equatorial plane -- relates to the geocentric
+latitude $\varphi$ of the $J_2$ expansion by
 %
 \begin{equation*}
     \tan\varphi = (1 - e^2) \tan\varphi_{\text{gd}} ,
 \end{equation*}
 %
-and the direction model is the outward normal at the vehicle's geodetic position,
-$\hat{\bm{g}} = -\hat{\bm{n}}$, which in Earth-centred Earth-fixed axes is just
+and the model is the outward normal at the vehicle's geodetic position, $\hat{\bm{g}} =
+-\hat{\bm{n}}$, which in Earth-centred Earth-fixed axes is just
 %
 \begin{equation*}
     \hat{\bm{n}} = \big( \cos\varphi_{\text{gd}} \cos\lambda, \;
@@ -239,64 +128,28 @@ $\hat{\bm{g}} = -\hat{\bm{n}}$, which in Earth-centred Earth-fixed axes is just
                          \sin\varphi_{\text{gd}} \big) ,
 \end{equation*}
 %
-with $\lambda$ the longitude. Written that way the normal is free: a geodetic latitude and
-longitude pair \emph{is} the normal direction, with no ellipsoid algebra left in it. All the actual
-work sits in the transform between that frame and the local ENU frame the equations of motion are
-integrated in, which belongs to the frame conventions (\S\ref{sec:appendix:conventions}) rather
-than to this model -- so adopting this entry would cost a frame transform the report does not yet
-pin down, and no new gravity mathematics at all.
-
-The angular difference $\Delta\varphi = \varphi_{\text{gd}} - \varphi$ follows from the latitude
-relation as
-%
-\begin{equation*}
-    \tan \Delta\varphi
-        = \frac{e^2 \tan\varphi_{\text{gd}}}{1 + (1 - e^2)\tan^2\varphi_{\text{gd}}} ,
-\end{equation*}
-%
-which vanishes at the equator and the poles and is stationary where $\tan\varphi_{\text{gd}} =
-(1-e^2)^{-1/2}$, that is at $\varphi_{\text{gd}} = 45.096^\circ$, giving
-%
-\begin{equation*}
-    \Delta\varphi_{\max} = \arctan \frac{e^2}{2\sqrt{1 - e^2}}
-        = 0.19242^\circ = 11.55' .
-\end{equation*}
-%
-It is above $10'$ across the whole mid-latitude span from $30^\circ$ to $60^\circ$ and falls to
-about $5.8'$ by $15^\circ$ or $75^\circ$. A gravity vector mis-pointed by $\Delta\varphi$ puts
-$g_0 \sin \Delta\varphi = 0.0329$ m/s$^2$ across the local vertical, $3.4 \times 10^{-3}$ of $g$ --
-an order larger than the whole $J_2$ magnitude correction, which is the asymmetry worth noticing:
-on an oblate Earth the cheaper error is in the direction, not the magnitude.
-
-That number decides the entry, and it decides it against implementation at this project's scope --
-but for a reason about range rather than altitude. Against the geocentric radial the ellipsoid
-normal is clearly worth having, since $0.19^\circ$ is a standing bias that persists for the whole
-flight and one latitude conversion removes it. Against the flat-Earth direction actually in use it
-is not: the launch-site vertical already \emph{is} the geodetic vertical, so that model begins with
-zero direction error and accrues it only with downrange distance, not reaching $0.19^\circ$ until
-roughly $21$ km downrange. For flights shorter than that the entry would make the model worse, and
-for longer ones it is the correct companion to the radial direction rather than an independent
-option.
+with $\lambda$ the longitude. Written that way the normal is free -- a geodetic latitude and
+longitude pair \emph{is} the normal direction, with no ellipsoid algebra left in it -- and all the
+work sits in the transform to the local ENU frame the equations of motion are integrated in, which
+belongs to the frame conventions (\S\ref{sec:appendix:conventions}) rather than to this model. The
+bias it repairs, $\Delta\varphi = \varphi_{\text{gd}} - \varphi$, is at most $0.19242^\circ =
+11.55'$, in mid-latitudes and independent of altitude and of range; that figure, and what it
+decides against the flat-Earth direction actually in use, is derived in
+\S\ref{sec:backlog:gravity-selection}.
 
 \paragraph{Numerical field.} The direction taken from the same tabulated or gridded field as the
-numerical magnitude model (\S\ref{model:gravity}, \emph{Numerical field}). A gravity field is a
-vector field: it returns magnitude and direction together, from one evaluation, and the two
-entries are therefore one model described from two sides rather than two models that happen to be
-available at the same fidelity. Choosing it on either list chooses it on both.
+numerical magnitude entry above, and declined with it: a gravity field returns magnitude and
+direction together, from one evaluation, so choosing it on either list chooses it on both.
 
-\paragraph{Reserved: gravity gradient.} \restodo{Reserve $\bm{F}_{\text{gg}}$,
-$\bm{M}_{\text{gg}}$ -- the effect of $\bm{g}$ varying across the vehicle's own length instead of
-being uniform over it. Out of scope here, and the torque form $\bm{M}_{\text{gg}} = 3\mu_E
-r^{-3}\,(\hat{\bm{r}} \times \bm{I}\hat{\bm{r}})$ needs the full inertia tensor, so it is
-M3-shaped at the earliest and meaningless for a point mass. The name is reserved so the symbol
-stays unambiguous if a later orbital model needs it.}
-
-% The \ai{} note that used to close this file proposed reserving a separate force symbol
-% F_{j2} for Earth oblateness, pending confirmation that it belonged with the gravity models
-% rather than among the disturbance forces. The user's 2026-12-02 restructuring answers that:
-% J2 is a magnitude model inside this section, listed above. A separate force symbol is therefore
-% not reserved -- the oblateness term enters through \bm{g} like every other entry here -- and the
-% blue "needs confirming" note is dropped rather than left standing on a settled question.
+% Two items that used to close this file have moved, and neither is coming back here:
+% - The \ai{} note proposing a separate force symbol F_{j2} for Earth oblateness. The user's
+%   2026-12-02 restructuring answers it: J2 is a magnitude model inside this section, so the
+%   oblateness term enters through \bm{g} like every other entry and no separate force symbol is
+%   reserved.
+% - The "Reserved: gravity gradient" paragraph, holding F_{gg} and M_{gg}. Those names now live
+%   with the other space-flight reservations in backlog/backlog.tex, which is also where the
+%   crossover-band analysis and the J2 sign check went (user decision 2026-12-02: this file is
+%   definitions and equations, deferred reasoning belongs in the backlog).
 
 \nomenclature[H]{$g_0$}{Standard gravity, the defined reference value (m/s\textsuperscript{2})}
 \nomenclature[H]{$\mu_E$}{Earth's gravitational parameter, $GM$
