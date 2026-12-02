@@ -24,19 +24,20 @@ rotate about all three axes (\S\ref{sec:systems-flight:m3}). Only the first is s
 Notation follows \S\ref{sec:appendix:notation}. Three forces and two moments act on the vehicle in
 atmospheric flight, each defined by the model family that supplies it:
 
-\begin{itemize}
-    \item $\bm{F}_{\text{weight}}$ is mass times the local gravitational acceleration
+% Manual \item[(a)] labels rather than enumitem's [label=(\alph*)]: enumitem is not in the
+% preamble, and standard enumerate takes an explicit label argument without it.
+\begin{enumerate}
+    \item[(a)] $\bm{F}_{\text{weight}}$, mass times the local gravitational acceleration
         (\S\ref{model:gravity}).
-    \item $\bm{F}_{\text{thrust}}$ is a magnitude along the thrust direction $\hat{\bm{e}}_T$,
-        whose definition differs per dynamics model below and is the main thing separating them
-        (\S\ref{model:thrust}).
-    \item $\bm{F}_{\text{aero}}$ is the axial and transverse body-axis forces from the velocity
+    \item[(b)] $\bm{F}_{\text{thrust}}$, a magnitude $T$ along the thrust direction
+        $\hat{\bm{e}}_T$ (\S\ref{model:thrust}).
+    \item[(c)] $\bm{F}_{\text{aero}}$, the body-axis axial and transverse forces from the velocity
         relative to the air (\S\ref{model:aerodynamics}, through \S\ref{model:atmosphere} and
         \S\ref{model:wind}).
-    \item $\bm{M}_{\text{aero}}$ and $\bm{M}_{\text{thrust}}$ are the aerodynamic moment
-        (\S\ref{model:aerodynamics}) and the moment of gimballed or misaligned thrust
-        (\S\ref{model:thrust}).
-\end{itemize}
+    \item[(d)] $\bm{M}_{\text{thrust}}$, the moment of gimballed or misaligned thrust
+        (\S\ref{model:thrust}), and $\bm{M}_{\text{aero}}$, the aerodynamic moment
+        (\S\ref{model:aerodynamics}).
+\end{enumerate}
 
 Summing the forces gives the translational equation of motion; summing the moments about the
 instantaneous centre of mass gives the rotational one:
@@ -48,7 +49,7 @@ instantaneous centre of mass gives the rotational one:
     \qquad
     \frac{\mathrm{d}m}{\mathrm{d}t} = -\dot{m}(t),
     \qquad
-    \bm{M}_{\text{total}} = \bm{M}_{\text{aero}} + \bm{M}_{\text{thrust}} .
+    \bm{M}_{\text{total}} = \bm{M}_{\text{thrust}} + \bm{M}_{\text{aero}} .
 \end{equation}
 %
 The mass rate is stated here once and nowhere else: all three models carry $m$ as a state
@@ -57,12 +58,6 @@ centre of mass $\bm{r}_{\text{cg}}(t)$, $x_{\text{cg}}(t)$ and the inertias $I_{
 $\bm{I}(t)$ are actually computed is the mass model's business (\S\ref{model:mass}); below they
 appear by symbol only.
 
-Two classic sources of a factor-of-two or sign error, stated once each.
-\eqref{eq:flight:newton} is $m\,\mathrm{d}\bm{v}/\mathrm{d}t = \sum \bm{F}$ and \emph{not}
-$\mathrm{d}(m\bm{v})/\mathrm{d}t = \sum \bm{F}$: the momentum flux of the expelled propellant is
-already inside $T$, so a $\dot{m}\bm{v}$ term would count it twice. And
-$\bm{M}_{\text{total}}$ is taken about the centre of mass, which \emph{moves} as propellant burns,
-so $\bm{r}_{\text{cg}}$ and $x_{\text{cg}}$ are functions of time wherever they appear.
 \simtodo{\eqref{eq:flight:newton} is not yet summed as a vector equation in any simulated run: the
 point-mass model reduces it to scalar rates along and normal to the velocity before integrating
 (\S\ref{sec:systems-flight:m1}), so the Cartesian form is first needed by the pitch-plane rigid
@@ -77,14 +72,13 @@ body (\S\ref{sec:systems-flight:m2}).}
 
 M1 is the classical zero-lift gravity turn: $\hat{\bm{e}}_T = \hat{\bm{v}}_{\text{rel}} =
 \hat{\bm{v}}$ and $C_N \equiv 0$, so thrust and drag act exactly along the velocity vector and no
-moment arises. Attitude equals the velocity direction at all times, which makes the flight-path
-angle $\theta$ a \emph{derived kinematic} quantity rather than a rotational state and the angle of
-attack (\S\ref{model:aerodynamics}) identically zero by construction: ``zero lift'' is an identity
-here, not an assumption bolted on afterwards. This is explicitly not a frozen-attitude model,
-which would hold $\theta$ fixed and thereby imply the very lift force it then ignores.
+moment arises. Attitude is the velocity direction, which makes the angle of attack
+(\S\ref{model:aerodynamics}) identically zero and ``zero lift'' an identity rather than an
+assumption bolted on afterwards -- and in particular not a frozen attitude, which would hold the
+vehicle's direction fixed and thereby imply the very lift force it then ignores.
 
-Dynamically M1 is nothing but \eqref{eq:flight:newton} with no moment equation, a point mass having
-no attitude to turn:
+Dynamically M1 is \eqref{eq:flight:newton} with no moment equation, a point mass having no
+attitude to turn:
 %
 \begin{equation*}
     m\, \frac{\mathrm{d}\bm{v}}{\mathrm{d}t}
@@ -94,12 +88,14 @@ no attitude to turn:
 \end{equation*}
 %
 Here $\bm{v}$ is the full velocity vector, horizontal and vertical components both present
-throughout: a gravity turn is a two-dimensional trajectory, not a one-dimensional fall.
+throughout: a gravity turn is a two-dimensional trajectory, not a one-dimensional fall. Its
+direction is what the flight-path angle $\theta$ names, and since that direction is also the
+vehicle's, $\theta$ is a quantity derived from the velocity -- kinematic, carrying no moment
+equation of its own.
 
-That single vector equation is what the scalar form below states. Resolve it in the frame carried
-by the velocity -- $\hat{\bm{v}}$ along the flight path, $\hat{\bm{n}} \perp \hat{\bm{v}}$ in the
-plane of motion, positive in the direction of increasing $\theta$. Writing
-$\bm{v} = V \hat{\bm{v}}$ and differentiating,
+Resolve that vector equation in the frame carried by the velocity: $\hat{\bm{v}}$ along the flight
+path, $\hat{\bm{n}} \perp \hat{\bm{v}}$ in the plane of motion, positive in the direction of
+increasing $\theta$. Writing $\bm{v} = V \hat{\bm{v}}$ and differentiating,
 %
 \begin{equation*}
     \frac{\mathrm{d}\bm{v}}{\mathrm{d}t}
@@ -108,17 +104,14 @@ $\bm{v} = V \hat{\bm{v}}$ and differentiating,
 \end{equation*}
 %
 so the force sum along $\hat{\bm{v}}$ gives $m\,\mathrm{d}V/\mathrm{d}t$ and the force sum normal
-to it gives $m V\,\mathrm{d}\theta/\mathrm{d}t$. Thrust and drag have no normal component by
-construction, which leaves gravity alone to turn the velocity: with $\bm{F}_{\text{weight}}$
-contributing $-m g \sin\theta$ along $\hat{\bm{v}}$ and $-m g \cos\theta$ normal to it, the two
-components are the first two equations below. This is what ``gravity turn'' means, and no torque is
-involved in it.
+to it gives $m V\,\mathrm{d}\theta/\mathrm{d}t$. Thrust and drag contribute nothing normal, leaving
+gravity alone to turn the velocity: $\bm{F}_{\text{weight}}$ contributes $-m g \sin\theta$ along
+$\hat{\bm{v}}$ and $-m g \cos\theta$ normal to it. That is what ``gravity turn'' names.
 
-The remaining equations are kinematics. With the force directions tied to the velocity, the natural
-state is therefore the flight-path-angle parameterisation
+The remaining equations are kinematics, and with the force directions tied to the velocity the
+natural state is the flight-path-angle parameterisation
 $\left( \text{pos}(d),\, V,\, \theta\, [,\, \psi],\, m \right)$ rather than Cartesian
-$(\bm{r}, \bm{v})$, so that $\theta$ and $\psi$ are named states no reader can mistake for
-rotational-dynamics states. With $V = \lVert \bm{v} \rVert$, $T = \lVert \bm{F}_{\text{thrust}}
+$(\bm{r}, \bm{v})$. With $V = \lVert \bm{v} \rVert$, $T = \lVert \bm{F}_{\text{thrust}}
 \rVert$ and $D = \lVert \bm{F}_{\text{aero}} \rVert$, a pure drag here:
 %
 \begin{equation}
@@ -139,8 +132,8 @@ in one vertical plane: at $d = 3$ the third dimension buys the \emph{orientation
 from the launch rail's azimuth, not out-of-plane motion.
 
 The $\theta$ equation is singular at $V = 0$ -- the state at ignition, and near enough the state at
-a vertical apogee. The right-hand side must hold the flight-path angle at low speed rather than
-divide by it:
+a vertical apogee. Below a threshold $V_{\varepsilon}$ the right-hand side holds the flight-path
+angle instead of dividing by the speed:
 %
 \begin{equation*}
     \frac{\mathrm{d}\theta}{\mathrm{d}t} =
@@ -150,8 +143,8 @@ divide by it:
     \end{cases}
 \end{equation*}
 %
-with $V_{\varepsilon}$ a declared threshold rather than an incidental constant: the equations must
-stay evaluable at every speed a run can reach, zero included.
+$V_{\varepsilon}$ is a declared constant, not an incidental one: the equations must stay evaluable
+at every speed a run can reach, zero included.
 
 Per-dimension state layouts: $d = 1$ is a vertical ascent with $\theta \equiv \pi/2$, the
 $\theta$ equation dropping out entirely, state $(z, V, m)$; $d = 2$ is the planar gravity turn,

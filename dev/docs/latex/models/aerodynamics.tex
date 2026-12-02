@@ -33,27 +33,8 @@ forward motion, body $x$ being positive forward. $C_Y$ and $C_N$ are two compone
 transverse force, not two unrelated effects; they are kept apart because the body frame is where
 the coefficients are tabulated and where the moment is taken.
 
-\paragraph{Why body axes and not wind axes.} The coefficients are defined in body axes from the
-start, rather than defining $C_D$ and $C_N$ against the relative wind and transforming them. Three
-reasons, and this is a deliberate choice between two workable formulations:
-%
-\begin{itemize}
-    \item It is the standard missile-aerodynamics convention, which is what the data sources are
-          written in -- Barrowman's geometric method, wind-tunnel runs and CFD all report
-          body-axis coefficients against incidence, so a body-axis definition consumes them
-          without an intervening transform.
-    \item The moment below is already taken in body axes about a body-frame centre of pressure.
-          A wind-axis force would have to be rotated into the body frame before the cross product
-          anyway, so the transform does not disappear in the wind-axis formulation -- it just
-          moves somewhere less visible.
-    \item A wind-axis decomposition needs a transverse direction $\hat{\bm{n}}$ perpendicular to
-          $\hat{\bm{v}}_{\text{rel}}$, and that direction is undetermined at zero incidence and
-          undefined as $\lVert \bm{v}_{\text{rel}} \rVert \to 0$ -- on the rail, and at apogee.
-          The body frame has no such degeneracy: it exists whenever the vehicle does.
-\end{itemize}
-%
-Wind-axis quantities remain available, as derived outputs rather than definitions. Drag is the
-component of the aerodynamic force along the flight path,
+Wind-axis quantities are derived outputs here rather than definitions. Drag is the component of
+the aerodynamic force along the flight path,
 %
 \begin{equation*}
     D = -\, \bm{F}_{\text{aero}} \cdot \hat{\bm{v}}_{\text{rel}} ,
@@ -109,10 +90,12 @@ full. The pitch-plane identity above fixes the pitch-plane sense; the yaw-plane 
 same treatment and a stated handedness for the body triad before any coefficient table is read in
 against it.}
 
-\paragraph{Transverse force, aerodynamic moment and static margin.} In the linear regime the
+\paragraph{Transverse force, pitching moment and static margin.} In the linear regime the
 transverse force grows with the normal-force derivative $C_{N_\alpha}$ and acts at the centre of
 pressure $x_{\text{cp}}$. In the pitch plane, where $A_z$ is the only transverse component, this
-is the same quantity older treatments call the normal force $N$:
+is the same quantity older treatments call the normal force $N$, and the moment it makes about the
+centre of mass is the \emph{pitching moment} $M_{\text{aero}}$ -- the one moment the pitch-plane
+rigid body integrates (\S\ref{sec:systems-flight:m2}):
 %
 \begin{equation*}
     A_z = \bar{q}\, S_{\text{ref}}\, C_{N_\alpha}\, \alpha_z,
@@ -133,7 +116,16 @@ order along with everything else it drops. Away from the pitch plane the two are
 only the body-frame components are used.
 
 The first bracketed term is the static restoring moment, the second the aerodynamic pitch damping
-($C_{m_q} < 0$). The static margin, in calibers of body diameter $d_{\text{ref}}$, is
+($C_{m_q} < 0$).
+
+The lever arm of the pitching moment is set by $x_{\text{cp}}$, and in the baseline treatment --
+tiers 1 and 2 below, which is every equation of motion in this report -- $x_{\text{cp}}$ is a
+\emph{reference length}: one fixed location along the body axis, a geometric input of the same
+standing as the reference area $S_{\text{ref}}$ and the reference diameter $d_{\text{ref}}$. That
+is exactly the role Barrowman's method gives it, a single computed station for the vehicle as
+built. It is not a time-varying quantity, and in this it differs from $x_{\text{cg}}(t)$, which
+genuinely does move as propellant depletes (\S\ref{model:mass}). The static margin, in calibers of
+body diameter $d_{\text{ref}}$, is accordingly
 %
 \begin{equation*}
     \mathit{SM} = \frac{x_{\text{cp}} - x_{\text{cg}}(t)}{d_{\text{ref}}} ,
@@ -142,9 +134,15 @@ The first bracketed term is the static restoring moment, the second the aerodyna
 with the body axis measured positive aft from the nose tip. $\mathit{SM} > 0$ -- centre of
 pressure aft of centre of mass -- makes $C_{m_\alpha}$ negative and the moment restoring: the
 vehicle weathercocks into the relative wind. $\mathit{SM} < 0$ is statically unstable and no
-amount of damping fixes it. $x_{\text{cg}}$ moves as propellant burns (\S\ref{model:mass}) while
-$x_{\text{cp}}$ moves with Mach number and incidence, so $\mathit{SM}$ is a time history to be
-reported, not a single number.
+amount of damping fixes it. Its time dependence is $x_{\text{cg}}(t)$'s alone, so $\mathit{SM}$ is
+a time history to be reported rather than a single number -- a burn history of the mass
+distribution read through a fixed aerodynamic station.
+\restodo{Under the tabulated tier (\S\ref{model:aerodynamics:coefficients}) $x_{\text{cp}}$ can
+itself be carried as a function of Mach number and incidence rather than a constant, which adds a
+second source of variation to $\mathit{SM}$ -- the transonic forward shift of the centre of
+pressure being the case that matters. That is a tier-3 refinement and is not what the equations
+here assume; it needs the same data source and support decisions the tier-3 coefficients need
+before it is written down.}
 
 \paragraph{Three-dimensional moments, including roll.} The force-induced moment is the body-frame
 aerodynamic force acting at the centre of pressure, plus damping and roll terms written as
@@ -292,6 +290,8 @@ through the local slope at the trim condition being linearised about.
 (Pa)}
 \nomenclature[A]{$S_{\text{ref}}$}{Aerodynamic reference area (m\textsuperscript{2})}
 \nomenclature[A]{$d_{\text{ref}}$}{Reference body diameter, the caliber (m)}
+\nomenclature[A]{$x_{\text{cp}}$, $\bm{r}_{\text{cp}}$}{Centre of pressure on the body axis, and
+its body-frame position (m); a fixed reference length in tiers 1--2, not a time history}
 \nomenclature[E]{$A_x$, $A_y$, $A_z$}{Body-axis components of the aerodynamic force: axial, side,
 normal (N)}
 \nomenclature[F]{$C_A$, $C_Y$, $C_N$}{Axial, side and normal force coefficients, defined in body

@@ -10,6 +10,30 @@ them; the sense of each angle and the sign of each moment; and the units policy 
 every derivation and every computed quantity, with conversions confined to whatever reads a
 configuration or writes a report.}
 
+\subsection{Inertial frames}
+\label{sec:appendix:frames}
+
+The frames named in the restodo above resolve the vehicle \emph{within} the launch site. They
+themselves nest inside larger ones, and which of those is treated as inertial is a scope decision
+rather than a fact about the world:
+
+\begin{itemize}
+    \item The \emph{launch-site frame} -- the local east--north--up frame, origin at the launch
+          point, axes fixed to the ground -- is the frame every translational equation of this
+          report is written in, and it is taken as inertial. Earth's rotation is neglected at the
+          report's current scope, so no Coriolis or centrifugal term appears in
+          \eqref{eq:flight:newton}.
+    \item The \emph{Earth-centered frame} is the next frame up, with the launch-site frame
+          rotating and translating inside it. Moving up to it is what turns Earth's rotation, and
+          beyond that its orbital motion, into explicit terms rather than neglected ones; that is
+          the frame space flight needs (\S\ref{sec:systems-space-flight}), and the reason the
+          inertial approximation is stated here as a scope limit and not as an assumption about
+          the vehicle.
+    \item The \emph{Sun-centered} and \emph{Galactic} frames sit above those in the same
+          hierarchy. They are named to place the two frames below them, and nothing more: no
+          transform to either is derived anywhere in this report, and nothing in it needs one.
+\end{itemize}
+
 \subsection{Notation}
 \label{sec:appendix:notation}
 
@@ -33,3 +57,11 @@ bold, hence a vector by rule 3 and not the pitch rate. Static margin is $\mathit
 calibers of reference diameter $d_{\text{ref}}$. Body-frame components carry a superscript $b$
 ($\bm{F}^{\,b}_{\text{aero}}$); an unmarked vector is in the local ENU frame. Derivatives use an
 upright $\mathrm{d}$, and an overdot is reserved for the mass flow rate $\dot{m}$.}
+
+\paragraph{Points of application.} Where a force or a moment acts is documented with the model
+that supplies it, never collected into a central table here -- a deliberate convention, since the
+point of application is part of the definition of the quantity and drifts out of agreement with it
+the moment the two are written in different places. Thrust acts at the nozzle station $x_e$ on the
+body axis (\S\ref{model:thrust}), the aerodynamic force at the centre of pressure $x_{\text{cp}}$
+(\S\ref{model:aerodynamics}), and weight at the centre of mass by definition
+(\S\ref{model:mass}).
