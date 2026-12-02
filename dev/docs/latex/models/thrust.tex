@@ -1,12 +1,10 @@
 \subsection{Thrust}
 \label{model:thrust}
 
-The thrust model returns a magnitude $T(t, p_{\text{a}})$ -- a function of time through the motor
-curve and of ambient pressure through the nozzle exit term -- acting along the thrust direction
-$\hat{\bm{e}}_T$:
+The thrust model returns a magnitude acting along the thrust direction $\hat{\bm{e}}_T$:
 %
 \begin{equation*}
-    \bm{F}_{\text{thrust}} = T(t, p_{\text{a}})\,\hat{\bm{e}}_T .
+    \bm{F}_{\text{thrust}} = T\,\hat{\bm{e}}_T .
 \end{equation*}
 %
 What $\hat{\bm{e}}_T$ \emph{is} belongs to the dynamics model, not here: the velocity direction
@@ -14,15 +12,52 @@ $\hat{\bm{v}}$ in the point-mass model (\S\ref{sec:systems-flight:m1}), the vehi
 axis $\hat{\bm{x}}_b$ in the rigid-body models, deflected there by whatever gimbal angle the
 actuation model (\S\ref{model:actuation}) commands.
 
-\restodo{Derive the thrust magnitude: the measured curve as a function of time since ignition, and
-the correction from the sea-level curve to the ambient pressure at the current altitude through
-the nozzle exit area. State total impulse and specific impulse as integrals of that curve, since
-those are the quantities a motor is actually selected on. Constant thrust is the idealisation in
-use today, and the one for which the ascent has a closed-form solution to check against
-(\S\ref{sec:systems-flight:m1}).}
+What the magnitude $T$ depends on is this section's business, and it splits into two models: a
+static one in which thrust is a function of time alone, and a dynamic one which adds the
+dependence on the flight environment.
 
-\paragraph{Thrust moment.} With the nozzle on the body axis at $x_e$ and a gimbal or
-misalignment angle $\delta$,
+\subsubsection{Static model}
+
+Thrust magnitude is a function of time since ignition and of nothing else,
+%
+\begin{equation*}
+    T = T(t) ,
+\end{equation*}
+%
+the measured or nominal motor curve read directly: ignition transient, the sustained phase, and
+tail-off. No ambient-pressure correction is applied, so the curve is used at whatever pressure it
+was measured at -- in practice sea level. This is the model a motor's published data sheet
+supports without further work.
+
+\restodo{Derive the thrust curve itself: the measured curve as a function of time since ignition,
+and the shape differences between the motor classes the report covers. State total impulse and
+specific impulse as integrals of that curve, since those are the quantities a motor is actually
+selected on. Constant thrust is the idealisation in use today, and the one for which the ascent
+has a closed-form solution to check against (\S\ref{sec:systems-flight:m1}).}
+
+\subsubsection{Dynamic model}
+
+The same curve, corrected for the ambient pressure the nozzle actually exhausts into,
+%
+\begin{equation*}
+    T = T(t, p_{\text{a}}) ,
+\end{equation*}
+%
+the correction running from the sea-level curve to the current ambient pressure through the nozzle
+exit area: a nozzle exhausting into thinner air loses less of its exit-plane momentum to back
+pressure, so thrust rises with altitude for the same chamber conditions. $p_{\text{a}}$ comes from
+the atmosphere model (\S\ref{model:atmosphere}), which is what makes this variant dynamic -- the
+motor is no longer an open-loop function of time but a component coupled to the trajectory through
+its own altitude.
+
+\restodo{Derive the pressure correction explicitly: the exit-area term, the reference pressure the
+curve was measured at, and the resulting altitude dependence. State the altitude band in which the
+correction is smaller than the scatter between nominal and measured curves, since below that band
+the static model is not an approximation worth improving on.}
+
+\subsubsection{Thrust moment}
+
+With the nozzle on the body axis at $x_e$ and a \emph{commanded} gimbal deflection $\delta$,
 %
 \begin{equation*}
     M_{\text{thrust}} = -\, T \left( x_e - x_{\text{cg}}(t) \right) \sin\delta ,
@@ -33,8 +68,18 @@ at all, and it is where the control systems of \S\ref{sec:systems-control} act. 
 defined with the thrust that produces it; the actuation model (\S\ref{model:actuation}) owns only
 how fast a commanded $\delta$ is attained.
 
-\paragraph{Multiple motors.} Only \emph{one} thrust force is modelled. The generalisation to $N$
-simultaneously firing motors is a sum, at force and at moment level,
+$\delta$ here means a deliberate thrust-vector deflection and nothing else. A nozzle also sits at
+some small uncommanded angle to the body axis, from manufacturing and assembly tolerance, and that
+angle produces a moment through the same expression -- but it is not a physics model of this
+section: it is an uncontrolled parameter with a distribution rather than a value, and it belongs
+with the dispersion inputs (\S\ref{sec:analysis:dispersions}), where it is written
+$\delta_{\text{mis}}$ to keep the two apart. Conflating them makes a tolerance look like a control
+input and hides it from the Monte Carlo study that is the only place it can actually be assessed.
+
+\subsubsection{Multiple motors}
+
+Only \emph{one} thrust force is modelled. The generalisation to $N$ simultaneously firing motors
+is a sum, at force and at moment level,
 %
 \begin{equation*}
     \bm{F}_{\text{thrust}} = \sum_{k=1}^{N} \bm{F}_{\text{thrust},k},
@@ -53,3 +98,5 @@ asymmetric or differential thrust first becomes observable, and (iii) a mass mod
 per motor. Not expressible in the point-mass model at all: a point mass cannot feel a moment.}
 
 \nomenclature{$T$}{Thrust magnitude (N)}
+\nomenclature{$p_{\text{a}}$}{Ambient pressure at the nozzle exit plane (Pa)}
+\nomenclature{$\delta$}{Commanded gimbal deflection of the thrust vector (rad)}

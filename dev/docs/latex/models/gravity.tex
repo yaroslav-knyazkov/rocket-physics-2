@@ -8,16 +8,122 @@ on the vehicle scales with the current mass, itself a state variable:
     \bm{F}_{\text{weight}} = m(t)\,\bm{g}(\bm{r}) .
 \end{equation*}
 %
-In the constant-magnitude model $\bm{g} = -g_0\,\hat{\bm{e}}_{\text{up}}$. The inverse-square and
-WGS84 models replace that expression and nothing else: the equations of motion
-(\S\ref{sec:systems-flight:forces}) see only $\bm{F}_{\text{weight}}$.
+Whichever model supplies $\bm{g}$, it replaces that expression and nothing else: the equations of
+motion (\S\ref{sec:systems-flight:forces}) see only $\bm{F}_{\text{weight}}$.
 
-\restodo{Derive the three gravity models this report uses: constant magnitude, inverse-square with
-altitude, and the ellipsoidal (WGS84) variation of surface gravity with latitude. State for each
-the altitude range over which it is indistinguishable from the next one up, since that is what
-justifies using the simplest. Constant magnitude is the one in use today, and what makes the
-vacuum-ballistic closed form available as a check on the point-mass equations
+A gravity model is really two independent choices -- how large $\bm{g}$ is and which way it points
+-- and the two are listed separately below because they are separately refinable: a radial
+magnitude with a flat-Earth direction is a legitimate pairing, and so is the reverse. Only at the
+top of both lists do the two choices collapse into one model, and that case is called out where it
+arises.
+
+\restodo{For each entry below, state the altitude and downrange band over which it is
+indistinguishable from the next one up, since that crossover is the whole justification for using
+a simpler model. The constant-magnitude, flat-direction pairing is the one in use today, and the
+one that keeps the vacuum-ballistic closed form available as a check on the point-mass equations
 (\S\ref{sec:systems-flight:m1}).}
+
+\subsubsection{Magnitude models}
+
+\paragraph{Constant.} A single value everywhere,
+%
+\begin{equation*}
+    \lVert \bm{g} \rVert = g_0 ,
+\end{equation*}
+%
+with $g_0$ the defined standard gravity tabulated in \S\ref{sec:appendix:constants}. This is the
+cheapest model available and usually not the one worth using: the radial model below is better in
+a way that matters and costs essentially nothing more to evaluate. Constant magnitude earns its
+place in two situations only -- a run deliberately constructed to isolate some other effect, and
+the closed-form checks, which need gravity to be a constant to stay closed-form.
+
+\paragraph{Radial (inverse-square).} Gravity as a function of distance from the Earth's centre,
+%
+\begin{equation*}
+    g(r) = \frac{\mu}{r^2},
+    \qquad
+    \mu = GM,
+    \qquad
+    r = \lVert \bm{r} \rVert = R_E + h ,
+\end{equation*}
+%
+where the second equality for $r$ holds for a spherical Earth of radius $R_E$ and geometric
+altitude $h$. The distinction that matters is that the argument is $r$ from the centre of the
+Earth and not an altitude above a flat reference plane. This is the model to default to: it is
+exact for a spherically symmetric body, it degrades gracefully to the constant model at low
+altitude, and it remains valid when a trajectory stops being short enough for a flat Earth.
+
+\paragraph{Oblateness correction ($J_2$).} The next refinement that still has a closed form. The
+Earth's gravitational potential is conventionally written as a spherical-harmonic series about the
+central term; truncating it after the first zonal coefficient gives
+%
+\begin{equation*}
+    U(r, \varphi) = -\frac{\mu}{r}
+        \left[ 1 - J_2 \left( \frac{R_E}{r} \right)^{\!2}
+        \frac{3\sin^2\varphi - 1}{2} \right],
+    \qquad
+    \bm{g} = -\nabla U ,
+\end{equation*}
+%
+with $\varphi$ the geocentric latitude. $J_2$ is chosen over the alternatives because it is the
+leading non-central term of the same series the numerical fields below truncate much later: it is
+of order $10^{-3}$ relative to the central term, while $J_3$ and the remaining harmonics are
+smaller again by three orders, so $J_2$ captures essentially all of the departure from
+inverse-square that an atmospheric trajectory can see while still being an analytic expression
+rather than a data file. It is also the term that makes surface gravity vary with latitude, which
+is the effect the direction models below have to stay consistent with.
+\restodo{Cite the exact series expansion used -- normalisation, sign convention for $J_2$, and
+whether $\varphi$ is geocentric or geodetic latitude in the chosen source, since the three
+conventions in circulation differ and the expression above is only correct under one of them.
+Concept and truncation order are settled; the citation is not.}
+
+\paragraph{Numerical field.} A tabulated or gridded gravity field evaluated by interpolation,
+rather than a closed form: a high-degree spherical-harmonic model of the EGM96/EGM2008 family, or
+a direct grid.
+\restodo{Needs a source and two decisions before anything is derived: which field, and the
+truncation degree and order it is evaluated to. Also needs an honest statement of whether any part
+of the flight regime justifies it at all -- the answer may well be no, in which case this entry
+stays a documented non-choice. Note that this model is inherently a vector field and so also
+supplies the direction (\S\ref{model:gravity:direction}); the two are one model, not two.}
+
+\subsubsection{Direction models}
+\label{model:gravity:direction}
+
+\paragraph{Flat-Earth.} The direction is fixed once and for all,
+%
+\begin{equation*}
+    \hat{\bm{g}} = -\hat{\bm{e}}_{\text{up}} ,
+\end{equation*}
+%
+with $\hat{\bm{e}}_{\text{up}}$ the launch-site vertical. Independent of position, and therefore
+of time.
+
+\paragraph{Radial.} The direction points at the Earth's centre,
+%
+\begin{equation*}
+    \hat{\bm{g}} = -\frac{\bm{r}}{\lVert \bm{r} \rVert} ,
+\end{equation*}
+%
+the pairing consistent with the inverse-square magnitude above: both treat the Earth as a
+spherically symmetric body, and using one without the other leaves the model inconsistent with
+itself at exactly the ranges where the choice starts to matter.
+
+\paragraph{Ellipsoidal (geodetic vertical).} The direction follows the outward normal to the WGS84
+reference ellipsoid rather than the line to the centre. For an oblate body these are not the same
+direction: the geodetic vertical and the geocentric radial differ by the angle between geodetic
+and geocentric latitude, which vanishes at the equator and at the poles and is largest in
+mid-latitudes. This is the direction-side counterpart of the $J_2$ magnitude correction.
+\restodo{Needs the exact ellipsoid-normal formula and its citation -- the WGS84 defining
+parameters, the geodetic-to-geocentric latitude relation, and the resulting normal vector in the
+frame the simulator actually integrates in. Quantify the maximum angular difference from the
+radial direction and the resulting lateral acceleration error, since that number is what decides
+whether this entry is ever worth implementing.}
+
+\paragraph{Numerical field.} The direction taken from the same tabulated or gridded field as the
+numerical magnitude model (\S\ref{model:gravity}, \emph{Numerical field}). A gravity field is a
+vector field: it returns magnitude and direction together, from one evaluation, and the two
+entries are therefore one model described from two sides rather than two models that happen to be
+available at the same fidelity. Choosing it on either list chooses it on both.
 
 \paragraph{Reserved: gravity gradient.} \restodo{Reserve $\bm{F}_{\text{gg}}$,
 $\bm{M}_{\text{gg}}$ -- the effect of $\bm{g}$ varying across the vehicle's own length instead of
@@ -26,7 +132,17 @@ r^{-3}\,(\hat{\bm{r}} \times \bm{I}\hat{\bm{r}})$ needs the full inertia tensor,
 M3-shaped at the earliest and meaningless for a point mass. The name is reserved so the symbol
 stays unambiguous if a later orbital model needs it.}
 
-\ai{One further gravity name is worth reserving, as a proposal offered for review rather than part
-of the intended scope: $\bm{F}_{\text{j2}}$ for the Earth-oblateness perturbation, which belongs
-with the gravity models above rather than among the separate disturbance forces. Needs confirming
-before anything is derived under it.}
+% The \ai{} note that used to close this file proposed reserving a separate force symbol
+% F_{j2} for Earth oblateness, pending confirmation that it belonged with the gravity models
+% rather than among the disturbance forces. The user's 2026-12-02 restructuring answers that:
+% J2 is a magnitude model inside this section, listed above. A separate force symbol is therefore
+% not reserved -- the oblateness term enters through \bm{g} like every other entry here -- and the
+% blue "needs confirming" note is dropped rather than left standing on a settled question.
+
+\nomenclature{$g_0$}{Standard gravity, the defined reference value (m/s\textsuperscript{2})}
+\nomenclature{$\mu$}{Earth's gravitational parameter, $GM$
+(m\textsuperscript{3}/s\textsuperscript{2})}
+\nomenclature{$R_E$}{Earth reference radius (m)}
+\nomenclature{$J_2$}{Second zonal harmonic, the Earth-oblateness coefficient
+(dimensionless)}
+\nomenclature{$\varphi$}{Geocentric latitude (rad)}

@@ -7,9 +7,113 @@ $\mathrm{d}m/\mathrm{d}t = -\dot{m}(t)$, stated once in
 models the moving centre of mass $x_{\text{cg}}(t)$, $\bm{r}_{\text{cg}}(t)$ and the inertias
 $I_{yy}(t)$, $\bm{I}(t)$ that appear there by symbol only.
 
-\restodo{Derive the mass models: a constant propellant flow rate sustained for the burn duration,
-and the flow rate implied point by point by the thrust curve and the specific impulse. Both must
-also supply what the rigid-body models need beyond the scalar mass -- the moving centre of mass
-and the moments of inertia as the propellant is consumed. There is no trivial idealisation here
-in the way there is for the other families: a constant mass means no burn at all, so the simplest
-usable model is already the linear one.}
+There is no trivial idealisation in this family in the way there is for the other models: a
+constant mass means no burn at all, so the simplest usable model is already a depleting one. The
+section is therefore organised as the three time histories the dynamics models consume, followed
+by the assembly rules that produce all three from a parts list.
+
+\subsubsection{Mass over time}
+
+The scalar history $m(t)$, falling from ignition to burnout as propellant leaves the vehicle.
+
+\restodo{Derive the two depletion models: a constant propellant flow rate sustained for the burn
+duration, which gives a mass linear in time and is the simplest usable model here, and the flow
+rate implied point by point by the thrust curve and the specific impulse, which ties depletion to
+the motor curve of \S\ref{model:thrust} instead of averaging it. State for each the burnout mass
+it predicts and how far apart the two run for a realistic curve, since that difference is what
+justifies the extra coupling.}
+
+\subsubsection{Centre of gravity over time}
+
+The history $x_{\text{cg}}(t)$ along the body axis, or $\bm{r}_{\text{cg}}(t)$ in full, which the
+rigid-body models need because every moment arm in the report is measured from it -- including the
+aerodynamic static margin (\S\ref{model:aerodynamics}) and the thrust moment
+(\S\ref{model:thrust}).
+
+\restodo{Derive the centre-of-gravity history from the depletion model above together with where
+in the vehicle the propellant actually sits. Sign and direction of travel matter and must be
+stated: for a motor mounted aft of the dry centre of gravity, burning propellant moves the
+combined centre of gravity forward, which increases static margin through the burn -- the
+stabilising direction -- while a forward tank does the opposite. State which case the report's
+reference vehicle is.}
+
+\subsubsection{Moment of inertia over time}
+
+The pitch and yaw inertia $I_{yy}(t)$ for the pitch-plane model, and the full tensor $\bm{I}(t)$
+for the six-degree-of-freedom model, both about the instantaneous centre of mass.
+
+\restodo{Derive the inertia history, and state explicitly that it has two causes that are easy to
+conflate: the propellant's own inertia changes as its mass falls, and the axis the inertia is
+taken about moves as the centre of gravity travels. Both act over the burn and they do not
+necessarily act in the same direction. Give the pitch natural frequency's sensitivity to the
+result, since $I_{yy}$ is the denominator of the $\omega_n$ expression in
+\S\ref{model:aerodynamics}.}
+
+\subsubsection{Assembly from components}
+
+The three histories above are not modelled directly. They are assembled from a parts list, each
+part with its own mass, its own centre of gravity and its own inertia, and only one part depending
+on time:
+%
+\begin{itemize}
+    \item \textbf{dry mass} $m_{\text{dry}}$ -- airframe, structure, recovery system, payload and
+          avionics. Constant.
+    \item \textbf{motor casing} $m_{\text{casing}}$ -- the inert part of the propulsion system,
+          which stays on the vehicle after burnout. Constant, and distinct from the propellant it
+          contains precisely because it does not deplete.
+    \item \textbf{propellant} $m_{\text{prop}}(t)$ -- the only time-varying part, falling from its
+          loaded value to zero over the burn.
+\end{itemize}
+%
+Total mass is then the sum,
+%
+\begin{equation*}
+    m(t) = m_{\text{dry}} + m_{\text{casing}} + m_{\text{prop}}(t) ,
+\end{equation*}
+%
+so that $\dot{m}(t) = -\,\mathrm{d}m_{\text{prop}}/\mathrm{d}t$: the depletion model of the first
+subsubsection is a statement about the propellant part alone, and the other two parts are what
+make burnout mass nonzero.
+
+The combined centre of gravity is the mass-weighted average of the parts' own centres of gravity,
+%
+\begin{equation*}
+    \bm{r}_{\text{cg}}(t) = \frac{\sum_i m_i(t)\,\bm{r}_{\text{cg},i}(t)}{\sum_i m_i(t)} ,
+\end{equation*}
+%
+where $i$ runs over the parts. Both the weights and the propellant's own $\bm{r}_{\text{cg},i}$
+can move with time, which is the second of the two causes named in the inertia subsubsection
+above.
+
+The combined inertia about the vehicle's centre of mass follows by the parallel-axis theorem: each
+part's inertia, known about that part's \emph{own} centre of mass, is shifted to the vehicle's
+centre of mass before the sum. In tensor form, with
+$\bm{d}_i = \bm{r}_{\text{cg},i} - \bm{r}_{\text{cg}}$ the offset of part $i$ from the vehicle
+centre of mass,
+%
+\begin{equation*}
+    \bm{I}(t) = \sum_i \left[
+        \bm{I}_i + m_i \left( \lVert \bm{d}_i \rVert^2 \bm{1} - \bm{d}_i \bm{d}_i^{\!\top}
+        \right) \right] ,
+\end{equation*}
+%
+which for a single axis reduces to the familiar $I = \sum_i (I_i + m_i d_i^2)$. The shift is not
+optional and not small: the parts sit at metre-scale offsets on a slender vehicle, so the transfer
+term usually dominates each part's own inertia. Note that $\bm{r}_{\text{cg}}$ must be evaluated
+before this sum, because the axis the theorem shifts to is the one the previous equation produces.
+
+\restodo{The propellant's own inertia $\bm{I}_{\text{prop}}(t)$ about its own centre of mass is
+the one genuinely open question in this subsubsection and needs a real source. It depends on the
+burn geometry -- whether the grain burns from the core outwards, from one end, or along its whole
+surface -- and the resulting shape history is not a one-line formula the way the combination rules
+above are. Find how the grain geometries the report covers are treated in the literature, and
+state whether a solid-cylinder or hollow-cylinder approximation at the instantaneous mass is
+accurate enough to stand in for it.}
+
+\nomenclature{$m_{\text{dry}}$}{Dry vehicle mass, airframe and payload, constant (kg)}
+\nomenclature{$m_{\text{casing}}$}{Motor casing mass, inert and constant (kg)}
+\nomenclature{$m_{\text{prop}}$}{Propellant mass, depleting over the burn (kg)}
+\nomenclature{$\bm{r}_{\text{cg}}$}{Centre of gravity, measured in the body frame (m)}
+\nomenclature{$\bm{I}$}{Inertia tensor about the instantaneous centre of mass
+(kg\,m\textsuperscript{2})}
+\nomenclature{$\bm{d}_i$}{Offset of component $i$'s centre of mass from the vehicle's (m)}

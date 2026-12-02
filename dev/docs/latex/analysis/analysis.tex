@@ -9,3 +9,30 @@ energy, selecting a motor against a performance envelope, and the dispersion and
 studies that ask how far the outcome moves when wind, thrust or mass are perturbed. That last
 group presupposes the six-degree-of-freedom model (\S\ref{sec:systems-flight:m3}), since
 dispersion is driven by the vehicle's attitude response to wind.}
+
+\subsection{Dispersion parameters}
+\label{sec:analysis:dispersions}
+
+A dispersion parameter is an input the vehicle has but the operator does not choose: it has a
+distribution rather than a value, and the only meaningful question about it is how far the outcome
+moves when it is sampled. These are collected here, and not with the models that consume them,
+because they are an analysis construct -- a single Monte Carlo study perturbs several of them at
+once, and no model section owns that study.
+
+\paragraph{Thrust misalignment.} The nozzle sits at some small uncommanded angle
+$\delta_{\text{mis}}$ to the body axis, from manufacturing and assembly tolerance. It enters the
+physics through the thrust moment of \S\ref{model:thrust}, by the same expression as a commanded
+gimbal deflection, but it is not a control input and must not be read as one: it is a fixed,
+unknown, vehicle-specific bias drawn once per built rocket and constant for that flight. Its
+visible effect is a persistent turning moment from ignition onwards, which the control system has
+to trim out and an unguided vehicle simply absorbs as a dispersion in the landing point.
+
+\restodo{Enumerate the remaining dispersion inputs with a distribution and a source for each --
+thrust-curve scatter against nominal, dry mass and centre-of-gravity tolerance, aerodynamic
+coefficient uncertainty, the wind profile, and launch-rail attitude. For the misalignment angle
+specifically, find the tolerance a real motor mount holds, since the parameter is worthless
+without a credible magnitude. State also which dynamics model each parameter needs before it is
+observable at all: a point mass cannot respond to a misalignment moment
+(\S\ref{sec:systems-flight:m1}).}
+
+\nomenclature{$\delta_{\text{mis}}$}{Thrust misalignment angle, a dispersion input (rad)}
