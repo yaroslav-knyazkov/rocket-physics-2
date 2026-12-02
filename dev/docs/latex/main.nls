@@ -1,0 +1,27 @@
+
+\begin{thenomenclature} 
+\nomgroup{A}
+  \item [{$\alpha$, $\beta$}]\begingroup Angle of attack and sideslip angle (rad)\nomeqref {3.3.0}\nompageref{9}
+  \item [{$\bar{q}$}]\begingroup Dynamic pressure $\tfrac12 \rho \lVert\bm{v}_{\text{rel}}\rVert^2$ (Pa)\nomeqref {3.3.0}\nompageref{9}
+  \item [{$\bm{q}$, $\bm{\omega}$}]\begingroup Attitude quaternion (body to ENU) and body angular velocity (rad/s)\nomeqref {2.1.4}\nompageref{6}
+  \item [{$\bm{v}$}]\begingroup Velocity in the local ENU frame (m/s)\nomeqref {2.1.1}\nompageref{4}
+  \item [{$\bm{v}_{\text{rel}}$}]\begingroup Velocity relative to the air (m/s)\nomeqref {3.3.0}\nompageref{9}
+  \item [{$\delta_c$}]\begingroup Fin cant angle (rad), the roll driver\nomeqref {3.3.0}\nompageref{9}
+  \item [{$\dot{m}$}]\begingroup Propellant mass flow rate (kg/s), non-negative\nomeqref {2.1.1}\nompageref{4}
+  \item [{$\mathit{Ma}$}]\begingroup Mach number (set upright-italic, to leave $\bm{M}$ for moments)\nomeqref {3.3.0}\nompageref{9}
+  \item [{$\mathit{SM}$}]\begingroup Static margin, $(x_{\text{cp}} - x_{\text{cg}})/d_{\text{ref}}$, in calibers\nomeqref {3.3.0}\nompageref{9}
+  \item [{$\psi$}]\begingroup Heading angle (rad), constant in M1 (no side force)\nomeqref {2.1.2}\nompageref{5}
+  \item [{$\theta$}]\begingroup Flight-path angle above the horizontal (rad) -- \emph{kinematic} in M1\nomeqref {2.1.2}\nompageref{5}
+  \item [{$\vartheta$, $q$}]\begingroup Pitch attitude (rad) and pitch rate (rad/s) -- M2 state variables\nomeqref {2.1.3}\nompageref{6}
+  \item [{$D$}]\begingroup Drag magnitude (N)\nomeqref {3.3.0}\nompageref{9}
+  \item [{$d_{\text{ref}}$}]\begingroup Reference body diameter, the caliber (m)\nomeqref {3.3.0}\nompageref{9}
+  \item [{$I_{yy}$, $\bm{I}$}]\begingroup Pitch moment of inertia (kg\,m\textsuperscript{2}) and the full inertia tensor\nomeqref {2.1.3}\nompageref{6}
+  \item [{$m$}]\begingroup Vehicle mass (kg), a state variable: $\dot m \neq 0$ during the burn\nomeqref {2.1.1}\nompageref{4}
+  \item [{$p$}]\begingroup Roll rate, the body-axis component of $\bm{\omega}$ (rad/s)\nomeqref {2.1.4}\nompageref{6}
+  \item [{$S_{\text{ref}}$}]\begingroup Aerodynamic reference area (m\textsuperscript{2})\nomeqref {3.3.0}\nompageref{9}
+  \item [{$T$}]\begingroup Thrust magnitude (N)\nomeqref {3.4.0}\nompageref{10}
+  \item [{$V$}]\begingroup Speed along the flight path (m/s), an M1 state variable\nomeqref {2.1.2}\nompageref{5}
+  \item [{$V_{\varepsilon}$}]\begingroup Speed threshold below which M1 holds $\theta$ (m/s)\nomeqref {2.1.2}\nompageref{5}
+  \item [{$x$, $y$, $z$}]\begingroup Downrange, crossrange and altitude coordinates of the local ENU frame (m)\nomeqref {2.1.2}\nompageref{5}
+
+\end{thenomenclature}

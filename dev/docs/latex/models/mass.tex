@@ -1,6 +1,12 @@
 \subsection{Mass}
 \label{model:mass}
 
+Every dynamics model carries $m$ as a state component and integrates
+$\mathrm{d}m/\mathrm{d}t = -\dot{m}(t)$, stated once in
+\S\ref{sec:systems-flight:forces}. This model supplies $\dot{m}(t)$, and for the rigid-body
+models the moving centre of mass $x_{\text{cg}}(t)$, $\bm{r}_{\text{cg}}(t)$ and the inertias
+$I_{yy}(t)$, $\bm{I}(t)$ that appear there by symbol only.
+
 \restodo{Derive the mass models: a constant propellant flow rate sustained for the burn duration,
 and the flow rate implied point by point by the thrust curve and the specific impulse. Both must
 also supply what the rigid-body models need beyond the scalar mass -- the moving centre of mass

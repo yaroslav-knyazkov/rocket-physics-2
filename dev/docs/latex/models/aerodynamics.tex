@@ -8,7 +8,7 @@ from the density the atmosphere model (\S\ref{model:atmosphere}) returns:
 \begin{equation*}
     \bm{v}_{\text{rel}} = \bm{v} - \bm{v}_{\text{wind}}(\bm{r}, t),
     \qquad
-    \bar{q} = \tfrac{1}{2}\, \rho(h)\, \lVert \bm{v}_{\text{rel}} \rVert^{2},
+    \bar{q} = \tfrac{1}{2}\, \rho(z)\, \lVert \bm{v}_{\text{rel}} \rVert^{2},
     \qquad
     \hat{\bm{v}}_{\text{rel}} = \frac{\bm{v}_{\text{rel}}}
                                      {\lVert \bm{v}_{\text{rel}} \rVert} .
@@ -40,7 +40,7 @@ coefficient.}
 \paragraph{Angle of attack.} $\alpha$ is the angle between the vehicle's own axis and the relative
 wind: identically zero in the zero-lift point-mass model, non-zero as soon as attitude is a
 dynamical state. In the pitch plane, with $\gamma = \operatorname{atan2}
-\!\left( v_{\text{rel},h},\, v_{\text{rel},x} \right)$ the relative-wind direction and
+\!\left( v_{\text{rel},z},\, v_{\text{rel},x} \right)$ the relative-wind direction and
 $\vartheta$ the pitch attitude,
 %
 \begin{equation*}
@@ -91,9 +91,9 @@ The first bracketed term is the static restoring moment, the second the aerodyna
 with the body axis measured positive aft from the nose tip. $\mathit{SM} > 0$ -- centre of
 pressure aft of centre of mass -- makes $C_{m_\alpha}$ negative and the moment restoring: the
 vehicle weathercocks into the relative wind. $\mathit{SM} < 0$ is statically unstable and no
-amount of damping fixes it. $x_{\text{cg}}$ moves as propellant burns while $x_{\text{cp}}$ moves
-with Mach number and $\alpha$, so $\mathit{SM}$ is a time history to be reported, not a single
-number.
+amount of damping fixes it. $x_{\text{cg}}$ moves as propellant burns (\S\ref{model:mass}) while
+$x_{\text{cp}}$ moves with Mach number and $\alpha$, so $\mathit{SM}$ is a time history to be
+reported, not a single number.
 
 \paragraph{Three-dimensional moments, including roll.} The force-induced moment is the aerodynamic
 force acting at the centre of pressure, plus damping and roll terms written as dimensionless
@@ -117,6 +117,25 @@ sideslip angle $\beta$, and the normal force at a centre of pressure aft of the 
 then turns the nose into the relative wind. Neither effect has a pitch-plane counterpart; what
 each does to the trajectory belongs to the dynamics model that integrates it
 (\S\ref{sec:systems-flight:m3}).
+
+\subsubsection{Static stability}
+\label{model:aerodynamics:stability}
+
+Aerodynamic stiffness against pitch inertia sets a natural frequency. Linearising the
+pitch-plane rotational equation (\S\ref{sec:systems-flight:m2}) about a trimmed condition gives the
+short-period pitch oscillation
+%
+\begin{equation*}
+    \omega_n = \sqrt{
+        \frac{\bar{q}\, S_{\text{ref}}\, d_{\text{ref}}\, C_{N_\alpha}\, \mathit{SM}}
+             {I_{yy}}
+    } ,
+\end{equation*}
+%
+with $I_{yy}$ from the mass model (\S\ref{model:mass}). The numerator is the restoring stiffness
+and the denominator the inertia resisting it, so $\omega_n$ is a property of this model and not of
+any integration scheme -- and a closed-form check on an implemented moment equation, as vacuum
+ballistics is for the point-mass equations (\S\ref{sec:systems-flight:m1}).
 
 \nomenclature{$\bm{v}_{\text{rel}}$}{Velocity relative to the air (m/s)}
 \nomenclature{$\bar{q}$}{Dynamic pressure $\tfrac12 \rho \lVert\bm{v}_{\text{rel}}\rVert^2$ (Pa)}
