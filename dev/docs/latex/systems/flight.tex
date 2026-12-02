@@ -28,8 +28,9 @@ atmospheric flight, each defined by the model family that supplies it:
     \item[$\bm{F}_{\text{thrust}}$] a magnitude along the thrust direction $\hat{\bm{e}}_T$,
         whose definition differs per dynamics model below and is the main thing separating them
         (\S\ref{model:thrust});
-    \item[$\bm{F}_{\text{aero}}$] drag and normal force from the velocity relative to the air
-        (\S\ref{model:aerodynamics}, through \S\ref{model:atmosphere} and \S\ref{model:wind});
+    \item[$\bm{F}_{\text{aero}}$] axial and transverse body-axis forces from the velocity
+        relative to the air (\S\ref{model:aerodynamics}, through \S\ref{model:atmosphere} and
+        \S\ref{model:wind});
     \item[$\bm{M}_{\text{aero}}$, $\bm{M}_{\text{thrust}}$] the aerodynamic moment
         (\S\ref{model:aerodynamics}) and the moment of gimballed or misaligned thrust
         (\S\ref{model:thrust}).
@@ -275,14 +276,16 @@ or use a method that preserves the constraint (\S\ref{sec:numerical:integration}
 
 Both aerodynamic angles, the roll moment and the moment of the aerodynamic force about the centre
 of mass are defined in \S\ref{model:aerodynamics}; two of their consequences belong to this model
-rather than to the aerodynamics. A crosswind enters as a sideslip angle, weathercocking turns the
+rather than to the aerodynamics. A crosswind enters as a yaw-plane angle of attack, weathercocking
+turns the
 nose into the relative wind, and the vehicle drifts laterally in the direction it has turned --
 the physical origin of landing dispersion, unrepresentable in M1 and only half-representable in
 M2. Roll couples the pitch and yaw channels through the gyroscopic term above, which makes
 roll--pitch resonance during a burn a real failure mode.
 \simtodo{\eqref{eq:flight:m3} is derived but not yet simulated, deferred behind the pitch-plane
 model for the same reason. Its strongest available check is differential rather than closed-form:
-a six-degree-of-freedom run constrained to the pitch plane -- zero roll, zero sideslip, wind in
+a six-degree-of-freedom run constrained to the pitch plane -- zero roll, zero yaw-plane
+incidence, wind in
 that plane -- must reproduce \eqref{eq:flight:m2}'s trajectory to within integration tolerance.}
 
 \nomenclature{$\bm{q}$, $\bm{\omega}$}{Attitude quaternion (body to ENU) and body
