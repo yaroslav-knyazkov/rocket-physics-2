@@ -7,49 +7,281 @@ $\mathrm{d}m/\mathrm{d}t = -\dot{m}(t)$, stated once in
 models the moving centre of mass $x_{\text{cg}}(t)$, $\bm{r}_{\text{cg}}(t)$ and the inertias
 $I_{yy}(t)$, $\bm{I}(t)$ that appear there by symbol only.
 
+$x_{\text{cg}}(t)$ is a station in the sense of \S\ref{sec:appendix:conventions}: the distance
+aft from the tip of the nosecone to the instantaneous centre of mass, and hence
+$\bm{r}_{\text{cg}}(t) = -x_{\text{cg}}(t)\,\hat{\bm{b}}_x$ for a vehicle whose mass is
+distributed symmetrically about its own axis. The same applies to each part's own
+$\bm{r}_{\text{cg},i}$ below, which is what makes the mass-weighted average of stations and the
+mass-weighted average of position vectors the same statement.
+
 There is no trivial idealisation in this family in the way there is for the other models: a
 constant mass means no burn at all, so the simplest usable model is already a depleting one. The
-section is therefore organised as the three time histories the dynamics models consume, followed
-by the assembly rules that produce all three from a parts list.
+section is therefore organised as the three time histories the dynamics models consume, then the
+assembly rules that produce all three from a parts list, and last the one factor in those rules
+that the parts list cannot supply -- the burning grain's own inertia.
 
 \subsubsection{Mass over time}
 
-The scalar history $m(t)$, falling from ignition to burnout as propellant leaves the vehicle.
+\notsim{partly coded, and the one place in the report where ``coded'' and ``written down'' come
+apart. The constant-flow-rate model below is coded and runs in every flight; the
+thrust-curve-coupled one is not. But the code cites no equation here, because the adapter was
+written while this section was still a placeholder -- so the docs/code checker counts this
+section unimplemented even though the simulator depends on it.}
 
-\restodo{Derive the two depletion models: a constant propellant flow rate sustained for the burn
-duration, which gives a mass linear in time and is the simplest usable model here, and the flow
-rate implied point by point by the thrust curve and the specific impulse, which ties depletion to
-the motor curve of \S\ref{model:thrust} instead of averaging it. State for each the burnout mass
-it predicts and how far apart the two run for a realistic curve, since that difference is what
-justifies the extra coupling.}
+The scalar history $m(t)$, falling from ignition to burnout as propellant leaves the vehicle. Two
+models supply it, and they differ in where the flow rate comes from, not in what it does to the
+state: both integrate the same $\mathrm{d}m/\mathrm{d}t = -\dot{m}(t)$.
+
+\paragraph{Constant flow rate.} The propellant is taken to leave at one rate for the whole burn,
+%
+\begin{equation*}
+    \dot{m} = \frac{m_{\text{prop},0}}{t_b},
+    \qquad
+    m(t) = m_0 - \frac{m_{\text{prop},0}}{t_b}\, t,
+    \qquad 0 \le t \le t_b ,
+\end{equation*}
+%
+with $m_{\text{prop},0}$ the loaded propellant mass, $t_b$ the burn duration and $m_0 = m(0)$ the
+ignition mass; $\dot{m} = 0$ before ignition and after burnout, which is what keeps the rate a
+function of the whole timeline rather than of the burn alone. Mass is linear in time and burnout
+mass is
+%
+\begin{equation*}
+    m_b = m_0 - m_{\text{prop},0} = m_{\text{dry}} + m_{\text{casing}} ,
+\end{equation*}
+%
+exactly the inert parts of the assembly below. Two numbers off a data sheet are all this model
+needs, which is what makes it the simplest usable entry in the family.
+
+\paragraph{Thrust-curve coupled.} The flow rate is instead the one the motor curve implies point
+by point. Specific impulse is the impulse delivered per unit weight of propellant expended, so it
+is exactly the constant of proportionality between thrust and flow rate:
+%
+\begin{equation*}
+    \dot{m}(t) = \frac{T(t)}{g_0\, I_{\text{sp}}},
+    \qquad
+    m(t) = m_0 - \frac{1}{g_0\, I_{\text{sp}}} \int_0^t T(\tau)\, \mathrm{d}\tau ,
+\end{equation*}
+%
+with $T(t)$ the curve of \S\ref{model:thrust} and $g_0$ standard gravity
+(\S\ref{sec:appendix:constants}). Depletion now follows the shape of the curve: fast through the
+ignition transient and the sustained phase, slow through tail-off. Burnout mass is
+%
+\begin{equation*}
+    m_b = m_0 - \frac{I_{\text{tot}}}{g_0\, I_{\text{sp}}},
+    \qquad
+    I_{\text{tot}} = \int_0^{t_b} T(t)\, \mathrm{d}t ,
+\end{equation*}
+%
+$I_{\text{tot}}$ being the motor's total impulse. (An upright descriptive subscript on $I$ marks an
+impulse; a pair of axis indices, as in $I_{yy}$ below, marks a moment of inertia. The two are
+unrelated quantities that the propulsion and the dynamics literatures both call $I$.)
+
+\paragraph{The two agree about burnout and disagree about everything in between.} The second
+model's burnout mass looks like new information and is not. Specific impulse is itself defined
+from the same two numbers the first model uses,
+$I_{\text{sp}} = I_{\text{tot}} / (m_{\text{prop},0}\, g_0)$, and substituting that into the
+expression above returns $m_b = m_0 - m_{\text{prop},0}$ identically. So the two models predict the
+\emph{same} burnout mass whenever each is calibrated from the other's inputs -- the constant rate
+taken as $m_{\text{prop},0}/t_b$ and the specific impulse as the curve's own average. A discrepancy
+in burnout mass between them is therefore not a modelling difference but an inconsistent data
+sheet, and worth checking as such.
+
+What they do disagree about is the path between the two endpoints. Writing $\tau = t/t_b$ and
+$\Phi(\tau) = I_{\text{tot}}^{-1}\int_0^{\tau t_b} T\,\mathrm{d}t$ for the fraction of total
+impulse already delivered,
+%
+\begin{equation*}
+    \frac{m_{\text{coupled}}(t) - m_{\text{const}}(t)}{m_{\text{prop},0}}
+      = \tau - \Phi(\tau) ,
+\end{equation*}
+%
+which vanishes at both ends of the burn and is extremal where the curve crosses its own mean
+thrust. The departure is set by how far the curve is from neutral and by nothing else: a neutral
+curve, $\Phi(\tau) = \tau$, makes the two models identical, and the more progressive or regressive
+the curve, the further apart they run. A linearly regressive curve of the same total impulse,
+$T = 2\bar{T}(1 - \tau)$, gives $\Phi = 2\tau - \tau^2$ and a separation $\tau^2 - \tau$, so the
+coupled model is lighter by a full quarter of the propellant load at mid-burn -- the worst case
+among curve shapes a real motor produces, since a regressive curve front-loads its impulse while
+the constant-rate model spends it evenly.
+
+A quarter of the propellant load is the error in $m$, not in the trajectory. It enters the
+equations of motion only through $T/m$, so with $\zeta = m_{\text{prop},0}/m_0$ the propellant mass
+fraction the relative error in axial acceleration at mid-burn is about
+$\tfrac{1}{4}\zeta / (1 - \tfrac{1}{2}\zeta)$: near $9\%$ for a vehicle that is $30\%$ propellant,
+near $3\%$ at $10\%$ propellant, and in both cases signed -- the constant-rate model is
+systematically heavy over the first half of the burn and light over the second, so the errors do
+not cancel in apogee the way a random error would. That is the case for the extra coupling, and it
+is a case about the curve rather than about the vehicle: for a motor whose curve is close to
+neutral there is nothing to gain.
+
+One approximation is buried in the second model and should be stated rather than discovered.
+Specific impulse is not in fact constant through a burn -- it rises and falls with chamber
+pressure -- but published motor data gives total impulse and propellant mass, which fixes only the
+burn-averaged value. Holding $I_{\text{sp}}$ at that average is what makes the model usable from a
+data sheet at all, and the residual variation is a second-order effect inside a model that is
+already reading the measured curve for its shape.
+
+The relations used here -- total impulse as the integral of the thrust curve, specific impulse as
+impulse per unit propellant weight, and $\dot{m} = T/(g_0 I_{\text{sp}})$ as their consequence --
+are the standard definitions of solid-motor performance; Sutton and Biblarz, \emph{Rocket
+Propulsion Elements}, is the reference for them and for the grain-geometry terms used further
+below.
 
 \subsubsection{Centre of gravity over time}
+
+\notsim{not coded: no run tracks a centre of mass, a point mass having no moment arm to measure
+from one.}
 
 The history $x_{\text{cg}}(t)$ along the body axis, or $\bm{r}_{\text{cg}}(t)$ in full, which the
 rigid-body models need because every moment arm in the report is measured from it -- including the
 aerodynamic static margin (\S\ref{model:aerodynamics}) and the thrust moment
 (\S\ref{model:thrust}).
 
-\restodo{Derive the centre-of-gravity history from the depletion model above together with where
-in the vehicle the propellant actually sits. Sign and direction of travel matter and must be
-stated: for a motor mounted aft of the dry centre of gravity, burning propellant moves the
-combined centre of gravity forward, which increases static margin through the burn -- the
-stabilising direction -- while a forward tank does the opposite. State which case the report's
-reference vehicle is.}
+Only one part of the assembly below changes with time, so the history follows from the depletion
+model above and one geometric input: where the propellant sits. Both inert parts are constant in
+mass and in station and can be lumped into one, of mass
+$m_s = m_{\text{dry}} + m_{\text{casing}}$ at the station $x_s$ that is their own mass-weighted
+mean. With the propellant at station $x_p(t)$,
+%
+\begin{equation*}
+    x_{\text{cg}}(t) = \frac{m_s\, x_s + m_{\text{prop}}(t)\, x_p(t)}
+                            {m_s + m_{\text{prop}}(t)} ,
+\end{equation*}
+%
+and differentiating, with $m(t) = m_s + m_{\text{prop}}(t)$ and
+$\mathrm{d}m_{\text{prop}}/\mathrm{d}t = -\dot{m}$,
+%
+\begin{equation*}
+    \frac{\mathrm{d}x_{\text{cg}}}{\mathrm{d}t}
+      = -\,\frac{\dot{m}}{m(t)}\,\big( x_p - x_{\text{cg}}(t) \big)
+        \;+\; \frac{m_{\text{prop}}(t)}{m(t)}\, \frac{\mathrm{d}x_p}{\mathrm{d}t} .
+\end{equation*}
+%
+The two terms are the two things that can move a centre of mass: propellant leaving the vehicle
+from a station that is not the current centre of mass, and the remaining propellant's own centre of
+mass travelling inside the vehicle as the grain burns back. The second vanishes for a grain that
+burns symmetrically about its own mid-plane and is the whole story for an end burner.
+
+\paragraph{The direction of travel, and its sign.} Take $x_p$ fixed for the moment, leaving the
+first term. Since $\dot{m} \ge 0$ and $m > 0$, its sign is the sign of
+$-(x_p - x_{\text{cg}})$: the centre of mass always moves \emph{away} from the station the
+propellant is leaving from. Stations increase aft (\S\ref{sec:appendix:conventions}), so for a
+motor mounted aft of the centre of mass, $x_p > x_{\text{cg}}$, the station $x_{\text{cg}}$
+decreases and the centre of mass travels forward; for a tank ahead of it the centre of mass travels
+aft.
+
+What that does to stability follows at once. In the baseline aerodynamic treatment $x_{\text{cp}}$
+is a fixed station (\S\ref{model:aerodynamics}), so static margin inherits all of its time
+dependence from this history and none of its own:
+%
+\begin{equation*}
+    \frac{\mathrm{d}\mathit{SM}}{\mathrm{d}t}
+      = -\,\frac{1}{d_{\text{ref}}}\, \frac{\mathrm{d}x_{\text{cg}}}{\mathrm{d}t} .
+\end{equation*}
+%
+A motor aft of the centre of mass therefore drives $\mathit{SM}$ \emph{up} through the burn, which
+is the stabilising direction and the case nearly every single-stage rocket is built in: the vehicle
+is least stable at the instant it leaves the rail, which is also the instant it has least dynamic
+pressure, and both margins improve together from there. A forward tank reverses it, and reverses it
+in the dangerous direction -- a vehicle with adequate margin at ignition can cross into
+$\mathit{SM} < 0$ before burnout, with no event in the trajectory to mark the transition. The sign
+of $x_p - x_{\text{cg}}$ is thus not a detail of the mass model but the single fact that decides
+whether the burn is self-correcting or self-destabilising.
+
+With $x_p$ fixed the history is also monotone, and bounded in a way that is worth quoting. The
+centre of mass lies between $x_s$ and $x_p$ at all times and approaches $x_s$ as the propellant
+runs out, never crossing $x_p$, so $\mathrm{d}x_{\text{cg}}/\mathrm{d}t$ never changes sign. The
+whole excursion is
+%
+\begin{equation*}
+    x_{\text{cg}}(0) - x_{\text{cg}}(t_b)
+      = \frac{m_{\text{prop},0}}{m_0}\, \big( x_p - x_s \big)
+      = \zeta\, \big( x_p - x_s \big) ,
+\end{equation*}
+%
+the propellant mass fraction times the separation between the inert and propellant stations, which
+in calibers is the whole change in static margin over the burn,
+$\Delta \mathit{SM} = \zeta (x_p - x_s)/d_{\text{ref}}$. Two parameters, both known before a
+trajectory is computed. A travelling $x_p$ is the only thing that can break the monotonicity, by
+making the second term oppose the first part-way through the burn.
+
+\restodo{Which of the two cases the report's reference vehicle is cannot be answered yet: this
+project has no reference-vehicle configuration, only a generic test fixture explicitly disclaimed
+as not modelling anything real. The question is held in \S\ref{sec:backlog:mass-open} rather than
+guessed at here, since a worked $\zeta (x_p - x_s)/d_{\text{ref}}$ for an invented vehicle would
+read as a result about a real one.}
 
 \subsubsection{Moment of inertia over time}
+
+\notsim{not coded, and with no consumer: no run integrates a moment equation.}
 
 The pitch and yaw inertia $I_{yy}(t)$ for the pitch-plane model, and the full tensor $\bm{I}(t)$
 for the six-degree-of-freedom model, both about the instantaneous centre of mass.
 
-\restodo{Derive the inertia history, and state explicitly that it has two causes that are easy to
-conflate: the propellant's own inertia changes as its mass falls, and the axis the inertia is
-taken about moves as the centre of gravity travels. Both act over the burn and they do not
-necessarily act in the same direction. Give the pitch natural frequency's sensitivity to the
-result, since $I_{yy}$ is the denominator of the $\omega_n$ expression in
-\S\ref{model:aerodynamics}.}
+Two distinct things change it over a burn, and they are easy to conflate because they act at the
+same time and usually in the same direction: the propellant's own inertia falls as its mass falls,
+and the axis the whole vehicle's inertia is taken about moves as the centre of mass travels. The
+parallel-axis assembly of the next subsubsection separates them exactly, for the same two-part
+reduction used above. Writing the transfer terms out,
+%
+\begin{equation*}
+    I_{yy}(t) = I_{yy,s} + m_s \big( x_s - x_{\text{cg}} \big)^2
+              + I_{yy,p}(t) + m_{\text{prop}}(t) \big( x_p - x_{\text{cg}} \big)^2 ,
+\end{equation*}
+%
+and eliminating $x_{\text{cg}}$ with its own definition -- which is the statement
+$m_s ( x_s - x_{\text{cg}} ) + m_{\text{prop}} ( x_p - x_{\text{cg}} ) = 0$ -- collapses the two
+transfer terms into one:
+%
+\begin{equation*}
+    I_{yy}(t) = \underbrace{I_{yy,s} \vphantom{\frac{m_s}{m_s}}}_{\text{constant}}
+              + \underbrace{I_{yy,p}(t) \vphantom{\frac{m_s}{m_s}}}_{\text{cause 1}}
+              + \underbrace{\frac{m_s\, m_{\text{prop}}(t)}{m_s + m_{\text{prop}}(t)}
+                            \big( x_p - x_s \big)^2}_{\text{cause 2}} ,
+\end{equation*}
+%
+whose middle factor is the reduced mass of the inert and propellant parts. This is the inertia
+history, and it is worth more than the unreduced form for three reasons. It contains no
+$x_{\text{cg}}(t)$, so the moving axis has been accounted for without the history of the previous
+subsubsection being evaluated first. It separates the two causes into one term each. And its last
+term depends on the geometry only through the fixed separation $x_p - x_s$, so the axis-shift
+contribution is a function of the propellant mass alone.
+
+\paragraph{The two causes act together, and the exception is nameable.} The reduced mass is
+monotone increasing in $m_{\text{prop}}$, so as propellant depletes the second cause falls to zero
+and the vehicle ends the burn at $I_{yy} = I_{yy,s} + I_{yy,p}(t_b) = I_{yy,s}$. The first cause
+falls too, for every grain geometry below. For a propellant at a fixed station the two therefore
+always act in the same direction and $I_{yy}(t)$ decreases monotonically through the burn -- the
+caution that they need not is true, but only through $x_p - x_s$ changing, which happens for one
+geometry and not the others: an end burner, whose remaining grain's own centre of mass retreats
+toward the unburnt end, can lengthen that separation while $I_{yy,p}$ shrinks, and only then can
+the two oppose.
+
+\paragraph{Sensitivity of the pitch natural frequency.} $I_{yy}$ is the denominator under the
+square root of $\omega_n$ (\S\ref{model:aerodynamics:stability}), so
+%
+\begin{equation*}
+    \frac{\delta \omega_n}{\omega_n} = -\,\frac{1}{2}\, \frac{\delta I_{yy}}{I_{yy}} ,
+\end{equation*}
+%
+a half-power, which is the mildest sensitivity an input can have: a $10\%$ error in the inertia
+moves the frequency by $5\%$. The conclusion to draw from that is not that $I_{yy}$ can be
+estimated carelessly, but that the \emph{history} matters more than the accuracy. Over a burn
+$I_{yy}$ falls by the whole of the two burn-dependent terms above while $\bar{q}$ and
+$\mathit{SM}$ both rise, and every one of those three pushes $\omega_n$ the same way, so the
+short-period frequency climbs through the burn by substantially more than any plausible error in
+its inputs. A single quoted $\omega_n$ for a vehicle is the error worth avoiding here; the
+quantity is a history, like the static margin it contains.
 
 \subsubsection{Assembly from components}
+
+\notsim{only the total-mass sum is coded, and with two parts rather than three: a run is
+configured with a dry mass and a propellant mass and folds the casing into the former instead of
+naming it, so burnout mass comes out right but the parts list is not the one below. A dry centre
+of gravity, a dry inertia, and the motor's own centre-of-gravity offset and inertia contribution
+are all accepted in configuration and then read by nothing: neither the centre-of-gravity average
+nor the parallel-axis inertia sum is coded.}
 
 The three histories above are not modelled directly. They are assembled from a parts list, each
 part with its own mass, its own centre of gravity and its own inertia, and only one part depending
@@ -102,18 +334,109 @@ optional and not small: the parts sit at metre-scale offsets on a slender vehicl
 term usually dominates each part's own inertia. Note that $\bm{r}_{\text{cg}}$ must be evaluated
 before this sum, because the axis the theorem shifts to is the one the previous equation produces.
 
-\restodo{The propellant's own inertia $\bm{I}_{\text{prop}}(t)$ about its own centre of mass is
-the one genuinely open question in this subsubsection and needs a real source. It depends on the
-burn geometry -- whether the grain burns from the core outwards, from one end, or along its whole
-surface -- and the resulting shape history is not a one-line formula the way the combination rules
-above are. Find how the grain geometries the report covers are treated in the literature, and
-state whether a solid-cylinder or hollow-cylinder approximation at the instantaneous mass is
-accurate enough to stand in for it.}
+\subsubsection{The propellant's own inertia}
+\label{model:mass:grain}
+
+\notsim{not coded: no run has an inertia to assemble this into.}
+
+One factor in the assembly above is not supplied by it: $\bm{I}_{\text{prop}}(t)$, the propellant's
+inertia about the propellant's \emph{own} centre of mass. Unlike the inert parts it has no fixed
+value, because the burning grain changes shape as well as mass, and the shape history depends on
+which surfaces are burning. Three geometries cover the solid motors this report is concerned with:
+a \emph{core burner}, an internal-burning tube whose cylindrical core opens outward to the casing
+wall; an \emph{end burner}, burning as a flat front along the axis; and a \emph{whole-surface}
+grain, burning inward from the casing and outward from a core at once. The terms are Sutton and
+Biblarz's.
+
+Each has a closed-form inertia at every instant, because each keeps a cylindrical outline. With
+$r_o$ the grain's outer radius, $r_i(t)$ its core radius and $\ell_{\text{gr}}$ its length, the
+hollow-cylinder expressions about the grain's own centre of mass are
+%
+\begin{equation*}
+    I_{xx,p} = \tfrac{1}{2}\, m_{\text{prop}}(t) \left( r_o^2 + r_i^2(t) \right),
+    \qquad
+    I_{yy,p} = m_{\text{prop}}(t) \left[
+        \frac{r_o^2 + r_i^2(t)}{4} + \frac{\ell_{\text{gr}}^2}{12}
+    \right] ,
+\end{equation*}
+%
+the solid-cylinder case being $r_i = 0$. No extra data is needed to evaluate them over a burn: for
+a core burner of constant length, conservation of mass gives the core radius directly from the
+depletion model,
+%
+\begin{equation*}
+    r_i^2(t) = r_o^2 - \frac{m_{\text{prop}}(t)}
+                            {\pi\, \rho_p\, \ell_{\text{gr}}} ,
+\end{equation*}
+%
+with $\rho_p$ the propellant density, and for an end burner the same conservation gives
+$\ell_{\text{gr}}(t)$ instead. Both expressions decrease monotonically as the grain is consumed,
+which is the claim made for cause 1 above: for the core burner $I_{xx,p} \propto r_o^4 - r_i^4$ and
+$I_{yy,p}$ likewise falls, the growing $r_i^2$ never outrunning the falling mass.
+
+\paragraph{Which approximation is accurate enough, and for which axis.} The answer differs between
+the two axes, and the difference is large enough to be worth stating as a rule rather than left to
+be checked case by case.
+
+For \emph{pitch and yaw}, the grain's own inertia is a small correction to a term that dominates
+it. Comparing the two propellant contributions of the previous subsubsection, their ratio is
+%
+\begin{equation*}
+    \frac{\text{axis-shift term}}{\text{grain's own } I_{yy,p}}
+      \;\approx\; \frac{\left( x_p - x_s \right)^2}
+                       {\;\dfrac{r_o^2 + r_i^2}{4} + \dfrac{\ell_{\text{gr}}^2}{12}\;} ,
+\end{equation*}
+%
+taking the reduced mass as near $m_{\text{prop}}$ for a propellant load well under the inert mass.
+On a slender vehicle the separation $x_p - x_s$ is a sizeable fraction of the body length while the
+grain is a short cylinder of small radius, so the denominator is dominated by
+$\ell_{\text{gr}}^2/12$ and the ratio is of order $12 (x_p - x_s)^2 / \ell_{\text{gr}}^2$ -- an
+order of magnitude or two. For a $0.3$~m grain of $25$~mm radius mounted $0.4$~m from the inert
+centre of mass, the grain's own transverse inertia is about $5\%$ of the propellant's total
+contribution to $I_{yy}$, and less again of the vehicle's. The choice between a solid and a hollow
+cylinder moves that $5\%$ by at most a factor of two, since $r_o^2 + r_i^2$ is bounded between
+$r_o^2$ and $2 r_o^2$. So \textbf{a solid cylinder at the instantaneous propellant mass is adequate
+for $I_{yy}$ and $I_{zz}$} at any fidelity this report reaches, and the core radius need not be
+tracked for them at all.
+
+For \emph{roll} the conclusion inverts, and for one structural reason: the grain is centred on the
+body axis, so its offset from that axis is zero and there is no transfer term. The grain's own
+$I_{xx,p}$ is therefore the \emph{entire} propellant contribution to roll inertia, with nothing
+dominating it, and the solid-cylinder and hollow-cylinder forms differ by the full factor of two as
+the web burns out ($\tfrac{1}{2} m r_o^2$ against $m r_o^2$ in the limit $r_i \to r_o$). So
+\textbf{the hollow-cylinder form at the instantaneous core radius is the one to use for $I_{xx}$},
+and the relation for $r_i^2(t)$ above is what supplies it.
+
+That split is also a schedule. Roll inertia enters only the three-axis rotational equation
+(\S\ref{sec:systems-flight:m3}), so the hollow-cylinder refinement is needed exactly when that
+model arrives and not before; the pitch-plane model (\S\ref{sec:systems-flight:m2}) needs $I_{yy}$
+alone, for which the solid cylinder suffices. Nothing here is blocked on data the project does not
+have -- unlike the aerodynamic coefficient tables (\S\ref{sec:backlog:aero-tables}), this needs
+only the grain's outer radius, length and density, which a motor's own dimensions give.
 
 \nomenclature[B]{$m_{\text{dry}}$}{Dry vehicle mass, airframe and payload, constant (kg)}
 \nomenclature[B]{$m_{\text{casing}}$}{Motor casing mass, inert and constant (kg)}
 \nomenclature[B]{$m_{\text{prop}}$}{Propellant mass, depleting over the burn (kg)}
-\nomenclature[A]{$\bm{r}_{\text{cg}}$}{Centre of gravity, measured in the body frame (m)}
+\nomenclature[A]{$x_{\text{cg}}$, $\bm{r}_{\text{cg}}$}{Centre of gravity as a station aft of the
+nosecone tip, and as a body-frame position vector (m), the two related by
+$\bm{r}_{\text{cg}} = -x_{\text{cg}}\hat{\bm{b}}_x$ (\S\ref{sec:appendix:conventions})}
+\nomenclature[B]{$m_0$, $m_b$}{Ignition and burnout mass (kg); $m_b = m_{\text{dry}} +
+m_{\text{casing}}$}
+\nomenclature[B]{$m_s$}{Inert mass, the two constant parts lumped,
+$m_{\text{dry}} + m_{\text{casing}}$ (kg)}
+\nomenclature[B]{$\zeta$}{Propellant mass fraction, $m_{\text{prop},0}/m_0$ (dimensionless)}
+\nomenclature[A]{$x_s$, $x_p$}{Stations of the inert parts' combined centre of mass and of the
+propellant's own, both aft of the nosecone tip (m); $x_p$ moves only for a grain that burns
+asymmetrically about its own mid-plane}
 \nomenclature[B]{$\bm{I}$}{Inertia tensor about the instantaneous centre of mass
 (kg\,m\textsuperscript{2})}
 \nomenclature[A]{$\bm{d}_i$}{Offset of component $i$'s centre of mass from the vehicle's (m)}
+\nomenclature[E]{$I_{\text{tot}}$, $I_{\text{sp}}$}{Total impulse (N\,s) and specific impulse (s);
+an upright descriptive subscript on $I$ marks an impulse, a pair of axis indices a moment of
+inertia}
+\nomenclature[A]{$t_b$}{Burn duration, ignition to burnout (s)}
+\nomenclature[A]{$r_o$, $r_i$, $\ell_{\text{gr}}$}{Propellant grain outer radius, core radius and
+length (m); $r_i$ grows over the burn for a core burner, $\ell_{\text{gr}}$ shrinks for an end
+burner. The fin-root body radius is $r_t$ (\S\ref{model:aerodynamics:coefficients})}
+\nomenclature[B]{$\rho_p$}{Propellant density (kg/m\textsuperscript{3}); unsubscripted $\rho$ is
+air density (\S\ref{model:atmosphere})}

@@ -97,3 +97,34 @@ the moment the two are written in different places. Thrust acts at the nozzle st
 body axis (\S\ref{model:thrust}), the aerodynamic force at the centre of pressure $x_{\text{cp}}$
 (\S\ref{model:aerodynamics}), and weight at the centre of mass by definition
 (\S\ref{model:mass}).
+
+\paragraph{The reference station.} What is collected here is the one thing those three points have
+to share: where they are measured from. Each of them, and every other location on the vehicle, is
+given as a \emph{station} -- a distance measured aft along the body axis from the tip of the
+nosecone. The tip is the origin of the vehicle's own geometry and is taken as $x = 0$; it carries
+no symbol of its own, because a symbol for zero is one more thing to keep consistent and buys
+nothing. So $x_e$, $x_{\text{cp}}$ and $x_{\text{cg}}(t)$ are all non-negative on a built vehicle,
+they order themselves along it, and a difference of two of them is a lever arm positive aft. This
+is the axis the static margin $\mathit{SM} = (x_{\text{cp}} - x_{\text{cg}})/d_{\text{ref}}$ is
+already written on (\S\ref{model:aerodynamics}) and the one Barrowman's component stations are
+summed on (\S\ref{model:aerodynamics:coefficients}); the nose tip is also the natural choice for a
+rocket for the plain reason that it is the end of the vehicle that does not move when the motor is
+changed.
+
+A station is therefore counted the opposite way from the body axis it is measured along: stations
+increase aft, while $\hat{\bm{b}}_x$ points forward out the nose. The two are not in conflict, and
+the conversion between them is one sign, but it is written down once here rather than rederived at
+each use. For a point $P$ on the axis at station $x_P$,
+%
+\begin{equation*}
+    \bm{r}_P = -\,x_P\, \hat{\bm{b}}_x ,
+\end{equation*}
+%
+with any transverse offset added to it unchanged. Scalar moment expressions written as station
+differences -- the thrust moment of \S\ref{model:thrust}, the static margin above -- carry the
+resulting sign explicitly where they are defined, which is what lets them read naturally in
+stations. The vector moment
+$\left( \bm{r}_{\text{cp}} - \bm{r}_{\text{cg}} \right) \times \bm{F}^{\,b}_{\text{aero}}$
+(\S\ref{model:aerodynamics}) does not: it takes body-frame position vectors, and so takes them
+through the relation above, which is why a centre of pressure aft of the centre of mass gives that
+cross product a lever arm along $-\hat{\bm{b}}_x$ and a restoring pitching moment.

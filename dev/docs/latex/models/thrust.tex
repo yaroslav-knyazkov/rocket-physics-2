@@ -32,10 +32,13 @@ supports without further work.
 \restodo{Derive the thrust curve itself: the measured curve as a function of time since ignition,
 and the shape differences between the motor classes the report covers. State total impulse and
 specific impulse as integrals of that curve, since those are the quantities a motor is actually
-selected on. Constant thrust is the idealisation in use today, and the one for which the ascent
+selected on. Constant thrust is the degenerate case of that curve, and the one for which the ascent
 has a closed-form solution to check against (\S\ref{sec:systems-flight:m1}).}
 
 \subsubsection{Dynamic model}
+
+\notsim{not coded: the curve is used at the pressure it was measured at, and no simulated run
+reads an air state at all (\S\ref{model:atmosphere}).}
 
 The same curve, corrected for the ambient pressure the nozzle actually exhausts into,
 %
@@ -57,13 +60,20 @@ the static model is not an approximation worth improving on.}
 
 \subsubsection{Thrust moment}
 
+\notsim{not coded: the one dynamics model in the simulator is the point mass, which carries no
+moment equation for this term to enter (\S\ref{sec:systems-flight:m1}).}
+
 With the nozzle on the body axis at $x_e$ and a \emph{commanded} gimbal deflection $\delta$,
 %
 \begin{equation*}
     M_{\text{thrust}} = -\, T \left( x_e - x_{\text{cg}}(t) \right) \sin\delta ,
 \end{equation*}
 %
-which vanishes for $\delta = 0$. This term, not the force, is what makes thrust-vector control
+which vanishes for $\delta = 0$. The nozzle station $x_e$ is measured aft from the tip of the
+nosecone like every other station in the report (\S\ref{sec:appendix:conventions}), so
+$x_e > x_{\text{cg}}(t)$ for the nozzle at the tail of the vehicle and the lever arm in brackets
+is positive throughout a flight.
+This term, not the force, is what makes thrust-vector control
 possible at all: it is the mechanism any attitude controller acts through. The moment is defined
 with the thrust that produces it; the actuation model (\S\ref{model:actuation}) owns only how fast
 a commanded $\delta$ is attained.
@@ -90,14 +100,17 @@ is a sum, at force and at moment level,
 %
 where $\bm{r}_k$ is the $k$-th nozzle's attachment point. Everything else in this report is
 written for $N = 1$ with $\bm{r}_1$ on the vehicle's axis.
-\simtodo{The paper states the $N$-motor sum above; the simulator implements $N = 1$ only. A
-clustered, staged or differentially throttled vehicle needs (i) a thrust model returning a
-per-motor vector rather than one magnitude, (ii) the moment sum wired into the rigid-body
+\notsim{only $N = 1$ is coded, and the sum is not expressible in the point-mass model at all --
+a point mass cannot feel a moment.}
+\simtodo{a clustered, staged or differentially throttled vehicle needs (i) a thrust model returning
+a per-motor vector rather than one magnitude, (ii) the moment sum wired into the rigid-body
 rotational equations (\S\ref{sec:systems-flight:m2}, \S\ref{sec:systems-flight:m3}), where
 asymmetric or differential thrust first becomes observable, and (iii) a mass model that depletes
-per motor. Not expressible in the point-mass model at all: a point mass cannot feel a moment.}
+per motor.}
 
 \nomenclature[E]{$T$}{Thrust magnitude (N)}
 \nomenclature[G]{$p_{\text{a}}$}{Ambient pressure, at the nozzle exit plane and everywhere else the
 air state is used (Pa); unsubscripted $p$ is roll rate}
+\nomenclature[A]{$x_e$}{Nozzle exit station on the body axis (m), measured aft from the nosecone
+tip (\S\ref{sec:appendix:conventions})}
 \nomenclature[D]{$\delta$}{Commanded gimbal deflection of the thrust vector (rad)}

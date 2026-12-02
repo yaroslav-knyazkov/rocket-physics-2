@@ -4,6 +4,7 @@
 %
 % \simtodo{...}  implemented in the paper, not yet in the simulator (dark red, "sim:")
 % \restodo{...}  needs research first (orange, "research:")
+% \notsim{...}   implementation status of the submodel just headed (grey, "not simulated:")
 % \figtodo{...}  a planned figure: a framed teal box stating type, content and source
 % \comptodo{...} a planned model comparison: a framed box naming the quantities compared
 % \ai{...} / aitext  AI-authored text rendered in blue, turned black once the author reviews it
@@ -18,6 +19,27 @@
 \definecolor{restodocolor}{RGB}{230,120,0}
 \newcommand{\simtodo}[1]{\textcolor{simtodocolor}{(sim: #1)}}
 \newcommand{\restodo}[1]{\textcolor{restodocolor}{(research: #1)}}
+
+% \notsim{...} -- the implementation-status marker, and the third member of the pair above rather
+% than a variant of either. \simtodo and \restodo are *todos*: they name work owed on the paper
+% (a derivation to port, a source to find). \notsim states a *fact* about the simulator as it
+% stands, under the heading of the submodel or system it describes, and nothing is owed by it.
+%
+% Used for the negative case only: a submodel with no \notsim under its heading is implemented
+% and exercised by a run. Silence is therefore load-bearing -- do not add a "this one is
+% implemented" marker anywhere, or the absence of a marker stops meaning anything.
+%
+% Grey, not a fourth warning colour: a status line is a statement to be read once per section,
+% not an alarm, and the three loud colours above are spoken for. Bold tag so it still scans when
+% a reader is looking for it.
+%
+% Two facts can diverge and the text has to say which it means: whether code for the submodel
+% exists and runs, and whether the derivation here is written down and cited back from that code
+% by an `Implements:` docstring line (tools/check_model_docs.py, §8.4). "Coded but not
+% cross-referenced" and "neither coded nor derived" are different states and are worded
+% differently.
+\definecolor{notsimcolor}{RGB}{90,90,90}
+\newcommand{\notsim}[1]{\textcolor{notsimcolor}{(\textbf{not simulated}: #1)}}
 
 \newcommand{\figtodo}[1]{%
     \par\medskip\noindent

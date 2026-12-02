@@ -3,9 +3,12 @@
 \subsection{Recovery and parachute descent}
 \label{sec:systems-parachute}
 
+\notsim{not coded, and not derived either -- the one phase of the flight for which the report has
+no physics at all. A run integrates a single ascent arc to a fixed time ceiling and stops; there
+is no deployment, no descent and no landing point.}
+
 \restodo{Derive the recovery phase: deployment, canopy inflation and the descent that follows.
-Nothing of this phase is modelled yet -- it is the one part of the flight for which this report
-has no physics at all, so the scope has to be set before anything can be written down.
+The scope has to be set before anything can be written down.
 Treat deployment as an event: a drogue released at apogee, a main canopy at a chosen altitude
 (\S\ref{sec:numerical:integration}). Deployment makes the drag area $C_D S$ jump rather than vary
 smoothly, so the equation of motion is discontinuous there and the solution has to be restarted

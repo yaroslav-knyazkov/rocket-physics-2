@@ -14,12 +14,9 @@ supplies $\bm{g}$ replaces that expression and nothing else, since the equations
 carries two independent and separately refinable choices -- how large it is and which way it
 points -- so magnitude and direction are listed separately below, collapsing into a single model
 only where one entry supplies both. The scope is the Earth's own field; the pull of other bodies
-is a reserved name rather than a model (\S\ref{sec:backlog:reserved}). Constant magnitude paired
-with the flat-Earth direction is the combination that matches the point-mass model
-(\S\ref{sec:systems-flight:m1}) and keeps its vacuum-ballistic closed form available as a check;
-the quantitative case for stopping there -- the bands over which each entry is indistinguishable
-from the next one up -- is set out in \S\ref{sec:backlog:gravity-selection}.
-\simtodo{that pairing is the only one carried into simulation so far.}
+is a reserved name rather than a model (\S\ref{sec:backlog:reserved}). Constant magnitude with the
+flat-Earth direction is the pairing the point-mass model (\S\ref{sec:systems-flight:m1}) needs to
+keep its vacuum-ballistic closed form available as a check.
 
 \subsubsection{Magnitude models}
 
@@ -33,8 +30,9 @@ with $g_0$ the defined standard gravity (\S\ref{sec:appendix:constants}). The ch
 available, and the one the closed-form checks need, since they stay closed-form only for constant
 gravity.
 
-\paragraph{Radial (inverse-square).} Gravity as a function of distance from the Earth's centre,
-exact for a spherically symmetric body:
+\paragraph{Radial (inverse-square).}
+\notsim{derived here, not coded -- constant magnitude above is the only entry the simulator has.}
+Gravity as a function of distance from the Earth's centre, exact for a spherically symmetric body:
 %
 \begin{equation*}
     g(r) = \frac{\mu_E}{r^2},
@@ -49,9 +47,10 @@ with $\mu_E$ the Earth's gravitational parameter and $R_E$ its equatorial radius
 geometric altitude $h$. The distinction that matters is that the argument is the distance from the
 centre and not a height above a flat reference plane.
 
-\paragraph{Oblateness correction ($J_2$).} The leading non-central term of the Earth's
-spherical-harmonic potential, and the last refinement that still has a closed form. Truncating the
-series after the first zonal coefficient gives
+\paragraph{Oblateness correction ($J_2$).}
+\notsim{derived here, not coded, and behind the radial entry it refines.}
+The leading non-central term of the Earth's spherical-harmonic potential, and the last refinement
+that still has a closed form. Truncating the series after the first zonal coefficient gives
 %
 \begin{equation*}
     U(r, \varphi) = -\frac{\mu_E}{r}
@@ -78,7 +77,9 @@ trajectory can see (Vallado's potential-energy convention, geocentric latitude).
 with $\hat{\bm{e}}_{\text{up}}$ the launch-site vertical: independent of position, and therefore
 of time.
 
-\paragraph{Radial.} The direction points at the Earth's centre,
+\paragraph{Radial.}
+\notsim{not coded, and not usable alone: it pairs with the radial magnitude, also not coded.}
+The direction points at the Earth's centre,
 %
 \begin{equation*}
     \hat{\bm{g}} = -\frac{\bm{r}}{\lVert \bm{r} \rVert} ,
@@ -88,7 +89,9 @@ the pairing consistent with the inverse-square magnitude above: both treat the E
 spherically symmetric body, and using one without the other leaves the model inconsistent with
 itself at exactly the ranges where the choice starts to matter.
 
-\paragraph{Ellipsoidal (geodetic vertical).} The direction follows the outward normal to the WGS84
+\paragraph{Ellipsoidal (geodetic vertical).}
+\notsim{derived here, not coded.}
+The direction follows the outward normal to the WGS84
 reference ellipsoid rather than the line to the centre -- the direction-side counterpart of the
 $J_2$ magnitude correction. It uses the WGS84 parameters $R_E$ and $f$, with $e^2 = f(2-f)$
 (\S\ref{sec:appendix:constants}). Geodetic latitude $\varphi_{\text{gd}}$, the angle the ellipsoid
@@ -115,6 +118,8 @@ conventions (\S\ref{sec:appendix:conventions}). The bias it repairs, $\Delta\var
 
 \subsubsection{Numerical field}
 \label{model:gravity:numerical}
+
+\notsim{not coded, and declined below rather than deferred -- no adapter is expected.}
 
 A tabulated or gridded gravity field evaluated by interpolation rather than a closed form. It sits
 outside both lists above because a field of this kind is a vector field: one evaluation returns

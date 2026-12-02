@@ -3,6 +3,9 @@
 % header note. Until 2026-12-01 this file repeated the heading and the document had two
 % consecutive, identically titled "Analysis" sections.
 
+\notsim{no study of this kind is coded. The simulator runs one nominal flight and returns it:
+there is no sweep, no optimisation driver and no Monte Carlo loop over any of the inputs below.}
+
 \restodo{Describe the studies a computed trajectory is used for, each stated as a problem rather
 than as a procedure: targeting a required apogee, sizing an airbrake to shed a known excess of
 energy, selecting a motor against a performance envelope, and the dispersion and sensitivity
@@ -12,6 +15,10 @@ dispersion is driven by the vehicle's attitude response to wind.}
 
 \subsection{Dispersion parameters}
 \label{sec:analysis:dispersions}
+
+\notsim{not coded beyond a declaration. A run may name a distribution against any configuration
+field, but nothing samples it, and the misalignment below could not be observed anyway: a point
+mass cannot respond to a moment (\S\ref{sec:systems-flight:m1}).}
 
 A dispersion parameter is an input the vehicle has but the operator does not choose: it has a
 distribution rather than a value, and the only meaningful question about it is how far the outcome

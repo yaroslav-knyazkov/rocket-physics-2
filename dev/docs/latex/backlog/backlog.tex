@@ -64,8 +64,8 @@ range (derived below). Set against the previous paragraph, the two
 direction errors are equal at about $21$ km downrange. Below that the flat-Earth direction is the
 \emph{more} accurate of the two, because the launch-site vertical is the geodetic vertical and so
 starts with no bias at all, while the geocentric radial carries the full $0.19^\circ$ from the
-first second of flight. The ellipsoidal entry is therefore not a refinement of the model in use
-today; it is a repair to the radial one, and only reachable by adopting that first.
+first second of flight. The ellipsoidal entry is therefore not a refinement of the flat-Earth
+direction; it is a repair to the radial one, and only reachable by adopting that first.
 
 \emph{The geodetic--geocentric angle.} The difference $\Delta\varphi = \varphi_{\text{gd}} -
 \varphi$ follows from the latitude relation of \S\ref{model:gravity:direction} as
@@ -153,6 +153,37 @@ and 2 treat it as, which puts a second source of variation into the static margi
 $x_{\text{cg}}(t)$ -- the transonic forward shift of the centre of pressure being the case that
 matters, and precisely the one Barrowman's subsonic method cannot produce at all. It is the same
 item under another name: the same source supplies it, and (b), (c) and (d) apply to it unchanged.
+
+\subsection{Deferred: the two open items in the mass model}
+\label{sec:backlog:mass-open}
+
+The mass model (\S\ref{model:mass}) is derived in full, and two things it cannot settle by
+derivation are held here. Neither blocks the model; each blocks one sentence of it.
+
+\emph{A reference vehicle.} The direction the centre of mass travels over a burn is decided by one
+sign, that of $x_p - x_{\text{cg}}$, and which way a particular vehicle falls is a fact about the
+vehicle rather than about the physics. The project has no reference-vehicle configuration to read
+that from: the only configuration in it is a generic fixture, declared by its own authors not to
+model anything real, and a worked $\zeta (x_p - x_s) / d_{\text{ref}}$ computed from an invented
+vehicle would be read as a result about a real one. So the question is held rather than answered,
+and it is held as a decision and not as research -- no source can supply it. Once a reference
+vehicle exists, three numbers settle every quantitative statement the mass model defers: the
+propellant mass fraction $\zeta$, the inert-to-propellant station separation $x_p - x_s$, and the
+reference diameter. All three are known before any trajectory is computed.
+
+\emph{Citations to verify against the primary sources.} Two references are named in
+\S\ref{model:mass} from standing knowledge rather than from the documents themselves, because the
+sources were not reachable when the section was written, and both need checking before the report
+is circulated. Sutton and Biblarz, \emph{Rocket Propulsion Elements}, is cited for the definitions
+of total and specific impulse and for the core-burner / end-burner / whole-surface grain
+terminology; the authors and title are certain, the edition and the chapter are not, and the
+citation currently pins neither. Separately, Niskanen's \emph{OpenRocket Technical Documentation}
+-- already cited in \S\ref{model:aerodynamics:coefficients} for Barrowman's method -- is the
+obvious place to check the solid-cylinder-versus-hollow-cylinder question against an independent
+implementation, and is deliberately \emph{not} cited for it in \S\ref{model:mass:grain}: the
+conclusion there rests on the magnitude comparison derived in place, which stands on its own, and
+no claim is made about what any other simulator does. Confirming or contradicting it from that
+document is worth doing and is not load-bearing.
 
 \subsection{Reserved names: space-flight disturbances}
 \label{sec:backlog:reserved}

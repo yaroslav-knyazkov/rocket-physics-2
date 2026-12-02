@@ -1,6 +1,13 @@
 \subsection{Aerodynamics}
 \label{model:aerodynamics}
 
+\notsim{nothing in this section is coded. The simulator has no aerodynamic model of any kind --
+the point-mass right-hand side takes the drag term as identically zero -- so every coefficient,
+angle, force and moment below is derivation only. This is also why the atmosphere
+(\S\ref{model:atmosphere}) and wind (\S\ref{model:wind}) models it would consume are read by no
+run. The markers on the individual entries below say which of them are at least derived here and
+which are still waiting on data.}
+
 The aerodynamics model acts on the velocity of the vehicle \emph{relative to the air} -- which is
 where the wind model (\S\ref{model:wind}) enters -- and scales with the dynamic pressure built
 from the density the atmosphere model (\S\ref{model:atmosphere}) returns:
@@ -141,7 +148,10 @@ body diameter $d_{\text{ref}}$, is accordingly
     \mathit{SM} = \frac{x_{\text{cp}} - x_{\text{cg}}(t)}{d_{\text{ref}}} ,
 \end{equation*}
 %
-with the body axis measured positive aft from the nose tip. $\mathit{SM} > 0$ -- centre of
+both stations measured aft from the tip of the nosecone, which is the reference station every
+position in the report is given from (\S\ref{sec:appendix:conventions}); the corresponding
+body-frame vector is $\bm{r}_{\text{cp}} = -x_{\text{cp}}\hat{\bm{b}}_x$, and it is that form, not
+the station, that enters the cross product below. $\mathit{SM} > 0$ -- centre of
 pressure aft of centre of mass -- makes $C_{m_\alpha}$ negative and the moment restoring: the
 vehicle weathercocks into the relative wind. $\mathit{SM} < 0$ is statically unstable and no
 amount of damping fixes it. Its time dependence is $x_{\text{cg}}(t)$'s alone, so $\mathit{SM}$ is
@@ -185,10 +195,14 @@ between them is independent of the choice of dynamics model.
 
 \paragraph{Tier 1 -- constant coefficients.} Fixed numbers, independent of incidence, Mach number
 and everything else. $C_X$ constant with $C_Y = C_Z = 0$ is the zero-lift idealisation the
-point-mass model uses, and the only tier in use in a simulated run today.
+point-mass model uses.
+\notsim{not coded. What a run does today is this tier's degenerate case, $C_X = 0$ as well, and
+that zero is hard-wired into the right-hand side rather than supplied by a model -- so there is
+nothing to select and no reference area or coefficient is read.}
 
-\paragraph{Tier 2 -- linearized in the two angles.} Coefficients linear in incidence, through the
-derivatives already used above:
+\paragraph{Tier 2 -- linearized in the two angles.}
+\notsim{derived here, not coded.}
+Coefficients linear in incidence, through the derivatives already used above:
 %
 \begin{equation*}
     C_Z = C_{Z_{\alpha_z}}\, \alpha_z,
@@ -203,7 +217,10 @@ with the rotational symmetry described below the two slopes are equal,
 $C_{Z_{\alpha_z}} = C_{Y_{\alpha_y}}$, and the common value is the single $C_{Z_\alpha}$ the rest
 of this report writes.
 
-\paragraph{Barrowman's method as a source for tier 2.} Barrowman's geometric method is a
+\paragraph{Barrowman's method as a source for tier 2.}
+\notsim{derived here in full, not coded; it needs vehicle geometry rather than flight data, so
+nothing external blocks it.}
+Barrowman's geometric method is a
 \emph{source} for this tier, not a tier of its own: it computes $C_{Z_\alpha}$ and the
 centre-of-pressure location $x_{\text{cp}}$ from the body and fin geometry analytically, which is
 exactly the two numbers tier 2 needs and nothing more. It is an alternative to measuring those
@@ -264,7 +281,10 @@ developing a crossflow normal force the method has no term for -- Jorgensen's NA
 \emph{Prediction of Static Aerodynamic Characteristics for Slender Bodies Alone and with Lifting
 Surfaces to Very High Angles of Attack}, being the standard treatment of exactly that term.
 
-\paragraph{Tier 3 -- tabulated and interpolated.} Coefficients held as a table and interpolated
+\paragraph{Tier 3 -- tabulated and interpolated.}
+\notsim{neither coded nor derived, and blocked on data rather than on work
+(\S\ref{sec:backlog:aero-tables}).}
+Coefficients held as a table and interpolated
 over whichever variables are actually modelled. The table's dimensionality is a modelling choice,
 not a fixed property of the tier: $C(\mathit{Ma})$ alone is already enough to capture the
 transonic drag rise that no linear model has; $C(\mathit{Ma}, \alpha_z)$ adds pitch-plane
@@ -273,13 +293,19 @@ behaviour is being asked about. The data source, the dimensionality chosen per c
 interpolation scheme and the behaviour outside the table's support are deferred together, as
 decisions about data this report does not yet have (\S\ref{sec:backlog:aero-tables}).
 
-\paragraph{Optional tier -- polynomial fit.} Between tiers 2 and 3 sits a closed-form higher-order
+\paragraph{Optional tier -- polynomial fit.}
+\notsim{not coded, and conditional: it is worth deriving only if the tier-2 linear range proves
+too narrow.}
+Between tiers 2 and 3 sits a closed-form higher-order
 fit: a low-order polynomial or spline in incidence and Mach number, carrying the first nonlinearity
 (the cubic term in $C_Z$, the quadratic in $C_X$) without a table and its support problems. Worth
 having if the tier-2 linear range proves too narrow but a full table is not available; not
 otherwise.
 
-\paragraph{Damping coefficients.} The three tiers above are about coefficients that multiply an
+\paragraph{Damping coefficients.}
+\notsim{not coded, and with no place to enter until a moment equation runs
+(\S\ref{sec:systems-flight:m2}).}
+The three tiers above are about coefficients that multiply an
 \emph{angle} -- $C_X$, $C_{Z_\alpha}$, $C_{Y_{\alpha_y}}$, the static coefficients, which say what
 force and moment an incidence produces. A second named category multiplies an angular \emph{rate}
 instead: the damping coefficients, $C_{m_q}$ against pitch rate $q$, $C_{l_p}$ against roll rate
@@ -323,6 +349,10 @@ definition of either angle. For $n \ge 3$ the same constraint forces the two lin
 \subsubsection{Static stability}
 \label{model:aerodynamics:stability}
 
+\notsim{derived here, not coded, and not yet usable as a check: both of its inputs are missing
+from the simulator -- the transverse slope (no aerodynamics) and the pitch inertia
+(\S\ref{model:mass}).}
+
 Aerodynamic stiffness against pitch inertia sets a natural frequency. Linearising the
 pitch-plane rotational equation (\S\ref{sec:systems-flight:m2}) about a trimmed condition gives the
 short-period pitch oscillation
@@ -347,7 +377,9 @@ through the local slope at the trim condition being linearised about.
 \nomenclature[A]{$S_{\text{ref}}$}{Aerodynamic reference area (m\textsuperscript{2})}
 \nomenclature[A]{$d_{\text{ref}}$}{Reference body diameter, the caliber (m)}
 \nomenclature[A]{$x_{\text{cp}}$, $\bm{r}_{\text{cp}}$}{Centre of pressure on the body axis, and
-its body-frame position (m); a fixed reference length in tiers 1--2, not a time history}
+its body-frame position (m); the station is measured aft from the nosecone tip
+(\S\ref{sec:appendix:conventions}), and it is a fixed reference length in tiers 1--2, not a time
+history}
 \nomenclature[E]{$A_x$, $A_y$, $A_z$}{Body-axis components of the aerodynamic force: axial, side,
 normal (N)}
 \nomenclature[F]{$C_X$, $C_Y$, $C_Z$}{Aerodynamic force coefficients, one per body axis and named

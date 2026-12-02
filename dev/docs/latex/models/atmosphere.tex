@@ -22,13 +22,16 @@ to one another once a profile exists.
 
 \restodo{For each data-source entry below, state the altitude band over which it is
 indistinguishable from the next one up, since that crossover is the whole justification for using a
-simpler profile. The constant model is the one in use today, and the one that keeps the
-vacuum-ballistic closed form available as a check on the point-mass equations
-(\S\ref{sec:systems-flight:m1}).}
+simpler profile. The constant model is the one that keeps the vacuum-ballistic closed form
+available as a check on the point-mass equations (\S\ref{sec:systems-flight:m1}).}
 
 \subsubsection{Data-source models}
 
-\paragraph{Constant.} Fixed values everywhere,
+\paragraph{Constant.}
+\notsim{coded, and the only entry in this family that is, but exercised by no run: the point-mass
+model takes drag as identically zero, so nothing in a simulated flight reads an air state
+(\S\ref{model:aerodynamics}).}
+Fixed values everywhere,
 %
 \begin{equation*}
     \rho(h) = \rho_0, \qquad p_{\text{a}}(h) = p_0, \qquad T_{\text{a}}(h) = T_0 ,
@@ -39,7 +42,9 @@ its place in two situations only -- a run deliberately constructed to isolate so
 and the closed-form checks, which need density to be a constant to stay closed-form. Its error
 grows with apogee, the real profile it replaces falling off roughly exponentially.
 
-\paragraph{ISA (International Standard Atmosphere).} The standard layered model. Temperature is
+\paragraph{ISA (International Standard Atmosphere).}
+\notsim{derived here, not coded.}
+The standard layered model. Temperature is
 piecewise-linear in altitude through a per-layer lapse rate, and pressure and density then
 \emph{follow} from it by the hydrostatic relation and the ideal gas law
 (\S\ref{model:atmosphere:thermo}) rather than being specified independently. In the troposphere,
@@ -63,7 +68,9 @@ and tabulate from it the layer boundaries, the per-layer lapse rates and the sea
 values, in \S\ref{sec:appendix:constants}. The three expressions above are standard and settled;
 how many layers the model carries, and therefore how far up it is valid, is not.}
 
-\paragraph{Experimental data.} A profile interpolated from measurement: a balloon sounding of the
+\paragraph{Experimental data.}
+\notsim{neither coded nor derived -- no data source chosen yet, per the note below.}
+A profile interpolated from measurement: a balloon sounding of the
 actual launch site, giving temperature, pressure and humidity at a sequence of levels. This is the
 only tier that can be right about the day rather than about the average.
 \restodo{Needs a data source and an interpolation scheme, plus a statement of what happens outside
@@ -71,7 +78,9 @@ the sounding's altitude support -- a sounding ends where the balloon burst, whic
 below apogee, so the model is a measured profile below that and a fallback above it, and which
 fallback is a decision.}
 
-\paragraph{Projected data.} A forecast profile: predicted rather than measured conditions for a
+\paragraph{Projected data.}
+\notsim{neither coded nor derived -- no forecast product chosen yet, per the note below.}
+A forecast profile: predicted rather than measured conditions for a
 specific launch date, taken from a numerical weather-prediction model. The distinction from the
 tier above is not fidelity but availability -- a forecast exists before the launch, which is what
 makes it usable for a go/no-go decision and for pre-flight dispersion runs.
@@ -82,6 +91,9 @@ the standard atmosphere's own departure from the day.}
 
 \subsubsection{Pressure, density and humidity}
 \label{model:atmosphere:thermo}
+
+\notsim{derived here, not coded: the coded constant entry states all three outright, so no
+simulated run ever has to close the set.}
 
 The three thermodynamic quantities are not independent. Hydrostatic equilibrium and the ideal gas
 law,
@@ -124,6 +136,9 @@ are three different inputs, and the data sources do not agree on which they publ
 
 \subsubsection{Speed of sound}
 
+\notsim{derived here, not coded: no coefficient model in the simulator takes a Mach number, there
+being no aerodynamics in it at all (\S\ref{model:aerodynamics}).}
+
 The speed of sound in dry air, and the Mach number it defines:
 %
 \begin{equation*}
@@ -140,6 +155,9 @@ raises $a$ by a fraction of a percent in warm moist air: a secondary refinement,
 density correction above is, rather than a tier of its own.
 
 \subsubsection{Viscosity}
+
+\notsim{derived here, not coded, and with no consumer anywhere in the report either -- see the
+paragraph after the formula.}
 
 Dynamic viscosity as a function of temperature, by Sutherland's law,
 %
@@ -182,9 +200,13 @@ offset, and why it has no effect at all on the zero-lift point-mass model
 \end{equation*}
 %
 independent of position and of time. Zero wind, $\bm{v}_{\text{wind},0} = \bm{0}$, is this tier's
-trivial case and the idealisation in use today.
+trivial case.
+\notsim{the zero case is coded, a nonzero constant is not, and neither is read by any run: the
+point-mass model has no incidence for a wind to disturb.}
 
-\paragraph{Analytical model.} Any closed-form profile in altitude, the tier being defined by that
+\paragraph{Analytical model.}
+\notsim{derived here, not coded.}
+Any closed-form profile in altitude, the tier being defined by that
 rather than by one particular form. The power-law boundary-layer profile is the standard choice,
 %
 \begin{equation*}
@@ -200,14 +222,18 @@ the next.
 above which the form stops applying -- it describes the surface layer, not the free atmosphere,
 which also makes it the tier that matters most during rail exit (\S\ref{sec:systems-rail}).}
 
-\paragraph{Real data.} A profile interpolated from a measured sounding, including the change of
+\paragraph{Real data.}
+\notsim{neither coded nor derived -- no data source chosen yet, per the note below.}
+A profile interpolated from a measured sounding, including the change of
 wind direction with height: the veering the analytical tier cannot represent, and what makes a
 crosswind a height-dependent disturbance instead of a constant one.
 \restodo{Needs a data source and the interpolation scheme -- whether speed and direction are
 interpolated separately or the vector components are. The two are different operations, interpolating
 a direction has to handle the wrap, and they disagree most exactly where the profile veers fastest.}
 
-\paragraph{Vector field.} A full numerical wind field evaluated by interpolation rather than a
+\paragraph{Vector field.}
+\notsim{neither coded nor derived, and not yet established as worth either -- see the note below.}
+A full numerical wind field evaluated by interpolation rather than a
 single vertical profile: varying in all three spatial dimensions and in time, as produced by a
 mesoscale or NWP weather model.
 \restodo{Needs a source and two decisions before anything is derived: which model, at what grid
