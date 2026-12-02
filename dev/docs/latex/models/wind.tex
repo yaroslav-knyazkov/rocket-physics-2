@@ -1,10 +1,16 @@
-\subsection{Wind}
-\label{model:wind}
-
-\restodo{Derive the wind models: the power-law boundary-layer profile, in which wind speed grows
-with altitude above the surface roughness, and a profile interpolated from a measured sounding,
-including the change of wind direction with height. Wind enters the physics only through the
-velocity of the vehicle relative to the air, and therefore through the angle of attack -- which
-is why it is a disturbance rather than a mere velocity offset, and why it has no effect at all on
-the zero-lift point-mass model (\S\ref{sec:systems-flight:m1}). Zero wind is the idealisation in
-use today.}
+% Intentionally empty of rendered content, and intentionally NOT \input by main.tex.
+%
+% The wind derivation and its \label{model:wind} moved into models/atmosphere.tex, where wind is
+% now a \subsubsection of the Atmosphere section (user decision 2026-12-02): wind is a property
+% of the air the vehicle flies through, not a model family a reader looks up on its own.
+%
+% This file nevertheless has to keep existing on disk. tools/check_model_docs.py assertion 3
+% (model_family_docs_in_tex) globs dev/docs/latex/models/*.tex and requires a one-to-one match
+% against the family packages under src/rocket_physics/models/*/. There is a real wind package
+% (src/rocket_physics/models/wind/, registered with docs_label="model:wind" in
+% src/rocket_physics/models/registry.py), so deleting this file would fail that check with
+% families_missing_docs=("wind",). The check is a filesystem glob, not a main.tex scan, which is
+% why a stub that is never \input still satisfies it.
+%
+% Do not add content here. If wind should become its own section again, move the \subsubsection
+% back out of models/atmosphere.tex and restore the \input line in main.tex together with it.

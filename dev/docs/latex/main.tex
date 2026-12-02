@@ -96,25 +96,31 @@
 \newpage
 \section{Models}
 \label{sec:models}
+% Presentation order (user decision 2026-12-02): the vehicle first -- what it weighs (mass) and
+% what pushes it (thrust) -- then what the air does to it (aerodynamics), then the medium those
+% forces are computed in (atmosphere). Wind is no longer its own section: its content lives as a
+% \subsubsection inside models/atmosphere.tex, which still carries \label{model:wind}.
+% models/wind.tex itself survives on disk as a comment-only stub (see the file) because
+% tools/check_model_docs.py assertion 3 globs models/*.tex against src/rocket_physics/models/*/.
 \input{models/gravity.tex}
-\input{models/atmosphere.tex}
-\input{models/aerodynamics.tex}
-\input{models/thrust.tex}
 \input{models/mass.tex}
-\input{models/wind.tex}
-\input{models/actuation.tex}
-\input{models/sensors.tex}
-
-\newpage
-\input{numerical/states.tex}
-\input{numerical/integration.tex}
-\input{numerical/sampled.tex}
+\input{models/thrust.tex}
+\input{models/aerodynamics.tex}
+\input{models/atmosphere.tex}
+% models/actuation.tex and models/sensors.tex are deliberately not \input here: pending a
+% placement decision (under \section{Systems}'s Control subsection, or elsewhere). Their files
+% and content are untouched on disk.
 
 \newpage
 \section{Analysis}
 \label{sec:analysis}
 \input{analysis/analysis.tex}
 \input{analysis/metrics.tex}
+
+\newpage
+\input{numerical/states.tex}
+\input{numerical/integration.tex}
+\input{numerical/sampled.tex}
 
 \newpage
 \section{Assumptions}
