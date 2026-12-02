@@ -34,3 +34,30 @@
 
 \newcommand{\ai}[1]{{\color{blue}#1}}
 \newenvironment{aitext}{\color{blue}}{}
+
+% ---------- Nomenclature groups ----------
+% Every \nomenclature call in this report carries a one-letter group tag,
+% \nomenclature[<tag>]{symbol}{description}. nomencl prepends that tag to the makeindex sort key,
+% so entries cluster by tag, and nomencl.ist asks makeindex to emit \nomgroup{<tag>} at each new
+% group -- which is what the renewal below turns into a printed heading. The nested
+% \ifthenelse{\equal{#1}{...}} chain is nomencl's own idiom (see the A/G/X/Z definition of
+% \nomgroup in nomencl.sty, enabled there by the stdsubgroups option); \ifthenelse comes from
+% ifthen, which nomencl already \RequirePackage-s, so no new package is needed here.
+%
+% Tag letters are chosen so that makeindex's alphabetical ordering of the groups is the reading
+% order wanted: geometry, then what the vehicle weighs, then how it moves, then how it is
+% oriented, then what acts on it, then the dimensionless quantities, then the air, then the
+% constants. An untagged \nomenclature call would get nomencl's default prefix `a' and land in
+% group A -- so a missing tag shows up as a geometry entry that is not one, rather than silently
+% vanishing.
+\renewcommand{\nomgroup}[1]{%
+    \ifthenelse{\equal{#1}{A}}{\item[\bfseries Lengths, areas and positions]}{%
+    \ifthenelse{\equal{#1}{B}}{\item[\bfseries Masses and inertias]}{%
+    \ifthenelse{\equal{#1}{C}}{\item[\bfseries Velocities and speeds]}{%
+    \ifthenelse{\equal{#1}{D}}{\item[\bfseries Angles, attitude and angular rates]}{%
+    \ifthenelse{\equal{#1}{E}}{\item[\bfseries Forces and moments]}{%
+    \ifthenelse{\equal{#1}{F}}{\item[\bfseries Coefficients and dimensionless groups]}{%
+    \ifthenelse{\equal{#1}{G}}{\item[\bfseries Atmospheric and flow quantities]}{%
+    \ifthenelse{\equal{#1}{H}}{\item[\bfseries Physical constants and Earth parameters]}{%
+    {}}}}}}}}}%
+}

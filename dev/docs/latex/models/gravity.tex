@@ -40,9 +40,9 @@ the closed-form checks, which need gravity to be a constant to stay closed-form.
 \paragraph{Radial (inverse-square).} Gravity as a function of distance from the Earth's centre,
 %
 \begin{equation*}
-    g(r) = \frac{\mu}{r^2},
+    g(r) = \frac{\mu_E}{r^2},
     \qquad
-    \mu = GM,
+    \mu_E = GM,
     \qquad
     r = \lVert \bm{r} \rVert = R_E + h ,
 \end{equation*}
@@ -58,7 +58,7 @@ Earth's gravitational potential is conventionally written as a spherical-harmoni
 central term; truncating it after the first zonal coefficient gives
 %
 \begin{equation*}
-    U(r, \varphi) = -\frac{\mu}{r}
+    U(r, \varphi) = -\frac{\mu_E}{r}
         \left[ 1 - J_2 \left( \frac{R_E}{r} \right)^{\!2}
         \frac{3\sin^2\varphi - 1}{2} \right],
     \qquad
@@ -127,7 +127,7 @@ available at the same fidelity. Choosing it on either list chooses it on both.
 
 \paragraph{Reserved: gravity gradient.} \restodo{Reserve $\bm{F}_{\text{gg}}$,
 $\bm{M}_{\text{gg}}$ -- the effect of $\bm{g}$ varying across the vehicle's own length instead of
-being uniform over it. Out of scope here, and the torque form $\bm{M}_{\text{gg}} = 3\mu
+being uniform over it. Out of scope here, and the torque form $\bm{M}_{\text{gg}} = 3\mu_E
 r^{-3}\,(\hat{\bm{r}} \times \bm{I}\hat{\bm{r}})$ needs the full inertia tensor, so it is
 M3-shaped at the earliest and meaningless for a point mass. The name is reserved so the symbol
 stays unambiguous if a later orbital model needs it.}
@@ -139,10 +139,11 @@ stays unambiguous if a later orbital model needs it.}
 % not reserved -- the oblateness term enters through \bm{g} like every other entry here -- and the
 % blue "needs confirming" note is dropped rather than left standing on a settled question.
 
-\nomenclature{$g_0$}{Standard gravity, the defined reference value (m/s\textsuperscript{2})}
-\nomenclature{$\mu$}{Earth's gravitational parameter, $GM$
-(m\textsuperscript{3}/s\textsuperscript{2})}
-\nomenclature{$R_E$}{Earth reference radius (m)}
-\nomenclature{$J_2$}{Second zonal harmonic, the Earth-oblateness coefficient
+\nomenclature[H]{$g_0$}{Standard gravity, the defined reference value (m/s\textsuperscript{2})}
+\nomenclature[H]{$\mu_E$}{Earth's gravitational parameter, $GM$
+(m\textsuperscript{3}/s\textsuperscript{2}); subscripted for the body, leaving bare $\mu$ for
+dynamic viscosity (\S\ref{model:atmosphere})}
+\nomenclature[H]{$R_E$}{Earth reference radius (m)}
+\nomenclature[H]{$J_2$}{Second zonal harmonic, the Earth-oblateness coefficient
 (dimensionless)}
-\nomenclature{$\varphi$}{Geocentric latitude (rad)}
+\nomenclature[D]{$\varphi$}{Geocentric latitude (rad)}

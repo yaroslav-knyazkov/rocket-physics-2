@@ -2,25 +2,23 @@
 \label{model:atmosphere}
 
 The atmosphere model returns the state of the air at the vehicle's current position -- density
-$\rho$, pressure $p$ and temperature $T$, plus the speed of sound and viscosity derived from them.
-Three consumers use that output and nothing else does: density sets the dynamic pressure behind
-every aerodynamic force (\S\ref{model:aerodynamics}), the speed of sound sets the Mach number those
-coefficients depend on, and ambient pressure feeds the nozzle correction of the dynamic thrust
-model (\S\ref{model:thrust}).
+$\rho$, ambient pressure $p_{\text{a}}$ and ambient temperature $T_{\text{a}}$, plus the speed of
+sound and viscosity derived from them. Three consumers use that output and nothing else does:
+density sets the dynamic pressure behind every aerodynamic force (\S\ref{model:aerodynamics}), the
+speed of sound sets the Mach number those coefficients depend on, and ambient pressure feeds the
+nozzle correction of the dynamic thrust model (\S\ref{model:thrust}).
 
-\ai{Three of the conventional symbols used below are already bound elsewhere in this report: $T$
-is thrust magnitude (\S\ref{model:thrust}), $p$ is roll rate (\S\ref{sec:systems-flight:m3}),
-$\gamma$ is the relative-wind direction angle (\S\ref{model:aerodynamics}) and $\mu$ is the Earth's
-gravitational parameter (\S\ref{model:gravity}). The atmospheric meanings are kept here, because
-they are the ones every source is written in; the disambiguation belongs in
-\S\ref{sec:appendix:conventions}, and the precedent already set is a subscript at the point of use
--- the thrust model's $p_{\text{a}}$ for ambient pressure is exactly that. Proposed for review, not
-settled.}
+The two air-state symbols carry a subscript for the same reason the thrust model's
+$p_{\text{a}}$ does: unsubscripted $T$ is thrust magnitude (\S\ref{model:thrust}) and
+unsubscripted $p$ is roll rate (\S\ref{sec:systems-flight:m3}) throughout this report, and the air
+state is written $T_{\text{a}}$, $p_{\text{a}}$ at every point of use so that neither name is ever
+ambiguous. $p_{\text{a}}$ is the same quantity the thrust model already names, not a second
+pressure symbol.
 
 How a profile is obtained and what is done with it are separate choices, and are listed
-separately: the data-source models below say where $T$, $p$ and $\rho$ come from as functions of
-altitude, and the subsections after them say how those quantities are related to one another once a
-profile exists.
+separately: the data-source models below say where $T_{\text{a}}$, $p_{\text{a}}$ and $\rho$ come
+from as functions of altitude, and the subsections after them say how those quantities are related
+to one another once a profile exists.
 
 \restodo{For each data-source entry below, state the altitude band over which it is
 indistinguishable from the next one up, since that crossover is the whole justification for using a
@@ -33,7 +31,7 @@ vacuum-ballistic closed form available as a check on the point-mass equations
 \paragraph{Constant.} Fixed values everywhere,
 %
 \begin{equation*}
-    \rho(h) = \rho_0, \qquad p(h) = p_0, \qquad T(h) = T_0 ,
+    \rho(h) = \rho_0, \qquad p_{\text{a}}(h) = p_0, \qquad T_{\text{a}}(h) = T_0 ,
 \end{equation*}
 %
 with no altitude dependence at all. The cheapest model available and the one in use today. It earns
@@ -48,17 +46,18 @@ piecewise-linear in altitude through a per-layer lapse rate, and pressure and de
 the one layer that contains an entire sounding-rocket ascent,
 %
 \begin{equation*}
-    T(h) = T_0 + L\,h,
+    T_{\text{a}}(h) = T_0 + L\,h,
     \qquad
-    p(h) = p_0 \left( \frac{T(h)}{T_0} \right)^{\!-g_0 / (L R)},
+    p_{\text{a}}(h) = p_0 \left( \frac{T_{\text{a}}(h)}{T_0} \right)^{\!-g_0 / (L R)},
     \qquad
-    \rho(h) = \frac{p(h)}{R\,T(h)} ,
+    \rho(h) = \frac{p_{\text{a}}(h)}{R\,T_{\text{a}}(h)} ,
 \end{equation*}
 %
 with $L$ the lapse rate -- negative, temperature falling with height -- $R$ the specific gas
 constant for dry air and $g_0$ standard gravity. The pressure exponent is the integrated
 hydrostatic relation for a linear temperature profile; in an isothermal layer, $L = 0$, that form
-degenerates and is replaced by $p = p_0 \exp\!\left[ -g_0 (h - h_0) / (R\,T) \right]$.
+degenerates and is replaced by
+$p_{\text{a}} = p_0 \exp\!\left[ -g_0 (h - h_0) / (R\,T_{\text{a}}) \right]$.
 \restodo{Cite the defining standard -- ISO 2533 or the equivalent US Standard Atmosphere 1976 --
 and tabulate from it the layer boundaries, the per-layer lapse rates and the sea-level reference
 values, in \S\ref{sec:appendix:constants}. The three expressions above are standard and settled;
@@ -88,15 +87,16 @@ The three thermodynamic quantities are not independent. Hydrostatic equilibrium 
 law,
 %
 \begin{equation*}
-    \frac{\mathrm{d}p}{\mathrm{d}h} = -\,\rho(h)\, g(h),
+    \frac{\mathrm{d}p_{\text{a}}}{\mathrm{d}h} = -\,\rho(h)\, g(h),
     \qquad
-    p = \rho\,R\,T ,
+    p_{\text{a}} = \rho\,R\,T_{\text{a}} ,
 \end{equation*}
 %
 turn a temperature profile into a pressure and a density profile, which is what lets the ISA tier
 be a temperature model and nothing more. That derivation applies to the ISA tier and should not be
-assumed for the others: the experimental and projected tiers supply $p$ and $\rho$ from their own
-data at each level rather than deriving them -- doing both would double-count -- and the constant
+assumed for the others: the experimental and projected tiers supply $p_{\text{a}}$ and $\rho$ from
+their own data at each level rather than deriving them -- doing both would double-count -- and the
+constant
 tier states all three outright. Where measured or forecast data gives temperature and pressure but
 not density, the gas law closes the set; where it gives all three, the same relation is a
 consistency check instead.
@@ -107,17 +107,18 @@ gas constant is the virtual temperature -- the temperature at which dry air woul
 the moist air actually has:
 %
 \begin{equation*}
-    T_v = T\,(1 + 0.608\,w),
+    T_v = T_{\text{a}}\,(1 + 0.608\,w),
     \qquad
-    \rho = \frac{p}{R\,T_v} ,
+    \rho = \frac{p_{\text{a}}}{R\,T_v} ,
 \end{equation*}
 %
 with $w$ the water-vapour mixing ratio. The effect is at the percent level in density and therefore
 in dynamic pressure: worth having once a data source carries humidity at all, a secondary
 refinement on top of whichever data-source tier is selected, and never a substitute for one.
 \restodo{Cite the source for the virtual-temperature form and its coefficient -- $0.608$ is the
-usual rounded value of $R_v/R_d - 1$, and the partial-pressure form $\rho = (p - e)/(R_d T) + e/(R_v
-T)$ is the same statement written without that approximation. Decide which of the two the simulator
+usual rounded value of $R_v/R_d - 1$, and the partial-pressure form
+$\rho = (p_{\text{a}} - e)/(R_d T_{\text{a}}) + e/(R_v T_{\text{a}})$ is the same statement written
+without that approximation. Decide which of the two the simulator
 carries, and what humidity input it expects: mixing ratio, specific humidity and relative humidity
 are three different inputs, and the data sources do not agree on which they publish.}
 
@@ -126,14 +127,14 @@ are three different inputs, and the data sources do not agree on which they publ
 The speed of sound in dry air, and the Mach number it defines:
 %
 \begin{equation*}
-    a = \sqrt{\gamma\,R\,T},
+    a = \sqrt{\gamma\,R\,T_{\text{a}}},
     \qquad
     \mathit{Ma} = \frac{\lVert \bm{v}_{\text{rel}} \rVert}{a} ,
 \end{equation*}
 %
 with $\gamma$ the ratio of specific heats for air. Temperature alone sets it -- not pressure, not
-density -- so every data-source tier above supplies it the moment it supplies $T$. That Mach number
-is the argument of every coefficient above tier 1
+density -- so every data-source tier above supplies it the moment it supplies $T_{\text{a}}$. That
+Mach number is the argument of every coefficient above tier 1
 (\S\ref{model:aerodynamics:coefficients}). Humidity shifts both $\gamma$ and $R$ slightly and so
 raises $a$ by a fraction of a percent in warm moist air: a secondary refinement, exactly as the
 density correction above is, rather than a tier of its own.
@@ -143,9 +144,9 @@ density correction above is, rather than a tier of its own.
 Dynamic viscosity as a function of temperature, by Sutherland's law,
 %
 \begin{equation*}
-    \mu(T) = \mu_{\text{ref}}
-        \left( \frac{T}{T_{\text{ref}}} \right)^{\!3/2}
-        \frac{T_{\text{ref}} + S}{T + S} ,
+    \mu(T_{\text{a}}) = \mu_{\text{ref}}
+        \left( \frac{T_{\text{a}}}{T_{\text{ref}}} \right)^{\!3/2}
+        \frac{T_{\text{ref}} + S}{T_{\text{a}} + S} ,
 \end{equation*}
 %
 with $S$ the Sutherland constant for air. Its only purpose is to feed a Reynolds number,
@@ -216,15 +217,17 @@ narrow enough horizontally that one vertical profile may be indistinguishable fr
 case this entry stays a documented non-choice. Note that this tier alone makes wind a function of
 absolute time and launch date, which the three above are not.}
 
-\nomenclature{$\rho$}{Air density (kg/m\textsuperscript{3})}
-\nomenclature{$a$}{Speed of sound (m/s)}
-\nomenclature{$L$}{Atmospheric temperature lapse rate, $\mathrm{d}T/\mathrm{d}h$ (K/m)}
-\nomenclature{$R$}{Specific gas constant for dry air (J/(kg\,K))}
-\nomenclature{$\gamma$}{Ratio of specific heats for air (dimensionless); distinct from the
-relative-wind direction angle of \S\ref{model:aerodynamics}}
-\nomenclature{$T_v$}{Virtual temperature, the humidity-corrected temperature (K)}
-\nomenclature{$w$}{Water-vapour mixing ratio (dimensionless)}
-\nomenclature{$\mu(T)$}{Dynamic viscosity of air (Pa\,s); distinct from the gravitational
-parameter $\mu$ of \S\ref{model:gravity}}
-\nomenclature{$\mathit{Re}$}{Reynolds number (dimensionless)}
-\nomenclature{$\bm{v}_{\text{wind}}$}{Wind velocity, the velocity of the air itself (m/s)}
+\nomenclature[G]{$\rho$}{Air density (kg/m\textsuperscript{3})}
+\nomenclature[G]{$T_{\text{a}}$}{Ambient air temperature (K); unsubscripted $T$ is thrust
+magnitude}
+\nomenclature[G]{$a$}{Speed of sound (m/s)}
+\nomenclature[G]{$L$}{Atmospheric temperature lapse rate, $\mathrm{d}T_{\text{a}}/\mathrm{d}h$
+(K/m)}
+\nomenclature[H]{$R$}{Specific gas constant for dry air (J/(kg\,K))}
+\nomenclature[G]{$\gamma$}{Ratio of specific heats for air (dimensionless)}
+\nomenclature[G]{$T_v$}{Virtual temperature, the humidity-corrected temperature (K)}
+\nomenclature[G]{$w$}{Water-vapour mixing ratio (dimensionless)}
+\nomenclature[G]{$\mu(T_{\text{a}})$}{Dynamic viscosity of air (Pa\,s); the gravitational
+parameter is $\mu_E$ (\S\ref{model:gravity})}
+\nomenclature[F]{$\mathit{Re}$}{Reynolds number (dimensionless)}
+\nomenclature[C]{$\bm{v}_{\text{wind}}$}{Wind velocity, the velocity of the air itself (m/s)}

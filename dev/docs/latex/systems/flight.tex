@@ -69,9 +69,9 @@ point-mass model reduces it to scalar rates along and normal to the velocity bef
 (\S\ref{sec:systems-flight:m1}), so the Cartesian form is first needed by the pitch-plane rigid
 body (\S\ref{sec:systems-flight:m2}).}
 
-\nomenclature{$m$}{Vehicle mass (kg), a state variable: $\dot m \neq 0$ during the burn}
-\nomenclature{$\dot{m}$}{Propellant mass flow rate (kg/s), non-negative}
-\nomenclature{$\bm{v}$}{Velocity in the local ENU frame (m/s)}
+\nomenclature[B]{$m$}{Vehicle mass (kg), a state variable: $\dot m \neq 0$ during the burn}
+\nomenclature[B]{$\dot{m}$}{Propellant mass flow rate (kg/s), non-negative}
+\nomenclature[C]{$\bm{v}$}{Velocity in the local ENU frame (m/s)}
 
 \subsubsection{M1 -- point mass, zero-lift gravity turn}
 \label{sec:systems-flight:m1}
@@ -163,20 +163,20 @@ treatment of $\theta$ above. Its closed-form check: at $T = D = 0$, \eqref{eq:fl
 to vacuum ballistics, whose apogee, range and flight time are known exactly and can be compared
 against a computed trajectory.}
 
-\nomenclature{$V$}{Speed along the flight path (m/s), an M1 state variable}
-\nomenclature{$x$, $y$, $z$}{Downrange, crossrange and altitude coordinates of the local ENU frame
-(m)}
-\nomenclature{$\theta$}{Flight-path angle above the horizontal (rad) -- \emph{kinematic} in M1}
-\nomenclature{$\psi$}{Heading angle (rad), constant in M1 (no side force)}
-\nomenclature{$V_{\varepsilon}$}{Speed threshold below which M1 holds $\theta$ (m/s)}
+\nomenclature[C]{$V$}{Speed along the flight path (m/s), an M1 state variable}
+\nomenclature[A]{$x$, $y$, $z$}{Downrange, crossrange and altitude coordinates of the local ENU
+frame (m)}
+\nomenclature[D]{$\theta$}{Flight-path angle above the horizontal (rad) -- \emph{kinematic} in M1}
+\nomenclature[D]{$\psi$}{Heading angle (rad), constant in M1 (no side force)}
+\nomenclature[C]{$V_{\varepsilon}$}{Speed threshold below which M1 holds $\theta$ (m/s)}
 
 \subsubsection{M2 -- pitch-plane rigid body}
 \label{sec:systems-flight:m2}
 
-This subsubsection is a proposed formulation, offered for review rather than settled: the
-choice of Cartesian translation alongside a single moment equation, and which small terms are
-dropped, are open to revision. The physical content it has to cover is not: an independent
-attitude state, a pitch inertia, and a moment equation driven by the angle of attack.
+The formulation is the one written here: Cartesian translation in the pitch plane alongside a
+single moment equation, with the small rotational terms identified below deliberately left out.
+What it has to represent is an independent attitude state, a pitch inertia, and a moment equation
+driven by the angle of attack.
 
 M2 makes attitude \emph{dynamical}: an independent state with its own moment equation. That is the
 entire content of the M1 $\to$ M2 step, and with it arrive a non-zero angle of attack, a normal
@@ -220,17 +220,20 @@ a short burn on an amateur-scale vehicle, not for a long one. Needs a source for
 coefficient's standard form, and a stated criterion for when the terms matter, before either is
 added.}
 
-\nomenclature{$\vartheta$, $q$}{Pitch attitude (rad) and pitch rate (rad/s) -- M2 state variables}
-\nomenclature{$I_{yy}$, $\bm{I}$}{Pitch moment of inertia (kg\,m\textsuperscript{2}) and the full
-inertia tensor}
+\nomenclature[D]{$\vartheta$, $q$}{Pitch attitude (rad) and pitch rate (rad/s) -- M2 state
+variables}
+\nomenclature[B]{$I_{yy}$, $\bm{I}$}{Pitch moment of inertia (kg\,m\textsuperscript{2}) and the
+full inertia tensor}
 
 \subsubsection{M3 -- full 6-DOF rigid body}
 \label{sec:systems-flight:m3}
 
-As with M2, this is a proposed formulation offered for review: the quaternion convention and
-the decision to integrate rotation in the body frame are open. The physical content it has to
-cover is fixed -- quaternion attitude, the full inertia tensor, roll, three-dimensional wind, and
-lateral drift.
+As with M2, the formulation is the one written here: attitude is carried as a quaternion rather
+than as Euler angles, which have a gimbal-lock singularity a near-vertical ascent sits close to,
+and rotation is integrated in the body frame, for the reason given with the equations below. The
+quaternion's component order and rotation sense are notation rather than physics, and are fixed
+with the other frame conventions in \S\ref{sec:appendix:conventions}. What M3 has to represent is
+quaternion attitude, the full inertia tensor, roll, three-dimensional wind, and lateral drift.
 
 M3 is a strict superset of M2 in physics but \emph{not} in state layout: scalar pitch is replaced
 by a quaternion, which is exactly why state layouts are descriptors and metrics are written
@@ -291,6 +294,7 @@ a six-degree-of-freedom run constrained to the pitch plane -- zero roll, zero ya
 incidence, wind in
 that plane -- must reproduce \eqref{eq:flight:m2}'s trajectory to within integration tolerance.}
 
-\nomenclature{$\bm{q}$, $\bm{\omega}$}{Attitude quaternion (body to ENU) and body
+\nomenclature[D]{$\bm{q}$, $\bm{\omega}$}{Attitude quaternion (body to ENU) and body
 angular velocity (rad/s)}
-\nomenclature{$p$}{Roll rate, the body-axis component of $\bm{\omega}$ (rad/s)}
+\nomenclature[D]{$p$}{Roll rate, the body-axis component of $\bm{\omega}$ (rad/s); ambient
+pressure is $p_{\text{a}}$ (\S\ref{model:atmosphere})}

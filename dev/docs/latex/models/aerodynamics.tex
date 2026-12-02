@@ -93,13 +93,13 @@ the reason the wrapped form looks attractive -- is better stated as a constraint
 coefficient functions, which is where it is stated below.
 
 In the pitch plane the second angle vanishes identically and the first reduces to the M2
-definition: with $\gamma = \operatorname{atan2}\!\left( v_{\text{rel},z},\, v_{\text{rel},x}
+definition: with $\chi = \operatorname{atan2}\!\left( v_{\text{rel},z},\, v_{\text{rel},x}
 \right)$ the relative-wind direction and $\vartheta$ the pitch attitude,
 %
 \begin{equation*}
     \alpha_y \equiv 0,
     \qquad
-    \alpha_z = \vartheta - \gamma \;\equiv\; \alpha ,
+    \alpha_z = \vartheta - \chi \;\equiv\; \alpha ,
 \end{equation*}
 %
 so the unsubscripted $\alpha$ used in pitch-plane discussions is $\alpha_z$ and nothing else.
@@ -287,20 +287,23 @@ ballistics is for the point-mass equations (\S\ref{sec:systems-flight:m1}). It i
 expression by construction: it is linear in $C_{N_\alpha}$, so a tier-3 table enters it only
 through the local slope at the trim condition being linearised about.
 
-\nomenclature{$\bm{v}_{\text{rel}}$}{Velocity relative to the air (m/s)}
-\nomenclature{$\bar{q}$}{Dynamic pressure $\tfrac12 \rho \lVert\bm{v}_{\text{rel}}\rVert^2$ (Pa)}
-\nomenclature{$S_{\text{ref}}$}{Aerodynamic reference area (m\textsuperscript{2})}
-\nomenclature{$d_{\text{ref}}$}{Reference body diameter, the caliber (m)}
-\nomenclature{$A_x$, $A_y$, $A_z$}{Body-axis components of the aerodynamic force: axial, side,
+\nomenclature[C]{$\bm{v}_{\text{rel}}$}{Velocity relative to the air (m/s)}
+\nomenclature[G]{$\bar{q}$}{Dynamic pressure $\tfrac12 \rho \lVert\bm{v}_{\text{rel}}\rVert^2$
+(Pa)}
+\nomenclature[A]{$S_{\text{ref}}$}{Aerodynamic reference area (m\textsuperscript{2})}
+\nomenclature[A]{$d_{\text{ref}}$}{Reference body diameter, the caliber (m)}
+\nomenclature[E]{$A_x$, $A_y$, $A_z$}{Body-axis components of the aerodynamic force: axial, side,
 normal (N)}
-\nomenclature{$C_A$, $C_Y$, $C_N$}{Axial, side and normal force coefficients, defined in body
+\nomenclature[F]{$C_A$, $C_Y$, $C_N$}{Axial, side and normal force coefficients, defined in body
 axes (dimensionless)}
-\nomenclature{$D$}{Drag magnitude, the aerodynamic force projected on the flight path (N)}
-\nomenclature{$\mathit{Ma}$}{Mach number (set upright-italic, to leave $\bm{M}$ for moments)}
-\nomenclature{$\alpha_z$, $\alpha_y$}{Pitch-plane and yaw-plane angles of attack (rad); in the
+\nomenclature[E]{$D$}{Drag magnitude, the aerodynamic force projected on the flight path (N)}
+\nomenclature[F]{$\mathit{Ma}$}{Mach number (set upright-italic, to leave $\bm{M}$ for moments)}
+\nomenclature[D]{$\alpha_z$, $\alpha_y$}{Pitch-plane and yaw-plane angles of attack (rad); in the
 pitch plane $\alpha_z \equiv \alpha$ and $\alpha_y \equiv 0$}
-\nomenclature{$\mathit{SM}$}{Static margin, $(x_{\text{cp}} - x_{\text{cg}})/d_{\text{ref}}$, in
+\nomenclature[D]{$\chi$}{Relative-wind direction angle in the pitch plane (rad), so that
+$\alpha_z = \vartheta - \chi$}
+\nomenclature[F]{$\mathit{SM}$}{Static margin, $(x_{\text{cp}} - x_{\text{cg}})/d_{\text{ref}}$, in
 calibers}
-\nomenclature{$C_{m_q}$, $C_{l_p}$}{Pitch and roll damping coefficients: the coefficients
+\nomenclature[F]{$C_{m_q}$, $C_{l_p}$}{Pitch and roll damping coefficients: the coefficients
 multiplying an angular rate rather than an angle, both negative}
-\nomenclature{$\delta_c$}{Fin cant angle (rad), the roll driver}
+\nomenclature[D]{$\delta_c$}{Fin cant angle (rad), the roll driver}
