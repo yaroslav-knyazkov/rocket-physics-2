@@ -86,12 +86,17 @@
 \label{sec:systems}
 % \label{sec:systems} lives here, next to the \section{} it names, rather than inside
 % systems/flight.tex -- that file used to repeat \section{Systems} itself, producing two
-% identical headings. Order: the general EOM assembly first (flight), then the systems that
-% constrain or follow it (control, rail, parachute).
+% identical headings. Order: the general EOM assembly first (atmospheric flight), then the systems
+% that constrain or follow it (rail, parachute), then space flight last -- the one phase outside
+% the atmosphere, and a placeholder rather than a derivation.
+%
+% systems/control.tex is gone (user decision 2026-12-02): the Control subsection and its
+% \label{sec:systems-control} were removed together with the file, and the one cross-reference to
+% that label (in models/thrust.tex, on the gimbal moment) was reworded to stand without it.
 \input{systems/flight.tex}
-\input{systems/control.tex}
 \input{systems/rail.tex}
 \input{systems/parachute.tex}
+\input{systems/space_flight.tex}
 
 \newpage
 \section{Models}

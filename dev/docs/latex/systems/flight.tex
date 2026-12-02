@@ -2,7 +2,10 @@
 % \label{sec:systems} lives there with it -- the same way models/*.tex never repeat
 % \section{Models}. Each systems/*.tex contributes \subsection{} level and below only.
 
-\subsection{Flight}
+% Heading text only (user decision 2026-12-02): \label{sec:systems-flight} and every
+% sec:systems-flight:* label below keep their original names, since the \S\ref calls across the
+% report point at them. A label does not have to echo its heading.
+\subsection{Atmospheric Flight}
 \label{sec:systems-flight}
 
 This subsection holds the equations of motion and nothing else: each model family of
@@ -22,19 +25,19 @@ backlog (\S\ref{sec:backlog:reserved}), so a later model cannot quietly reuse a 
 Notation follows \S\ref{sec:appendix:notation}. Three forces and two moments act on the vehicle in
 atmospheric flight, each defined by the model family that supplies it:
 
-\begin{description}
-    \item[$\bm{F}_{\text{weight}}$] mass times the local gravitational acceleration
-        (\S\ref{model:gravity});
-    \item[$\bm{F}_{\text{thrust}}$] a magnitude along the thrust direction $\hat{\bm{e}}_T$,
+\begin{itemize}
+    \item $\bm{F}_{\text{weight}}$ is mass times the local gravitational acceleration
+        (\S\ref{model:gravity}).
+    \item $\bm{F}_{\text{thrust}}$ is a magnitude along the thrust direction $\hat{\bm{e}}_T$,
         whose definition differs per dynamics model below and is the main thing separating them
-        (\S\ref{model:thrust});
-    \item[$\bm{F}_{\text{aero}}$] axial and transverse body-axis forces from the velocity
+        (\S\ref{model:thrust}).
+    \item $\bm{F}_{\text{aero}}$ is the axial and transverse body-axis forces from the velocity
         relative to the air (\S\ref{model:aerodynamics}, through \S\ref{model:atmosphere} and
-        \S\ref{model:wind});
-    \item[$\bm{M}_{\text{aero}}$, $\bm{M}_{\text{thrust}}$] the aerodynamic moment
+        \S\ref{model:wind}).
+    \item $\bm{M}_{\text{aero}}$ and $\bm{M}_{\text{thrust}}$ are the aerodynamic moment
         (\S\ref{model:aerodynamics}) and the moment of gimballed or misaligned thrust
         (\S\ref{model:thrust}).
-\end{description}
+\end{itemize}
 
 Summing the forces gives the translational equation of motion; summing the moments about the
 instantaneous centre of mass gives the rotational one:
@@ -170,10 +173,10 @@ against a computed trajectory.}
 \subsubsection{M2 -- pitch-plane rigid body}
 \label{sec:systems-flight:m2}
 
-\ai{This subsubsection is a proposed formulation, offered for review rather than settled: the
+This subsubsection is a proposed formulation, offered for review rather than settled: the
 choice of Cartesian translation alongside a single moment equation, and which small terms are
 dropped, are open to revision. The physical content it has to cover is not: an independent
-attitude state, a pitch inertia, and a moment equation driven by the angle of attack.}
+attitude state, a pitch inertia, and a moment equation driven by the angle of attack.
 
 M2 makes attitude \emph{dynamical}: an independent state with its own moment equation. That is the
 entire content of the M1 $\to$ M2 step, and with it arrive a non-zero angle of attack, a normal
@@ -224,10 +227,10 @@ inertia tensor}
 \subsubsection{M3 -- full 6-DOF rigid body}
 \label{sec:systems-flight:m3}
 
-\ai{As with M2, this is a proposed formulation offered for review: the quaternion convention and
+As with M2, this is a proposed formulation offered for review: the quaternion convention and
 the decision to integrate rotation in the body frame are open. The physical content it has to
 cover is fixed -- quaternion attitude, the full inertia tensor, roll, three-dimensional wind, and
-lateral drift.}
+lateral drift.
 
 M3 is a strict superset of M2 in physics but \emph{not} in state layout: scalar pitch is replaced
 by a quaternion, which is exactly why state layouts are descriptors and metrics are written

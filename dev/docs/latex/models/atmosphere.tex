@@ -1,12 +1,165 @@
 \subsection{Atmosphere}
 \label{model:atmosphere}
 
-\restodo{Derive the atmosphere models: the standard atmosphere below the tropopause, from which
-density, pressure, temperature and the speed of sound follow as functions of altitude; a
-profile interpolated from measured or sounding data; and the constant-density idealisation used
-when the point of a run is to isolate some other effect. Density enters every aerodynamic force
-through the dynamic pressure, and the speed of sound sets the Mach number the coefficients
-depend on.}
+The atmosphere model returns the state of the air at the vehicle's current position -- density
+$\rho$, pressure $p$ and temperature $T$, plus the speed of sound and viscosity derived from them.
+Three consumers use that output and nothing else does: density sets the dynamic pressure behind
+every aerodynamic force (\S\ref{model:aerodynamics}), the speed of sound sets the Mach number those
+coefficients depend on, and ambient pressure feeds the nozzle correction of the dynamic thrust
+model (\S\ref{model:thrust}).
+
+\ai{Three of the conventional symbols used below are already bound elsewhere in this report: $T$
+is thrust magnitude (\S\ref{model:thrust}), $p$ is roll rate (\S\ref{sec:systems-flight:m3}),
+$\gamma$ is the relative-wind direction angle (\S\ref{model:aerodynamics}) and $\mu$ is the Earth's
+gravitational parameter (\S\ref{model:gravity}). The atmospheric meanings are kept here, because
+they are the ones every source is written in; the disambiguation belongs in
+\S\ref{sec:appendix:conventions}, and the precedent already set is a subscript at the point of use
+-- the thrust model's $p_{\text{a}}$ for ambient pressure is exactly that. Proposed for review, not
+settled.}
+
+How a profile is obtained and what is done with it are separate choices, and are listed
+separately: the data-source models below say where $T$, $p$ and $\rho$ come from as functions of
+altitude, and the subsections after them say how those quantities are related to one another once a
+profile exists.
+
+\restodo{For each data-source entry below, state the altitude band over which it is
+indistinguishable from the next one up, since that crossover is the whole justification for using a
+simpler profile. The constant model is the one in use today, and the one that keeps the
+vacuum-ballistic closed form available as a check on the point-mass equations
+(\S\ref{sec:systems-flight:m1}).}
+
+\subsubsection{Data-source models}
+
+\paragraph{Constant.} Fixed values everywhere,
+%
+\begin{equation*}
+    \rho(h) = \rho_0, \qquad p(h) = p_0, \qquad T(h) = T_0 ,
+\end{equation*}
+%
+with no altitude dependence at all. The cheapest model available and the one in use today. It earns
+its place in two situations only -- a run deliberately constructed to isolate some other effect,
+and the closed-form checks, which need density to be a constant to stay closed-form. Its error
+grows with apogee, the real profile it replaces falling off roughly exponentially.
+
+\paragraph{ISA (International Standard Atmosphere).} The standard layered model. Temperature is
+piecewise-linear in altitude through a per-layer lapse rate, and pressure and density then
+\emph{follow} from it by the hydrostatic relation and the ideal gas law
+(\S\ref{model:atmosphere:thermo}) rather than being specified independently. In the troposphere,
+the one layer that contains an entire sounding-rocket ascent,
+%
+\begin{equation*}
+    T(h) = T_0 + L\,h,
+    \qquad
+    p(h) = p_0 \left( \frac{T(h)}{T_0} \right)^{\!-g_0 / (L R)},
+    \qquad
+    \rho(h) = \frac{p(h)}{R\,T(h)} ,
+\end{equation*}
+%
+with $L$ the lapse rate -- negative, temperature falling with height -- $R$ the specific gas
+constant for dry air and $g_0$ standard gravity. The pressure exponent is the integrated
+hydrostatic relation for a linear temperature profile; in an isothermal layer, $L = 0$, that form
+degenerates and is replaced by $p = p_0 \exp\!\left[ -g_0 (h - h_0) / (R\,T) \right]$.
+\restodo{Cite the defining standard -- ISO 2533 or the equivalent US Standard Atmosphere 1976 --
+and tabulate from it the layer boundaries, the per-layer lapse rates and the sea-level reference
+values, in \S\ref{sec:appendix:constants}. The three expressions above are standard and settled;
+how many layers the model carries, and therefore how far up it is valid, is not.}
+
+\paragraph{Experimental data.} A profile interpolated from measurement: a balloon sounding of the
+actual launch site, giving temperature, pressure and humidity at a sequence of levels. This is the
+only tier that can be right about the day rather than about the average.
+\restodo{Needs a data source and an interpolation scheme, plus a statement of what happens outside
+the sounding's altitude support -- a sounding ends where the balloon burst, which is routinely
+below apogee, so the model is a measured profile below that and a fallback above it, and which
+fallback is a decision.}
+
+\paragraph{Projected data.} A forecast profile: predicted rather than measured conditions for a
+specific launch date, taken from a numerical weather-prediction model. The distinction from the
+tier above is not fidelity but availability -- a forecast exists before the launch, which is what
+makes it usable for a go/no-go decision and for pre-flight dispersion runs.
+\restodo{Needs a source: which forecast product, at what lead time and vertical resolution, and
+in what form it is retrieved. Also needs a statement of the forecast error at that lead time, since
+a projected profile is only worth more than the standard atmosphere while that error stays below
+the standard atmosphere's own departure from the day.}
+
+\subsubsection{Pressure, density and humidity}
+\label{model:atmosphere:thermo}
+
+The three thermodynamic quantities are not independent. Hydrostatic equilibrium and the ideal gas
+law,
+%
+\begin{equation*}
+    \frac{\mathrm{d}p}{\mathrm{d}h} = -\,\rho(h)\, g(h),
+    \qquad
+    p = \rho\,R\,T ,
+\end{equation*}
+%
+turn a temperature profile into a pressure and a density profile, which is what lets the ISA tier
+be a temperature model and nothing more. That derivation applies to the ISA tier and should not be
+assumed for the others: the experimental and projected tiers supply $p$ and $\rho$ from their own
+data at each level rather than deriving them -- doing both would double-count -- and the constant
+tier states all three outright. Where measured or forecast data gives temperature and pressure but
+not density, the gas law closes the set; where it gives all three, the same relation is a
+consistency check instead.
+
+Humidity enters as a correction to density, and not as a fifth tier. Moist air is lighter than dry
+air at the same pressure and temperature, and the standard way to carry that without changing the
+gas constant is the virtual temperature -- the temperature at which dry air would have the density
+the moist air actually has:
+%
+\begin{equation*}
+    T_v = T\,(1 + 0.608\,w),
+    \qquad
+    \rho = \frac{p}{R\,T_v} ,
+\end{equation*}
+%
+with $w$ the water-vapour mixing ratio. The effect is at the percent level in density and therefore
+in dynamic pressure: worth having once a data source carries humidity at all, a secondary
+refinement on top of whichever data-source tier is selected, and never a substitute for one.
+\restodo{Cite the source for the virtual-temperature form and its coefficient -- $0.608$ is the
+usual rounded value of $R_v/R_d - 1$, and the partial-pressure form $\rho = (p - e)/(R_d T) + e/(R_v
+T)$ is the same statement written without that approximation. Decide which of the two the simulator
+carries, and what humidity input it expects: mixing ratio, specific humidity and relative humidity
+are three different inputs, and the data sources do not agree on which they publish.}
+
+\subsubsection{Speed of sound}
+
+The speed of sound in dry air, and the Mach number it defines:
+%
+\begin{equation*}
+    a = \sqrt{\gamma\,R\,T},
+    \qquad
+    \mathit{Ma} = \frac{\lVert \bm{v}_{\text{rel}} \rVert}{a} ,
+\end{equation*}
+%
+with $\gamma$ the ratio of specific heats for air. Temperature alone sets it -- not pressure, not
+density -- so every data-source tier above supplies it the moment it supplies $T$. That Mach number
+is the argument of every coefficient above tier 1
+(\S\ref{model:aerodynamics:coefficients}). Humidity shifts both $\gamma$ and $R$ slightly and so
+raises $a$ by a fraction of a percent in warm moist air: a secondary refinement, exactly as the
+density correction above is, rather than a tier of its own.
+
+\subsubsection{Viscosity}
+
+Dynamic viscosity as a function of temperature, by Sutherland's law,
+%
+\begin{equation*}
+    \mu(T) = \mu_{\text{ref}}
+        \left( \frac{T}{T_{\text{ref}}} \right)^{\!3/2}
+        \frac{T_{\text{ref}} + S}{T + S} ,
+\end{equation*}
+%
+with $S$ the Sutherland constant for air. Its only purpose is to feed a Reynolds number,
+$\mathit{Re} = \rho \lVert \bm{v}_{\text{rel}} \rVert\, l / \mu$ for some reference length $l$.
+
+Whether that is needed at all is an open question, not a settled requirement. Nothing in the
+coefficient models of \S\ref{model:aerodynamics:coefficients} consumes a Reynolds number -- they
+are tabulated against Mach number and the incidence angles -- so this entry is at present a
+reserved name and formula with no consumer anywhere else in this document. It is recorded so that
+the symbol stays unambiguous if a skin-friction or boundary-layer treatment later needs it, and
+whether it is worth keeping is to be decided rather than assumed.
+\restodo{Cite $\mu_{\text{ref}}$, $T_{\text{ref}}$ and $S$ for air with the law, and -- first --
+settle whether any planned coefficient model is Reynolds-dependent. If none is, this subsubsection
+stays a documented non-choice.}
 
 % Wind lives here as a \subsubsection of Atmosphere (user decision 2026-12-02) rather than as its
 % own \subsection: it is a property of the air the vehicle flies through, not a separate model
@@ -15,10 +168,63 @@ depend on.}
 \subsubsection{Wind}
 \label{model:wind}
 
-\restodo{Derive the wind models: the power-law boundary-layer profile, in which wind speed grows
-with altitude above the surface roughness, and a profile interpolated from a measured sounding,
-including the change of wind direction with height. Wind enters the physics only through the
-velocity of the vehicle relative to the air, and therefore through the angle of attack -- which
-is why it is a disturbance rather than a mere velocity offset, and why it has no effect at all on
-the zero-lift point-mass model (\S\ref{sec:systems-flight:m1}). Zero wind is the idealisation in
-use today.}
+The wind model returns an air velocity $\bm{v}_{\text{wind}}(\bm{r}, t)$. It enters the physics only
+through the velocity of the vehicle relative to the air, and therefore through the angles of attack
+(\S\ref{model:aerodynamics}) -- which is why wind is a disturbance rather than a mere velocity
+offset, and why it has no effect at all on the zero-lift point-mass model
+(\S\ref{sec:systems-flight:m1}). Four tiers supply it.
+
+\paragraph{Constant.} One wind vector everywhere,
+%
+\begin{equation*}
+    \bm{v}_{\text{wind}}(\bm{r}, t) = \bm{v}_{\text{wind},0} ,
+\end{equation*}
+%
+independent of position and of time. Zero wind, $\bm{v}_{\text{wind},0} = \bm{0}$, is this tier's
+trivial case and the idealisation in use today.
+
+\paragraph{Analytical model.} Any closed-form profile in altitude, the tier being defined by that
+rather than by one particular form. The power-law boundary-layer profile is the standard choice,
+%
+\begin{equation*}
+    \lVert \bm{v}_{\text{wind}}(h) \rVert
+      = \lVert \bm{v}_{\text{wind}}(h_{\text{ref}}) \rVert
+        \left( \frac{h}{h_{\text{ref}}} \right)^{\!1/n} ,
+\end{equation*}
+%
+wind speed growing with height above the surface roughness from a reference measurement at
+$h_{\text{ref}}$. Direction is taken constant with height, which is what separates this tier from
+the next.
+\restodo{Cite the power-law exponent $1/n$ against surface roughness class, and state the altitude
+above which the form stops applying -- it describes the surface layer, not the free atmosphere,
+which also makes it the tier that matters most during rail exit (\S\ref{sec:systems-rail}).}
+
+\paragraph{Real data.} A profile interpolated from a measured sounding, including the change of
+wind direction with height: the veering the analytical tier cannot represent, and what makes a
+crosswind a height-dependent disturbance instead of a constant one.
+\restodo{Needs a data source and the interpolation scheme -- whether speed and direction are
+interpolated separately or the vector components are. The two are different operations, interpolating
+a direction has to handle the wrap, and they disagree most exactly where the profile veers fastest.}
+
+\paragraph{Vector field.} A full numerical wind field evaluated by interpolation rather than a
+single vertical profile: varying in all three spatial dimensions and in time, as produced by a
+mesoscale or NWP weather model.
+\restodo{Needs a source and two decisions before anything is derived: which model, at what grid
+resolution, and how it is interpolated in time between output steps. Also needs an honest statement
+of whether any part of the flight regime justifies it at all -- a sounding-rocket trajectory is
+narrow enough horizontally that one vertical profile may be indistinguishable from a field, in which
+case this entry stays a documented non-choice. Note that this tier alone makes wind a function of
+absolute time and launch date, which the three above are not.}
+
+\nomenclature{$\rho$}{Air density (kg/m\textsuperscript{3})}
+\nomenclature{$a$}{Speed of sound (m/s)}
+\nomenclature{$L$}{Atmospheric temperature lapse rate, $\mathrm{d}T/\mathrm{d}h$ (K/m)}
+\nomenclature{$R$}{Specific gas constant for dry air (J/(kg\,K))}
+\nomenclature{$\gamma$}{Ratio of specific heats for air (dimensionless); distinct from the
+relative-wind direction angle of \S\ref{model:aerodynamics}}
+\nomenclature{$T_v$}{Virtual temperature, the humidity-corrected temperature (K)}
+\nomenclature{$w$}{Water-vapour mixing ratio (dimensionless)}
+\nomenclature{$\mu(T)$}{Dynamic viscosity of air (Pa\,s); distinct from the gravitational
+parameter $\mu$ of \S\ref{model:gravity}}
+\nomenclature{$\mathit{Re}$}{Reynolds number (dimensionless)}
+\nomenclature{$\bm{v}_{\text{wind}}$}{Wind velocity, the velocity of the air itself (m/s)}

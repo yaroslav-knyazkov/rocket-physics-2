@@ -63,10 +63,10 @@ With the nozzle on the body axis at $x_e$ and a \emph{commanded} gimbal deflecti
     M_{\text{thrust}} = -\, T \left( x_e - x_{\text{cg}}(t) \right) \sin\delta ,
 \end{equation*}
 %
-which vanishes for $\delta = 0$. This term, not the force, is what makes a control system possible
-at all, and it is where the control systems of \S\ref{sec:systems-control} act. The moment is
-defined with the thrust that produces it; the actuation model (\S\ref{model:actuation}) owns only
-how fast a commanded $\delta$ is attained.
+which vanishes for $\delta = 0$. This term, not the force, is what makes thrust-vector control
+possible at all: it is the mechanism any attitude controller acts through. The moment is defined
+with the thrust that produces it; the actuation model (\S\ref{model:actuation}) owns only how fast
+a commanded $\delta$ is attained.
 
 $\delta$ here means a deliberate thrust-vector deflection and nothing else. A nozzle also sits at
 some small uncommanded angle to the body axis, from manufacturing and assembly tolerance, and that
