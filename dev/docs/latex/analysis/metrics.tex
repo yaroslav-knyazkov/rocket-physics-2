@@ -37,10 +37,21 @@ so the margin is constant outside the burn and the minimum is attained within it
 the burn or the other whenever that history is monotone.
 
 A motor aft of the centre of mass drives $\mathit{SM}$ up through the burn: the centre of mass
-moves forward away from the emptying station, so its distance to a fixed $x_{\text{cp}}$ grows. A
-tank ahead of the centre of mass drives it down, by the same argument with the sign reversed. The
-second case is the one the metric exists for: a vehicle with adequate margin at ignition can cross
-into $\mathit{SM} < 0$ before burnout, and nothing in the trajectory marks the crossing, so it is
-found only by evaluating the history. Which case a given vehicle is, and the worked excursion
-$\zeta (x_p - x_s)/d_{\text{ref}}$ that goes with it, needs a reference-vehicle configuration this
-project does not yet have, and is held in \S\ref{sec:backlog:mass-open}.
+moves away from the station the propellant is leaving, which with stations counted aft
+(\S\ref{sec:appendix:conventions}) means forward, so its distance to a fixed $x_{\text{cp}}$ grows.
+A tank ahead of the centre of mass drives it down, by the same argument with the sign reversed.
+Which case a vehicle is in is fixed for the whole burn and not only at ignition, because
+$x_{\text{cg}}(t)$ stays between $x_s$ and $x_p$ and never crosses $x_p$
+(\S\ref{model:mass:cg}): the sign of $x_p - x_{\text{cg}}$ cannot flip part-way through.
+
+The second case is the one the metric exists for: a vehicle with adequate margin at ignition can
+cross into $\mathit{SM} < 0$ before burnout. No \emph{event} marks that crossing. Rail exit,
+burnout and apogee are each a threshold on an integrated state, locatable in a trajectory by a
+model that has no stability in it at all; static margin is not a state in any model of this report,
+so the crossing is found by evaluating the history and in no other way. A model that integrates
+attitude (\S\ref{sec:systems-flight:m2}, \S\ref{sec:systems-flight:m3}) does show a consequence --
+the pitch oscillation stops being an oscillation and the attitude diverges -- but that is a symptom
+appearing after the fact, and the point-mass model shows nothing whatever. Which case a given
+vehicle is, and the worked excursion $\zeta (x_p - x_s)/d_{\text{ref}}$ that goes with it, needs a
+reference-vehicle configuration this project does not yet have, and is held in
+\S\ref{sec:backlog:mass-open}.

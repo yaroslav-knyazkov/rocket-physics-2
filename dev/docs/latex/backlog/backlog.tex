@@ -158,7 +158,8 @@ item under another name: the same source supplies it, and (b), (c) and (d) apply
 \label{sec:backlog:mass-open}
 
 The mass model (\S\ref{model:mass}) is derived in full, and two things it cannot settle by
-derivation are held here. Neither blocks the model; each blocks one sentence of it.
+derivation are held here -- the second of them about the motor subsections it reads its propellant
+histories from. Neither blocks the model; each blocks one sentence of it.
 
 \emph{A reference vehicle.} The direction the centre of mass travels over a burn is decided by one
 sign, that of $x_p - x_{\text{cg}}$, and which way a particular vehicle falls is a fact about the
@@ -172,18 +173,40 @@ propellant mass fraction $\zeta$, the inert-to-propellant station separation $x_
 reference diameter. All three are known before any trajectory is computed.
 
 \emph{Citations to verify against the primary sources.} Two references are named in
-\S\ref{model:mass} from standing knowledge rather than from the documents themselves, because the
-sources were not reachable when the section was written, and both need checking before the report
-is circulated. Sutton and Biblarz, \emph{Rocket Propulsion Elements}, is cited for the definitions
-of total and specific impulse and for the core-burner / end-burner / whole-surface grain
-terminology; the authors and title are certain, the edition and the chapter are not, and the
+\S\ref{model:thrust:depletion} and \S\ref{model:thrust:grain} -- the two subsections the mass model
+reads its propellant histories from -- from standing knowledge rather than from the documents
+themselves, because the sources were not reachable when they were written, and both need checking
+before the report is circulated. Sutton and Biblarz, \emph{Rocket Propulsion Elements}, is cited for
+the definitions of total and specific impulse and for the core-burner / end-burner / whole-surface
+grain terminology; the authors and title are certain, the edition and the chapter are not, and the
 citation currently pins neither. Separately, Niskanen's \emph{OpenRocket Technical Documentation}
 -- already cited in \S\ref{model:aerodynamics:coefficients} for Barrowman's method -- is the
 obvious place to check the solid-cylinder-versus-hollow-cylinder question against an independent
-implementation, and is deliberately \emph{not} cited for it in \S\ref{model:mass:grain}: the
-conclusion there rests on the magnitude comparison derived in place, which stands on its own, and
-no claim is made about what any other simulator does. Confirming or contradicting it from that
-document is worth doing and is not load-bearing.
+implementation, and is deliberately \emph{not} cited for it in
+\S\ref{sec:analysis:inertia:grain}: the conclusion there rests on the magnitude comparison derived
+in place, which stands on its own, and no claim is made about what any other simulator does.
+Confirming or contradicting it from that document is worth doing and is not load-bearing.
+
+\subsection{Reserved: liquid and hybrid propellant tankage}
+\label{sec:backlog:liquid-tankage}
+
+The two depletion models (\S\ref{model:thrust:depletion}) hold for any chemical rocket, because
+$\dot{m} = T/(g_0 I_{\text{sp}})$ is a rearrangement of the definition of specific impulse and
+carries no assumption about the propellant's phase. Everything downstream of the mass history does
+not. The report represents the propellant as one rigid body of mass $m_{\text{prop}}(t)$ at a
+station $x_p$ that moves only as a grain burns back (\S\ref{model:mass:cg}), with an inertia taken
+from a burning cylinder (\S\ref{model:thrust:grain}) -- a solid-motor idealisation throughout.
+
+\restodo{Liquid and hybrid vehicles need a different treatment of the same three histories, and it
+is reserved rather than approximated here because the difference is structural and not a matter of
+coefficients: propellant in two tanks rather than one grain, so $m_{\text{prop}}(t)$ splits into
+fuel and oxidiser histories with their own stations and their own mixture ratio; a continuously
+travelling $x_p$ as each tank drains, which is the case the monotonicity argument of
+\S\ref{model:mass:cg} explicitly excludes; and a free liquid surface, for which propellant slosh is
+a dynamic degree of freedom with its own frequency rather than an inertia term -- the rigid
+``frozen propellant'' inertia being a first-order stand-in whose validity would itself have to be
+stated. None of it is needed while the report covers solid motors, and none of it should be
+inferred from the solid-motor expressions by analogy.}
 
 \subsection{Reserved names: space-flight disturbances}
 \label{sec:backlog:reserved}
