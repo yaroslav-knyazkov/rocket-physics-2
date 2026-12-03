@@ -114,7 +114,7 @@ that adds $J_2$ reproduces only the smaller share.
 \subsection{Deferred: aerodynamic coefficient tables}
 \label{sec:backlog:aero-tables}
 
-The tabulated tier of \S\ref{model:aerodynamics:coefficients} is written there as a tier and not
+The tabulated tier of \S\ref{model:aerodynamics:cfd} is written there as a tier and not
 as a model, because everything that would make it one is a decision about data this report does
 not have yet. Unlike the two lower tiers, nothing here is settled by reading a source: a citation
 can say what interpolation schemes exist, not which one this vehicle's coefficients should be read
@@ -157,12 +157,18 @@ item under another name: the same source supplies it, and (b), (c) and (d) apply
 \subsection{Deferred analysis: static stability}
 \label{sec:backlog:static-stability}
 
-A combined static-stability analysis does not exist yet. The pieces are scattered across three
-files: the static-margin history belongs to \S\ref{sec:analysis:metrics:static-margin}, the pitch
-natural frequency's sensitivity to $I_{yy}$ to \S\ref{sec:analysis:inertia}, and the damping
-coefficients that set how fast a disturbance decays to \S\ref{model:aerodynamics}. Nothing ties
-the three into one discussion of what makes the vehicle statically stable, by how much, and over
-what part of the flight; that synthesis is owed and is not a rederivation of any one piece.
+A combined static-stability analysis now exists at \S\ref{sec:analysis:stability}, tying together
+the three pieces that used to sit unconnected in three files: the static-margin history
+(\S\ref{sec:analysis:metrics:static-margin}), the pitch natural frequency and its sensitivity to
+$I_{yy}$ (\S\ref{sec:analysis:inertia:omega-n}), and the damping coefficients that decide whether
+the resulting oscillation decays (\S\ref{model:aerodynamics:damping}). What that synthesis gives is
+qualitative: the sign condition on $\mathit{SM}$ that decides whether $\omega_n$ is a real
+frequency at all, the separate sign condition on $C_{m_q}$ that decides whether the oscillation it
+describes decays, and the direction every input moves through a burn. What is still owed is the
+single further step of combining them quantitatively for a real vehicle -- whether $\mathit{SM}$
+actually crosses zero before burnout, and what numeric $\omega_n$ and decay rate that vehicle would
+show -- which needs the reference-vehicle configuration \S\ref{sec:backlog:mass-open} already
+defers, and nothing further to derive.
 
 \subsection{Deferred: misalignment analysis}
 \label{sec:backlog:misalignment-analysis}

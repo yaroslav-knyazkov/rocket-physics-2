@@ -54,3 +54,53 @@ observable at all: a point mass cannot respond to a misalignment moment
 (\S\ref{sec:systems-flight:m1}).}
 
 \nomenclature[D]{$\delta_{\text{mis}}$}{Thrust misalignment angle, a dispersion input (rad)}
+
+\subsection{Static stability}
+\label{sec:analysis:stability}
+
+\notsim{derived here, not coded, and not yet usable as a check: both of its inputs are missing
+from the simulator -- the transverse slope (no aerodynamics) and the pitch inertia
+(\S\ref{model:mass}).}
+
+Aerodynamic stiffness against pitch inertia sets a natural frequency. Linearising the
+pitch-plane rotational equation (\S\ref{sec:systems-flight:m2}) about a trimmed condition gives the
+short-period pitch oscillation
+%
+\begin{equation*}
+    \omega_n = \sqrt{
+        \frac{\bar{q}\, S_{\text{ref}}\, d_{\text{ref}}\, C_{Z_\alpha}\, \mathit{SM}}
+             {I_{yy}}
+    } ,
+\end{equation*}
+%
+with $I_{yy}$ from the mass model (\S\ref{model:mass}). The numerator is the restoring stiffness
+and the denominator the inertia resisting it, so $\omega_n$ is a property of the model and not of
+any integration scheme -- and a closed-form check on an implemented moment equation, as vacuum
+ballistics is for the point-mass equations (\S\ref{sec:systems-flight:m1}). It is a linearized
+expression by construction: it is linear in $C_{Z_\alpha}$, so a CFD table
+(\S\ref{model:aerodynamics:cfd}) enters it only through the local slope at the trim condition being
+linearised about.
+
+The sign of $\mathit{SM}$ decides what $\omega_n$ means rather than merely its size.
+$\mathit{SM} > 0$ -- centre of pressure aft of centre of mass -- makes $C_{m_\alpha}$ negative and
+the moment restoring: the vehicle weathercocks into the relative wind, and $\omega_n$ is a real
+oscillation frequency. $\mathit{SM} < 0$ is statically unstable, the moment is divergent rather
+than restoring, and no amount of damping fixes it: the quantity under the root is negative and
+there is no frequency to compute. A statically stable vehicle with no damping still oscillates at
+$\omega_n$ without decaying; it is the damping coefficients
+(\S\ref{model:aerodynamics:damping}, $C_{m_q} < 0$) that make a restoring oscillation decay rather
+than persist, a second and independent question from whether it restores at all.
+
+This ties together the three pieces that have so far been derived separately. Over a burn the
+static margin typically moves monotonically as the centre of mass travels past a fixed
+$x_{\text{cp}}$ (\S\ref{sec:analysis:metrics:static-margin}), while $I_{yy}$ falls through the same
+burn (\S\ref{sec:analysis:inertia:omega-n}) and $\bar{q}$ rises with speed -- and every one of those
+three pushes $\omega_n$ the same way, so the short-period frequency climbs through a burn in which
+the margin is growing. What the three pieces do not yet answer, because none of them is evaluated
+against a real vehicle, is the question that actually matters for a given rocket: whether
+$\mathit{SM}$ crosses zero -- switching $\omega_n$ from a real frequency to no frequency at all --
+before burnout. That quantitative step needs the reference-vehicle configuration
+\S\ref{sec:backlog:mass-open} already defers, and nothing further to derive.
+
+\nomenclature[G]{$\omega_n$}{Short-period pitch natural frequency (rad/s); real only for
+$\mathit{SM} > 0$}
