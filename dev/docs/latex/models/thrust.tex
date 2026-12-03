@@ -1,69 +1,63 @@
 \subsection{Thrust}
 \label{model:thrust}
 
-The thrust model returns a magnitude acting along the thrust direction $\hat{\bm{e}}_T$:
+The thrust force acts along the thrust direction $\hat{\bm{e}}_T$ at magnitude $T$,
 %
 \begin{equation*}
     \bm{F}_{\text{thrust}} = T\,\hat{\bm{e}}_T .
 \end{equation*}
 %
-What $\hat{\bm{e}}_T$ \emph{is} belongs to the dynamics model, not here: the velocity direction
-$\hat{\bm{v}}$ in the point-mass model (\S\ref{sec:systems-flight:m1}), the vehicle's own body
-axis $\hat{\bm{x}}_b$ in the rigid-body models, deflected there by whatever gimbal angle the
-actuation model (\S\ref{model:actuation}) commands.
+$T$ is physically a momentum-flux term plus a pressure term, derived in full below
+(\S\ref{model:thrust:magnitude}). What $\hat{\bm{e}}_T$ \emph{is} belongs to the dynamics model,
+not here: the velocity direction $\hat{\bm{v}}$ in the point-mass model
+(\S\ref{sec:systems-flight:m1}), the vehicle's own body axis $\hat{\bm{x}}_b$ in the rigid-body
+models.
 
-What the magnitude $T$ depends on is this section's business, and it splits into two models: a
-static one in which thrust is a function of time alone, and a dynamic one which adds the
-dependence on the flight environment.
+The force acts at the nozzle exit station $x_e$ on the body axis -- the centre of thrust, and a
+single-motor idealisation of the same kind as the centre of mass's (\S\ref{model:mass:inertia}).
 
-The section then carries what the motor spends in producing that thrust, because both quantities
+The section also carries what the motor spends in producing that thrust, because both quantities
 follow from the curve rather than from the airframe: the propellant depletion
 (\S\ref{model:thrust:depletion}) and the burning grain's own inertia
 (\S\ref{model:thrust:grain}). The mass model reads both and does not derive either
 (\S\ref{model:mass}).
 
-\subsubsection{Static model}
+\subsubsection{Thrust magnitude}
+\label{model:thrust:magnitude}
 
-Thrust magnitude is a function of time since ignition and of nothing else,
+The ideal rocket thrust equation splits $T$ into a momentum-flux term and a pressure term,
 %
 \begin{equation*}
-    T = T(t) ,
+    T = \dot{m}\, v_e + A_e\, (p_e - p_{\text{a}}) ,
 \end{equation*}
 %
-the measured or nominal motor curve read directly: ignition transient, the sustained phase, and
-tail-off. No ambient-pressure correction is applied, so the curve is used at whatever pressure it
-was measured at -- in practice sea level. This is the model a motor's published data sheet
-supports without further work.
+with $v_e$ the nozzle exit velocity, $A_e$ the nozzle exit area and $p_e$ the exit-plane static
+pressure (Sutton and Biblarz, \emph{Rocket Propulsion Elements}).
 
-\restodo{Derive the thrust curve itself: the measured curve as a function of time since ignition,
-and the shape differences between the motor classes the report covers. Constant thrust is the
-degenerate case of that curve, and the one for which the ascent has a closed-form solution to check
-against (\S\ref{sec:systems-flight:m1}). Total impulse and specific impulse are no longer part of
-what is owed here: both are stated as integrals of the curve in \S\ref{model:thrust:depletion},
-which is where they are used.}
+In practice $T(t)$ is read from an interpolated static (test-stand) thrust curve rather than
+derived term by term -- a motor data sheet gives the curve, not $\dot{m}$, $v_e$ and $p_e$
+individually -- with no ambient-pressure correction: the curve is used at whatever pressure it was
+measured at, in practice sea level.
 
-\subsubsection{Dynamic model}
-
+\paragraph{Ambient-pressure correction.}
 \notsim{not coded: the curve is used at the pressure it was measured at, and no simulated run
 reads an air state at all (\S\ref{model:atmosphere}).}
-
-The same curve, corrected for the ambient pressure the nozzle actually exhausts into,
+A curve measured at reference pressure $p_{\text{a},0}$ corrects to the actual ambient pressure
+$p_{\text{a}}$ through the pressure term's ambient dependence alone, since $\dot{m}\,v_e$ and
+$p_e$ are chamber-side and do not depend on altitude,
 %
 \begin{equation*}
-    T = T(t, p_{\text{a}}) ,
+    T(p_{\text{a}}) = T_{\text{meas}}(p_{\text{a},0}) + A_e\, (p_{\text{a},0} - p_{\text{a}}) .
 \end{equation*}
 %
-the correction running from the sea-level curve to the current ambient pressure through the nozzle
-exit area: a nozzle exhausting into thinner air loses less of its exit-plane momentum to back
-pressure, so thrust rises with altitude for the same chamber conditions. $p_{\text{a}}$ comes from
-the atmosphere model (\S\ref{model:atmosphere}), which is what makes this variant dynamic -- the
-motor is no longer an open-loop function of time but a component coupled to the trajectory through
-its own altitude.
+Thrust rises as $p_{\text{a}}$ falls: a nozzle exhausting into thinner air loses less of its
+exit-plane momentum to back pressure. $p_{\text{a}}$ comes from the atmosphere model
+(\S\ref{model:atmosphere}), which is what makes this correction dynamic rather than static -- the
+motor becomes a component coupled to the trajectory through its own altitude, rather than an
+open-loop function of time.
 
-\restodo{Derive the pressure correction explicitly: the exit-area term, the reference pressure the
-curve was measured at, and the resulting altitude dependence. State the altitude band in which the
-correction is smaller than the scatter between nominal and measured curves, since below that band
-the static model is not an approximation worth improving on.}
+\restodo{$A_e$ is not on every motor data sheet; a fallback estimate or a declared missing-data
+policy is owed before the correction above is usable across the motors this report covers.}
 
 \subsubsection{Propellant depletion}
 \label{model:thrust:depletion}
@@ -99,7 +93,7 @@ mass is
     m_b = m_0 - m_{\text{prop},0} = m_{\text{dry}} + m_{\text{casing}} ,
 \end{equation*}
 %
-exactly the inert parts of the mass model's parts list (\S\ref{model:mass}). Two numbers off a data
+exactly the mass model's inert parts (\S\ref{model:mass}). Two numbers off a data
 sheet are all this model needs, which is what makes it the simplest usable entry in the family.
 
 \paragraph{Thrust-curve coupled.} The flow rate is instead the one the motor curve implies point
@@ -115,7 +109,7 @@ rate:
     m(t) = m_0 - \frac{1}{g_0\, I_{\text{sp}}} \int_0^t T(\tau)\, \mathrm{d}\tau ,
 \end{equation*}
 %
-with $T(t)$ the curve of the static model above and $g_0$ standard gravity
+with $T(t)$ the thrust curve of \S\ref{model:thrust:magnitude} and $g_0$ standard gravity
 (\S\ref{sec:appendix:constants}). Depletion now follows the shape of the curve: fast through the
 ignition transient and the sustained phase, slow through tail-off. Burnout mass is
 %
@@ -138,17 +132,10 @@ data sheet at all, and the residual variation is a second-order effect inside a 
 already reading the measured curve for its shape.
 
 \paragraph{Scope: both models are motor-type-agnostic.} Neither depletion model assumes a solid
-motor. Specific impulse is \emph{defined} as thrust per unit weight flow,
-$I_{\text{sp}} = T/(\dot{m} g_0)$, for any chemical rocket, so $\dot{m} = T/(g_0 I_{\text{sp}})$ is
-a rearranged definition and not a solid-propellant result; a constant flow rate is likewise only an
-assumption about the rate's shape, and one that a pressure-fed liquid at a fixed operating point
-satisfies more nearly than a solid grain does. Holding $I_{\text{sp}}$ at its burn average is also
-the milder approximation for a liquid, whose chamber pressure is held where a solid's rises and
-falls with the burning area. What is solid-specific is everything downstream of the mass history:
-the grain inertia of \S\ref{model:thrust:grain} is derived from a burning cylinder and does not
-describe liquid tankage, where the propellant is two draining tanks with free surfaces rather than
-one rigid body at a fixed station, and where slosh is a degree of freedom rather than an inertia
-term. That case is reserved and not approximated (\S\ref{sec:backlog:liquid-tankage}).
+motor: $\dot{m} = T/(g_0 I_{\text{sp}})$ is a rearranged definition of specific impulse, and a
+constant flow rate is only an assumption about the rate's shape. What is solid-specific is
+everything downstream of the mass history -- the grain inertia of \S\ref{model:thrust:grain} --
+reserved for liquid and hybrid tankage rather than approximated (\S\ref{sec:backlog:liquid-tankage}).
 
 The relations used here -- total impulse as the integral of the thrust curve, specific impulse as
 impulse per unit propellant weight, and $\dot{m} = T/(g_0 I_{\text{sp}})$ as their consequence --
@@ -200,33 +187,18 @@ Which of the two forms -- solid cylinder at the instantaneous mass, or hollow cy
 instantaneous core radius -- is accurate enough is a different question for each axis, and is
 answered where the inertia history is analysed (\S\ref{sec:analysis:inertia:grain}).
 
-\subsubsection{Thrust moment}
+\subsubsection{Thrust direction}
+\label{model:thrust:direction}
 
 \notsim{not coded: the one dynamics model in the simulator is the point mass, which carries no
-moment equation for this term to enter (\S\ref{sec:systems-flight:m1}).}
+attitude for a gimbal angle to act on (\S\ref{sec:systems-flight:m1}).}
 
-With the nozzle on the body axis at $x_e$ and a \emph{commanded} gimbal deflection $\delta$,
-%
-\begin{equation*}
-    M_{\text{thrust}} = -\, T \left( x_e - x_{\text{cm}}(t) \right) \sin\delta ,
-\end{equation*}
-%
-which vanishes for $\delta = 0$. The nozzle station $x_e$ is measured aft from the tip of the
-nosecone like every other station in the report (\S\ref{sec:appendix:conventions}), so
-$x_e > x_{\text{cm}}(t)$ for the nozzle at the tail of the vehicle and the lever arm in brackets
-is positive throughout a flight.
-This term, not the force, is what makes thrust-vector control
-possible at all: it is the mechanism any attitude controller acts through. The moment is defined
-with the thrust that produces it; the actuation model (\S\ref{model:actuation}) owns only how fast
-a commanded $\delta$ is attained.
-
-$\delta$ here means a deliberate thrust-vector deflection and nothing else. A nozzle also sits at
-some small uncommanded angle to the body axis, from manufacturing and assembly tolerance, and that
-angle produces a moment through the same expression -- but it is not a physics model of this
-section: it is an uncontrolled parameter with a distribution rather than a value, and it belongs
-with the dispersion inputs (\S\ref{sec:analysis:dispersions}), where it is written
-$\delta_{\text{mis}}$ to keep the two apart. Conflating them makes a tolerance look like a control
-input and hides it from the Monte Carlo study that is the only place it can actually be assessed.
+$\hat{\bm{e}}_T$ is constant for a vehicle with no active guidance: aligned with the body axis
+($\delta = 0$), or fixed at some small unintentional misalignment from manufacturing and assembly
+tolerance. It can instead be commanded by a gimbal through an angle $\delta$; the actuator that
+attains a commanded $\delta$ is reserved, with no content yet (\S\ref{model:actuation}). Both
+cases, and the moment either produces, are derived together with the dispersion parameters
+(\S\ref{sec:analysis:dispersions}).
 
 \subsubsection{Multiple motors}
 
@@ -251,10 +223,15 @@ asymmetric or differential thrust first becomes observable, and (iii) a mass mod
 per motor.}
 
 \nomenclature[E]{$T$}{Thrust magnitude (N)}
-\nomenclature[G]{$p_{\text{a}}$}{Ambient pressure, at the nozzle exit plane and everywhere else the
-air state is used (Pa); unsubscripted $p$ is roll rate}
+\nomenclature[C]{$v_e$}{Nozzle exit velocity (m/s)}
+\nomenclature[A]{$A_e$}{Nozzle exit area (m\textsuperscript{2})}
+\nomenclature[G]{$p_e$}{Nozzle exit-plane static pressure (Pa)}
+\nomenclature[G]{$p_{\text{a}}$}{Ambient pressure, the back-pressure the nozzle exhausts against
+(Pa); $p_{\text{a},0}$ is a thrust curve's reference measurement pressure, typically sea level;
+unsubscripted $p$ is roll rate}
 \nomenclature[A]{$x_e$}{Nozzle exit station on the body axis (m), measured aft from the nosecone
-tip (\S\ref{sec:appendix:conventions})}
+tip (\S\ref{sec:appendix:conventions}); on-axis by the rotationally symmetric idealisation of
+\S\ref{model:mass:inertia}}
 \nomenclature[D]{$\delta$}{Commanded gimbal deflection of the thrust vector (rad)}
 \nomenclature[E]{$I_{\text{tot}}$, $I_{\text{sp}}$}{Total impulse (N\,s) and specific impulse (s);
 an upright descriptive subscript on $I$ marks an impulse, a pair of axis indices a moment of

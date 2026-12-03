@@ -26,16 +26,27 @@ moves when it is sampled. These are collected here, and not with the models that
 because they are an analysis construct -- a single Monte Carlo study perturbs several of them at
 once, and no model section owns that study.
 
-\paragraph{Thrust misalignment.} The nozzle sits at some small uncommanded angle
-$\delta_{\text{mis}}$ to the body axis, from manufacturing and assembly tolerance. It enters the
-physics through the thrust moment of \S\ref{model:thrust}, by the same expression as a commanded
-gimbal deflection, but it is not a control input and must not be read as one: it is a fixed,
-unknown, vehicle-specific bias drawn once per built rocket and constant for that flight. Its
+\paragraph{Thrust misalignment.} With the nozzle on the body axis at $x_e$ and a gimbal deflection
+$\delta$,
+%
+\begin{equation*}
+    M_{\text{thrust}} = -\, T \left( x_e - x_{\text{cm}}(t) \right) \sin\delta ,
+\end{equation*}
+%
+which vanishes for $\delta = 0$. $x_e > x_{\text{cm}}(t)$ for the nozzle at the tail of the
+vehicle, so the lever arm in brackets is positive throughout a flight. This term, not the force,
+is what makes thrust-vector control possible at all: it is the mechanism any attitude controller
+acts through.
+
+The nozzle also sits at some small uncommanded angle $\delta_{\text{mis}}$ to the body axis, from
+manufacturing and assembly tolerance, entering the moment above through the same expression as a
+commanded gimbal deflection -- but it is not a control input and must not be read as one: it is a
+fixed, unknown, vehicle-specific bias drawn once per built rocket and constant for that flight. Its
 visible effect is a persistent turning moment from ignition onwards, which the control system has
 to trim out and an unguided vehicle simply absorbs as a dispersion in the landing point.
 
 \restodo{Enumerate the remaining dispersion inputs with a distribution and a source for each --
-thrust-curve scatter against nominal, dry mass and centre-of-gravity tolerance, aerodynamic
+thrust-curve scatter against nominal, dry mass and centre-of-mass tolerance, aerodynamic
 coefficient uncertainty, the wind profile, and launch-rail attitude. For the misalignment angle
 specifically, find the tolerance a real motor mount holds, since the parameter is worthless
 without a credible magnitude. State also which dynamics model each parameter needs before it is

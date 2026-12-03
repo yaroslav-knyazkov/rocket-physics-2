@@ -154,6 +154,25 @@ $x_{\text{cm}}(t)$ -- the transonic forward shift of the centre of pressure bein
 matters, and precisely the one Barrowman's subsonic method cannot produce at all. It is the same
 item under another name: the same source supplies it, and (b), (c) and (d) apply to it unchanged.
 
+\subsection{Deferred analysis: static stability}
+\label{sec:backlog:static-stability}
+
+A combined static-stability analysis does not exist yet. The pieces are scattered across three
+files: the static-margin history belongs to \S\ref{sec:analysis:metrics:static-margin}, the pitch
+natural frequency's sensitivity to $I_{yy}$ to \S\ref{sec:analysis:inertia}, and the damping
+coefficients that set how fast a disturbance decays to \S\ref{model:aerodynamics}. Nothing ties
+the three into one discussion of what makes the vehicle statically stable, by how much, and over
+what part of the flight; that synthesis is owed and is not a rederivation of any one piece.
+
+\subsection{Deferred: misalignment analysis}
+\label{sec:backlog:misalignment-analysis}
+
+Beyond the thrust-misalignment moment of \S\ref{sec:analysis:dispersions} and its still-open
+question of a credible tolerance magnitude, no quantitative treatment exists of what that moment
+costs in flight: a trim angle under a given wind, or the control authority a gimbal needs to null
+it. Both need the six-degree-of-freedom model and a control law, neither of which this report has
+yet (\S\ref{sec:systems-flight:m3}).
+
 \subsection{Deferred: the two open items in the mass model}
 \label{sec:backlog:mass-open}
 
@@ -192,8 +211,11 @@ Confirming or contradicting it from that document is worth doing and is not load
 
 The two depletion models (\S\ref{model:thrust:depletion}) hold for any chemical rocket, because
 $\dot{m} = T/(g_0 I_{\text{sp}})$ is a rearrangement of the definition of specific impulse and
-carries no assumption about the propellant's phase. Everything downstream of the mass history does
-not. The report represents the propellant as one rigid body of mass $m_{\text{prop}}(t)$ at a
+carries no assumption about the propellant's phase; a constant flow rate is likewise only an
+assumption about the rate's shape, and one that a pressure-fed liquid at a fixed operating point
+satisfies more nearly than a solid grain does. Holding $I_{\text{sp}}$ at its burn average is also
+the milder approximation for a liquid, whose chamber pressure is held where a solid's rises and
+falls with the burning area. Everything downstream of the mass history does not. The report represents the propellant as one rigid body of mass $m_{\text{prop}}(t)$ at a
 station $x_p$ that moves only as a grain burns back (\S\ref{model:mass:cm}), with an inertia taken
 from a burning cylinder (\S\ref{model:thrust:grain}) -- a solid-motor idealisation throughout.
 
