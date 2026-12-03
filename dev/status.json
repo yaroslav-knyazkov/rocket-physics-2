@@ -141,6 +141,13 @@
       "choice": "User set a second standing rule, general to all future dev/docs/latex/models/*.tex sections (triggered by models/mass.tex's overview being too long and repeating content from its own subsubsections and from appendix/conventions.tex): a model section's opening paragraph, before its first subsubsection, states only which variables the section supplies -- not their definitions, derivations or conventions, which belong entirely to the subsubsections (or the appendix, for notation). To be written into appendix/conventions.tex as a short paragraph next to \"Definitions in the model sections, consequences in the analysis.\" Applied immediately to mass.tex's intro; not swept across other model sections (gravity.tex, thrust.tex, aerodynamics.tex) this round.",
       "author": "user",
       "user_approved": true
+    },
+    {
+      "date": "2026-12-03",
+      "topic": "LaTeX report: next-phase plan after aerodynamics + atmosphere definitions land",
+      "choice": "User stated the sequencing explicitly: finish the aerodynamics.tex and atmosphere.tex model definitions (in progress -- aerodynamics restructured into subsubsections with the on-axis/oddness coefficient argument, atmosphere getting research-backed citations for its open restodos), then one last full sweep through dev/docs/latex/models/*.tex, then start actual coding (developer agent) on the initial solver -- point mass (M1) only. Higher-fidelity solvers (M2 pitch-plane, M3 6-DOF) wait until the point-mass solver and \"the majority of the models required for now\" are done. This is a planning note for the orchestrator, not yet an action: no stage-2 tracker entry exists for the LaTeX report work (stage 1 is still the only stage, marked done) -- revisit stage structure when the sweep finishes and coding starts.",
+      "author": "user",
+      "user_approved": true
     }
   ],
   "deferred_decisions": [],
