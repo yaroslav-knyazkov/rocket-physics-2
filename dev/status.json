@@ -134,6 +134,13 @@
       "choice": "User set a standing rule going forward: dev/docs/latex/models/*.tex states equations/symbols/scope only, never \"what affects what\"/behavioural discussion — that moves to dev/docs/latex/analysis/*.tex. Written into appendix/conventions.tex as a named paragraph (\"Definitions in the model sections, consequences in the analysis\"). Applied so far to mass.tex's CG-travel/static-margin discussion (-> analysis/metrics.tex) and its inertia-sensitivity discussion (-> new analysis/inertia.tex). Earlier sections (gravity.tex, aerodynamics.tex) explicitly NOT retrofitted — candidate violations noted for a future pass: aerodynamics.tex's Static stability section (omega_n reasoning, damping-coefficient closing remarks) and, more borderline, gravity.tex's Numerical field scope justification.",
       "author": "user",
       "user_approved": true
+    },
+    {
+      "date": "2026-12-03",
+      "topic": "LaTeX report editorial convention: model-section intros list variables, do not re-derive",
+      "choice": "User set a second standing rule, general to all future dev/docs/latex/models/*.tex sections (triggered by models/mass.tex's overview being too long and repeating content from its own subsubsections and from appendix/conventions.tex): a model section's opening paragraph, before its first subsubsection, states only which variables the section supplies -- not their definitions, derivations or conventions, which belong entirely to the subsubsections (or the appendix, for notation). To be written into appendix/conventions.tex as a short paragraph next to \"Definitions in the model sections, consequences in the analysis.\" Applied immediately to mass.tex's intro; not swept across other model sections (gravity.tex, thrust.tex, aerodynamics.tex) this round.",
+      "author": "user",
+      "user_approved": true
     }
   ],
   "deferred_decisions": [],
