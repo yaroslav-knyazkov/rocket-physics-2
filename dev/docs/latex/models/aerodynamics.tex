@@ -140,12 +140,12 @@ tiers 1 and 2 below, which is every equation of motion in this report -- $x_{\te
 \emph{reference length}: one fixed location along the body axis, a geometric input of the same
 standing as the reference area $S_{\text{ref}}$ and the reference diameter $d_{\text{ref}}$. That
 is exactly the role Barrowman's method gives it, a single computed station for the vehicle as
-built. It is not a time-varying quantity, and in this it differs from $x_{\text{cg}}(t)$, which
+built. It is not a time-varying quantity, and in this it differs from $x_{\text{cm}}(t)$, which
 genuinely does move as propellant depletes (\S\ref{model:mass}). The static margin, in calibers of
 body diameter $d_{\text{ref}}$, is accordingly
 %
 \begin{equation*}
-    \mathit{SM} = \frac{x_{\text{cp}} - x_{\text{cg}}(t)}{d_{\text{ref}}} ,
+    \mathit{SM} = \frac{x_{\text{cp}} - x_{\text{cm}}(t)}{d_{\text{ref}}} ,
 \end{equation*}
 %
 both stations measured aft from the tip of the nosecone, which is the reference station every
@@ -154,7 +154,7 @@ body-frame vector is $\bm{r}_{\text{cp}} = -x_{\text{cp}}\hat{\bm{b}}_x$, and it
 the station, that enters the cross product below. $\mathit{SM} > 0$ -- centre of
 pressure aft of centre of mass -- makes $C_{m_\alpha}$ negative and the moment restoring: the
 vehicle weathercocks into the relative wind. $\mathit{SM} < 0$ is statically unstable and no
-amount of damping fixes it. Its time dependence is $x_{\text{cg}}(t)$'s alone, so $\mathit{SM}$ is
+amount of damping fixes it. Its time dependence is $x_{\text{cm}}(t)$'s alone, so $\mathit{SM}$ is
 a time history to be reported rather than a single number -- a burn history of the mass
 distribution read through a fixed aerodynamic station. Whether the tabulated tier
 (\S\ref{model:aerodynamics:coefficients}) should instead carry $x_{\text{cp}}$ as a function of
@@ -166,7 +166,7 @@ aerodynamic force acting at the centre of pressure, plus damping and roll terms 
 dimensionless derivatives:
 %
 \begin{equation*}
-    \bm{M}^{\,b}_{\text{aero}} = \left( \bm{r}_{\text{cp}} - \bm{r}_{\text{cg}}(t) \right)
+    \bm{M}^{\,b}_{\text{aero}} = \left( \bm{r}_{\text{cp}} - \bm{r}_{\text{cm}}(t) \right)
         \times \bm{F}^{\,b}_{\text{aero}}
         + \bm{M}^{\,b}_{\text{damp}},
     \qquad
@@ -396,7 +396,7 @@ as the single $C_{Z_\alpha}$}
 pitch plane $\alpha_z \equiv \alpha$ and $\alpha_y \equiv 0$}
 \nomenclature[D]{$\chi$}{Relative-wind direction angle in the pitch plane (rad), so that
 $\alpha_z = \vartheta - \chi$}
-\nomenclature[F]{$\mathit{SM}$}{Static margin, $(x_{\text{cp}} - x_{\text{cg}})/d_{\text{ref}}$, in
+\nomenclature[F]{$\mathit{SM}$}{Static margin, $(x_{\text{cp}} - x_{\text{cm}})/d_{\text{ref}}$, in
 calibers}
 \nomenclature[F]{$C_{m_q}$, $C_{l_p}$}{Pitch and roll damping coefficients: the coefficients
 multiplying an angular rate rather than an angle, both negative}

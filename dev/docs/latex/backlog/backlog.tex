@@ -150,7 +150,7 @@ them:
 The centre of pressure rides on the same decisions. Under this tier $x_{\text{cp}}$ can itself be
 carried as a function of Mach number and incidence rather than the single fixed station tiers 1
 and 2 treat it as, which puts a second source of variation into the static margin alongside
-$x_{\text{cg}}(t)$ -- the transonic forward shift of the centre of pressure being the case that
+$x_{\text{cm}}(t)$ -- the transonic forward shift of the centre of pressure being the case that
 matters, and precisely the one Barrowman's subsonic method cannot produce at all. It is the same
 item under another name: the same source supplies it, and (b), (c) and (d) apply to it unchanged.
 
@@ -162,7 +162,7 @@ derivation are held here -- the second of them about the motor subsections it re
 histories from. Neither blocks the model; each blocks one sentence of it.
 
 \emph{A reference vehicle.} The direction the centre of mass travels over a burn is decided by one
-sign, that of $x_p - x_{\text{cg}}$, and which way a particular vehicle falls is a fact about the
+sign, that of $x_p - x_{\text{cm}}$, and which way a particular vehicle falls is a fact about the
 vehicle rather than about the physics. The project has no reference-vehicle configuration to read
 that from: the only configuration in it is a generic fixture, declared by its own authors not to
 model anything real, and a worked $\zeta (x_p - x_s) / d_{\text{ref}}$ computed from an invented
@@ -194,7 +194,7 @@ The two depletion models (\S\ref{model:thrust:depletion}) hold for any chemical 
 $\dot{m} = T/(g_0 I_{\text{sp}})$ is a rearrangement of the definition of specific impulse and
 carries no assumption about the propellant's phase. Everything downstream of the mass history does
 not. The report represents the propellant as one rigid body of mass $m_{\text{prop}}(t)$ at a
-station $x_p$ that moves only as a grain burns back (\S\ref{model:mass:cg}), with an inertia taken
+station $x_p$ that moves only as a grain burns back (\S\ref{model:mass:cm}), with an inertia taken
 from a burning cylinder (\S\ref{model:thrust:grain}) -- a solid-motor idealisation throughout.
 
 \restodo{Liquid and hybrid vehicles need a different treatment of the same three histories, and it
@@ -202,7 +202,7 @@ is reserved rather than approximated here because the difference is structural a
 coefficients: propellant in two tanks rather than one grain, so $m_{\text{prop}}(t)$ splits into
 fuel and oxidiser histories with their own stations and their own mixture ratio; a continuously
 travelling $x_p$ as each tank drains, which is the case the monotonicity argument of
-\S\ref{model:mass:cg} explicitly excludes; and a free liquid surface, for which propellant slosh is
+\S\ref{model:mass:cm} explicitly excludes; and a free liquid surface, for which propellant slosh is
 a dynamic degree of freedom with its own frequency rather than an inertia term -- the rigid
 ``frozen propellant'' inertia being a first-order stand-in whose validity would itself have to be
 stated. None of it is needed while the report covers solid motors, and none of it should be

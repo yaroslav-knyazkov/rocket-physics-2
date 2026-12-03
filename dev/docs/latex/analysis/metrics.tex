@@ -21,28 +21,34 @@ presupposes.}
 (\S\ref{model:mass}), and a centre of pressure, which no run has either
 (\S\ref{model:aerodynamics}).}
 
-The history $\mathit{SM}(t) = \big( x_{\text{cp}} - x_{\text{cg}}(t) \big) / d_{\text{ref}}$ in
+The history $\mathit{SM}(t) = \big( x_{\text{cp}} - x_{\text{cm}}(t) \big) / d_{\text{ref}}$ in
 calibers, and the number reported from it is $\min_t \mathit{SM}(t)$ together with the time at
 which that minimum occurs. The metric presupposes the baseline aerodynamic treatment, in which
 $x_{\text{cp}}$ is a fixed reference station and not a time history
 (\S\ref{model:aerodynamics}); with $x_{\text{cp}}$ fixed the margin inherits all of its time
-dependence from the centre-of-mass history derived in \S\ref{model:mass:cg} and none of its own,
+dependence from the centre-of-mass history derived in \S\ref{model:mass:cm} and none of its own,
 %
 \begin{equation*}
     \frac{\mathrm{d}\mathit{SM}}{\mathrm{d}t}
-      = -\,\frac{1}{d_{\text{ref}}}\, \frac{\mathrm{d}x_{\text{cg}}}{\mathrm{d}t} ,
+      = -\,\frac{1}{d_{\text{ref}}}\, \frac{\mathrm{d}x_{\text{cm}}}{\mathrm{d}t} ,
 \end{equation*}
 %
 so the margin is constant outside the burn and the minimum is attained within it -- at one end of
 the burn or the other whenever that history is monotone.
+
+That derivative is two terms (\S\ref{model:mass:cm}), and only one of them matters below:
+propellant leaving the vehicle from a station that is not the current centre of mass. The other --
+the remaining propellant's own centre of mass travelling inside the vehicle as the grain burns back
+-- vanishes for a grain that burns symmetrically about its own mid-plane and is the whole story for
+an end burner; neither case changes the sign argument that follows.
 
 A motor aft of the centre of mass drives $\mathit{SM}$ up through the burn: the centre of mass
 moves away from the station the propellant is leaving, which with stations counted aft
 (\S\ref{sec:appendix:conventions}) means forward, so its distance to a fixed $x_{\text{cp}}$ grows.
 A tank ahead of the centre of mass drives it down, by the same argument with the sign reversed.
 Which case a vehicle is in is fixed for the whole burn and not only at ignition, because
-$x_{\text{cg}}(t)$ stays between $x_s$ and $x_p$ and never crosses $x_p$
-(\S\ref{model:mass:cg}): the sign of $x_p - x_{\text{cg}}$ cannot flip part-way through.
+$x_{\text{cm}}(t)$ stays between $x_s$ and $x_p$ and never crosses $x_p$
+(\S\ref{model:mass:cm}): the sign of $x_p - x_{\text{cm}}$ cannot flip part-way through.
 
 The second case is the one the metric exists for: a vehicle with adequate margin at ignition can
 cross into $\mathit{SM} < 0$ before burnout. No \emph{event} marks that crossing. Rail exit,

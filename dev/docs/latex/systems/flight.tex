@@ -24,17 +24,25 @@ atmospheric flight, each defined by the model family that supplies it:
 % Manual \item[(a)] labels rather than enumitem's [label=(\alph*)]: enumitem is not in the
 % preamble, and standard enumerate takes an explicit label argument without it.
 \begin{enumerate}
-    \item[(a)] $\bm{F}_{\text{weight}}$, mass times the local gravitational acceleration
-        (\S\ref{model:gravity}).
+    \item[(a)] $\bm{F}_{\text{weight}}$, mass times the local gravitational acceleration, acting
+        at the centre of mass by definition (\S\ref{model:gravity}).
     \item[(b)] $\bm{F}_{\text{thrust}}$, a magnitude $T$ along the thrust direction
-        $\hat{\bm{e}}_T$ (\S\ref{model:thrust}).
+        $\hat{\bm{e}}_T$, acting at the nozzle station $x_e$ on the body axis
+        (\S\ref{model:thrust}).
     \item[(c)] $\bm{F}_{\text{aero}}$, the body-axis axial and transverse forces from the velocity
-        relative to the air (\S\ref{model:aerodynamics}, through \S\ref{model:atmosphere} and
-        \S\ref{model:wind}).
+        relative to the air, acting at the centre of pressure $x_{\text{cp}}$
+        (\S\ref{model:aerodynamics}, through \S\ref{model:atmosphere} and \S\ref{model:wind}).
     \item[(d)] $\bm{M}_{\text{thrust}}$, the moment of gimballed or misaligned thrust
         (\S\ref{model:thrust}), and $\bm{M}_{\text{aero}}$, the aerodynamic moment
         (\S\ref{model:aerodynamics}).
 \end{enumerate}
+%
+\label{sec:systems-flight:application}
+Where each force or moment acts is documented with the model that supplies it, never collected
+into a central table here -- a deliberate convention, since the point of application is part of
+the definition of the quantity and drifts out of agreement with it the moment the two are written
+in different places. The three stations named above -- $x_e$, $x_{\text{cp}}$ and the centre of
+mass -- are what that convention produces.
 
 Summing the forces gives the translational equation of motion; summing the moments about the
 instantaneous centre of mass gives the rotational one:
@@ -51,7 +59,7 @@ instantaneous centre of mass gives the rotational one:
 %
 The mass rate is stated here once and nowhere else: all three models carry $m$ as a state
 component and integrate it, and none of them repeats its equation. How the moving centre of mass
-$\bm{r}_{\text{cg}}(t)$, $x_{\text{cg}}(t)$ and the inertias $I_{yy}(t)$, $\bm{I}(t)$ are actually
+$\bm{r}_{\text{cm}}(t)$, $x_{\text{cm}}(t)$ and the inertias $I_{yy}(t)$, $\bm{I}(t)$ are actually
 computed is the mass model's business (\S\ref{model:mass}), and $\dot{m}(t)$ itself is the motor's
 (\S\ref{model:thrust:depletion}); below they all appear by symbol only.
 

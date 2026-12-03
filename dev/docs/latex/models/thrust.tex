@@ -208,12 +208,12 @@ moment equation for this term to enter (\S\ref{sec:systems-flight:m1}).}
 With the nozzle on the body axis at $x_e$ and a \emph{commanded} gimbal deflection $\delta$,
 %
 \begin{equation*}
-    M_{\text{thrust}} = -\, T \left( x_e - x_{\text{cg}}(t) \right) \sin\delta ,
+    M_{\text{thrust}} = -\, T \left( x_e - x_{\text{cm}}(t) \right) \sin\delta ,
 \end{equation*}
 %
 which vanishes for $\delta = 0$. The nozzle station $x_e$ is measured aft from the tip of the
 nosecone like every other station in the report (\S\ref{sec:appendix:conventions}), so
-$x_e > x_{\text{cg}}(t)$ for the nozzle at the tail of the vehicle and the lever arm in brackets
+$x_e > x_{\text{cm}}(t)$ for the nozzle at the tail of the vehicle and the lever arm in brackets
 is positive throughout a flight.
 This term, not the force, is what makes thrust-vector control
 possible at all: it is the mechanism any attitude controller acts through. The moment is defined
@@ -237,7 +237,7 @@ is a sum, at force and at moment level,
     \bm{F}_{\text{thrust}} = \sum_{k=1}^{N} \bm{F}_{\text{thrust},k},
     \qquad
     \bm{M}_{\text{thrust}} = \sum_{k=1}^{N}
-        \left( \bm{r}_k - \bm{r}_{\text{cg}} \right) \times \bm{F}_{\text{thrust},k},
+        \left( \bm{r}_k - \bm{r}_{\text{cm}} \right) \times \bm{F}_{\text{thrust},k},
 \end{equation*}
 %
 where $\bm{r}_k$ is the $k$-th nozzle's attachment point. Everything else in this report is
