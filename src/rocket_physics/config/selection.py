@@ -58,7 +58,7 @@ class GravitySelection(ModelSelection):
 
 
 class AeroSelection(ModelSelection):
-    """Used by `vehicle.py`'s `aero` field. Family name matches `models/aerodynamics/`
+    """Used by `rocket.py`'s `aero` field. Family name matches `models/aerodynamics/`
     (§7), not the shorter "aero" some architecture prose uses informally."""
 
     family: Literal["aerodynamics"] = "aerodynamics"

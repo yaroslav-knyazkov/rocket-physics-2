@@ -6,15 +6,16 @@ dynamics = "point"
 seed = 42
 schema_version = 1
 
-[vehicle]
+[rocket]
 dry_mass = 5.0
 reference_area = 0.02
+reference_diameter = 0.05
 length = 1.2
 cg_dry = 0.6
 inertia_dry = { roll = 0.01, pitch = 1.5, yaw = 1.5 }
 geometry = { nose_length = 0.3, body_length = 0.8, fin_count = 4.0 }
 
-[vehicle.aero]
+[rocket.aero]
 name = "constant"
 
 [motor]

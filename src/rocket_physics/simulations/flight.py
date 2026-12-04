@@ -14,7 +14,7 @@ Scenario-translation judgment calls below belong to RP-008, not to `config/`'s e
   them as explicit keyword arguments (`d=3`, `n_members=1` by default) -- a forward note for a
   later ticket to add properly to the schema, not a silent omission.
 - **Initial conditions are derived from the Scenario, not a free input.** A real flight starts at
-  ignition: `V0=0`, `h0=Site.elevation`, `mass0=Vehicle.dry_mass+Motor.propellant_mass`,
+  ignition: `V0=0`, `h0=Site.elevation`, `mass0=Rocket.dry_mass+Motor.propellant_mass`,
   `theta0`/`psi0` from `Site.rail_elevation`/`rail_azimuth` (`dynamics/frames.py`). This also
   means every Scenario-driven run starts exactly at the `V->0` singularity `rhs_point.py` must
   guard -- not a corner case, the normal case.
@@ -29,7 +29,7 @@ Scenario-translation judgment calls below belong to RP-008, not to `config/`'s e
 - **Mass flow comes from `models/mass/linear_burn.py`, built directly from `Motor`** (same
   reasoning as thrust: no `ModelSelection` field exists for the mass family either).
 - **Drag is always zero.** No aerodynamics adapter is registered (`models/README.md`: "none
-  yet"), and `Vehicle.aero`'s selection is accepted but never resolved against the registry for
+  yet"), and `Rocket.aero`'s selection is accepted but never resolved against the registry for
   this reason -- M1 is zero-lift by construction (§5.4.1) and this package has no drag source to
   call yet either. A real aero adapter plugs in here once one exists (`register_model`, §6.2).
 - **`Environment.gravity` is the only family actually resolved against `models.registry`.**
@@ -188,7 +188,7 @@ def run_flight_from_scenario(
     y0 = np.zeros((n_members, layout.n_state))
     y0[:, layout.slices["h"]] = scenario.site.elevation
     y0[:, layout.slices["V"]] = 0.0  # ignition: V=0 -- exactly the rhs_point.py V->0 singularity
-    y0[:, layout.slices["mass"]] = scenario.vehicle.dry_mass + scenario.motor.propellant_mass
+    y0[:, layout.slices["mass"]] = scenario.rocket.dry_mass + scenario.motor.propellant_mass
     if d >= 2:
         y0[:, layout.slices["theta"]] = rail_elevation_to_flight_path_angle(
             scenario.site.rail_elevation
