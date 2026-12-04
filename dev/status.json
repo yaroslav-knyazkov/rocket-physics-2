@@ -32,7 +32,7 @@
       "id": 2,
       "name": "M1 point-mass models: vehicle/rocket, motor, atmosphere/environment, launch (reference frame, DOF switch)",
       "status": "in_progress",
-      "next": "developer TDD per dev/docs/task-stage2.md: RP-013 DONE (Vehicle->Rocket rename + reference_diameter, 280 passed, commit 7bd3402) -- next RP-014 (gravity magnitude x direction schema), then RP-015/RP-016 in parallel (DOF dispatcher; aero scaffold)",
+      "next": "developer TDD per dev/docs/task-stage2.md: RP-013 DONE (Vehicle->Rocket rename + reference_diameter, commit 7bd3402); RP-014 DONE (gravity magnitude x direction, Environment.gravity nested composite, 289 passed, commit 5edddf6) -- next RP-015/RP-016 in parallel (DOF dispatcher; aero scaffold)",
       "pending_approvals": []
     }
   ],
