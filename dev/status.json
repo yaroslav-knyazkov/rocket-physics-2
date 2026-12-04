@@ -32,7 +32,7 @@
       "id": 2,
       "name": "M1 point-mass models: vehicle/rocket, motor, atmosphere/environment, launch (reference frame, DOF switch)",
       "status": "in_progress",
-      "next": "All 4 tickets landed (commit 5b3d34a): RP-013 rename, RP-014 gravity magnitude x direction, RP-015 DOF dispatcher + stub RHS (caught/fixed a real dynamics-dispatch bug), RP-016 aerodynamics scaffold (linearized/tabulated/barrowman, unwired). Full suite 314 passed, ruff+format+model_docs clean. Next: qa pass on stage 2, then user decides what's next (M2, fx27 integration, or something else per task-stage2.md's own closing line).",
+      "next": "All 4 tickets landed and QA-passed (qa-report-stage2.md, commit b465207): RP-013 rename, RP-014 gravity magnitude x direction, RP-015 DOF dispatcher + stub RHS, RP-016 aerodynamics scaffold (linearized/tabulated/barrowman, unwired). QA found 1 minor defect (stale aero docstring in flight.py), fixed directly. Full suite 314 passed, ruff+format+model_docs clean. Not yet landed into main (still on wt/stage2-models). Next: documentation pass, then user decides what's next (land stage 2, M2, fx27 integration, or something else per task-stage2.md's own closing line).",
       "pending_approvals": []
     }
   ],
@@ -174,6 +174,20 @@
       "date": "2026-12-04",
       "topic": "Stage 2 architecture addendum (architecture-stage2.md): three decision forks resolved",
       "choice": "D1 -- rename config/vehicle.py's Vehicle to Rocket (user chose the rename over the architect's keep-Vehicle recommendation: touches every import, Scenario.vehicle->Scenario.rocket, AeroSelection cross-refs, architecture-stage1.md's own tables, all referencing tests -- a dedicated mechanical ticket). D2 -- Environment.gravity becomes a nested composite {magnitude, direction} (option A, matches the architect's own recommendation; breaks scenario.environment.gravity.name call sites and the registry's locked-entry-count test, both to be fixed in the same ticket). D3 -- barrowman_coefficients lives in models/aerodynamics/barrowman.py as a pure, unregistered L1 helper (matches the architect's recommendation). All three per dev/docs/architecture-stage2.md §22 (worktree wt/stage2-models).",
+      "author": "user",
+      "user_approved": true
+    },
+    {
+      "date": "2026-12-04",
+      "topic": "QA pass on stage 2 (dev/docs/qa-report-stage2.md, wt/stage2-models)",
+      "choice": "Independent QA re-verification of RP-013..RP-016 passed: 1 minor defect (stale \"no aerodynamics adapter registered\" docstring claim in simulations/flight.py, sibling of the one already fixed in dynamics/forces.py), 0 major, 0 blocker. Fixed directly by the orchestrator (commit b465207) rather than a new developer round -- same precedent as the earlier cross-ticket docstring fix. Full suite still 314 passed after the fix.",
+      "author": "orchestrator",
+      "user_approved": true
+    },
+    {
+      "date": "2026-12-04",
+      "topic": "New worktree wt/latex-v2 for the user's own parallel LaTeX-v2 editing",
+      "choice": "User asked for a separate branch/workspace to edit a \"version 2\" of the LaTeX model report independently of the orchestrator's own stage-2 work (which lives in wt/stage2-models). Created via wt.py new latex-v2 --no-link --db share (docs-only exception: no dependency/env link, no DB isolation needed). Worktree path: D:/Projects - Ongoing/rocket-physics-2-worktrees/latex-v2, branch wt/latex-v2 from origin/main. The user edits this tree by hand; no subagent assigned.",
       "author": "user",
       "user_approved": true
     }
