@@ -28,10 +28,11 @@ Scenario-translation judgment calls below belong to RP-008, not to `config/`'s e
   `"named"` is caller misuse and raises `ModelError`.
 - **Mass flow comes from `models/mass/linear_burn.py`, built directly from `Motor`** (same
   reasoning as thrust: no `ModelSelection` field exists for the mass family either).
-- **Drag is always zero.** No aerodynamics adapter is registered (`models/README.md`: "none
-  yet"), and `Rocket.aero`'s selection is accepted but never resolved against the registry for
-  this reason -- M1 is zero-lift by construction (§5.4.1) and this package has no drag source to
-  call yet either. A real aero adapter plugs in here once one exists (`register_model`, §6.2).
+- **Drag is always zero.** Aerodynamics adapters exist since RP-016 (`models/aerodynamics/linearized.py`,
+  `tabulated.py`) but are not wired into any RHS yet (`models/README.md`), so `Rocket.aero`'s
+  selection is accepted but never resolved against the registry here -- M1 is zero-lift by
+  construction (§5.4.1) and this module has no drag source to call yet either. A real aero
+  adapter wiring plugs in here once M2/M3 (or a future M1 extension) needs it (`register_model`, §6.2).
 - **`Environment.gravity` is the only family actually resolved against `models.registry`** --
   as two separate lookups, `gravity_magnitude` and `gravity_direction` (§17, D2 option A),
   composed into one `CompositeGravity` so the rest of this function (and `run_flight` itself)
