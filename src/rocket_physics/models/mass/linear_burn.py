@@ -6,7 +6,7 @@ needs *some* `MassModel`, and a constant/trivial shape does not fit this family 
 atmosphere/gravity/thrust/wind's test doubles do (`models/README.md`: "a constant mass model
 would mean no burn at all") -- the burn itself has to be modelled, even in its simplest linear
 form. **Not registered in `register_builtin_adapters`** (RP-006's `models/registry.py`; its own
-test locks the registry to exactly the four existing trivial entries) -- `simulations/
+test locks the registry to exactly the five existing trivial entries) -- `simulations/
 flight.py` builds this adapter directly from `config.motor.Motor`'s `propellant_mass`/
 `burn_time` fields, the same way thrust is read directly from `Motor.thrust_curve` rather than
 through the registry (`Motor` has no `ModelSelection` field for either family -- flagged as a

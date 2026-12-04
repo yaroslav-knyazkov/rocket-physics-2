@@ -45,9 +45,12 @@ params = { density_kg_m3 = 1.225 }
 [environment.wind]
 name = "zero"
 
-[environment.gravity]
+[environment.gravity.magnitude]
 name = "constant"
 params = { magnitude_m_s2 = 9.80665 }
+
+[environment.gravity.direction]
+name = "flat-earth"
 
 [control]
 law = "open-loop"
