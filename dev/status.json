@@ -20,13 +20,20 @@
     "security"
   ],
   "complexity": "simple",
-  "current_stage": 1,
+  "current_stage": 2,
   "stages": [
     {
       "id": 1,
       "name": "Core API, driven by the fx27 project",
       "status": "done",
       "archived": true
+    },
+    {
+      "id": 2,
+      "name": "M1 point-mass models: vehicle/rocket, motor, atmosphere/environment, launch (reference frame, DOF switch)",
+      "status": "in_progress",
+      "next": "architect to design Rocket/Vehicle DOF-switch (point/planar/6dof), aero model-type abstraction (linearized vs geometry-derived nonlinear vs lookup-table), gravity magnitude+direction, earth-vs-launch-site reference frame, against existing architecture-stage1.md; then developer TDD implementation per family",
+      "pending_approvals": ["architecture addendum for stage 2 (model-type/DOF/frame design forks)"]
     }
   ],
   "decisions": [
@@ -148,8 +155,7 @@
       "choice": "User stated the sequencing explicitly: finish the aerodynamics.tex and atmosphere.tex model definitions (in progress -- aerodynamics restructured into subsubsections with the on-axis/oddness coefficient argument, atmosphere getting research-backed citations for its open restodos), then one last full sweep through dev/docs/latex/models/*.tex, then start actual coding (developer agent) on the initial solver -- point mass (M1) only. Higher-fidelity solvers (M2 pitch-plane, M3 6-DOF) wait until the point-mass solver and \"the majority of the models required for now\" are done. This is a planning note for the orchestrator, not yet an action: no stage-2 tracker entry exists for the LaTeX report work (stage 1 is still the only stage, marked done) -- revisit stage structure when the sweep finishes and coding starts.",
       "author": "user",
       "user_approved": true
-    }
-  ],
+    },
     {
       "date": "2026-12-04",
       "topic": "LaTeX report: final models sweep + atmosphere round-2 research, landed to main",

@@ -13,17 +13,18 @@ Second version of the rocket-physics tool, reworked and optimized: software for 
 
 | Параметр | Значение |
 |---|---|
-| Стек | TODO — заполнит `/adapt-kit` |
-| Код backend / ядро | TODO — заполнит `/adapt-kit` |
-| Код frontend | TODO — заполнит `/adapt-kit` |
-| Запуск приложения | TODO — заполнит `/adapt-kit` |
-| Тесты backend — точечно | TODO — заполнит `/adapt-kit` |
-| Тесты backend — полный прогон | TODO — заполнит `/adapt-kit` |
-| Тесты frontend | TODO — заполнит `/adapt-kit` |
-| Сборка frontend (гейт перед QA) | TODO — заполнит `/adapt-kit` |
-| Базовые порты (backend / frontend) | TODO — заполнит `/adapt-kit` |
-| Тип деплоя | TODO — заполнит `/adapt-kit` |
-| Платные / внешние API | TODO — заполнит `/adapt-kit` |
+| Стек | Python 3.12/3.13, uv-managed, pydantic v2, numpy/scipy; чистая импортируемая библиотека (`src/rocket_physics`), без CLI (`project.scripts` запрещён, см. `tests/test_layering.py::test_no_console_scripts_in_pyproject`) |
+| Код backend / ядро | `src/rocket_physics/` (`config/`, `models/<family>/`, `dynamics/`, `numerics/`, `simulations/`, `types/`, `metrics/`, `optimizations/`, `presentation/`); публичный API — `api.py` (пока не построен, Seam 1) |
+| Код frontend | нет (библиотека без UI; `frontend-developer`/`design-track` выключены в kickoff) |
+| Запуск приложения | нет отдельного «запуска» — импортируется как пакет; `uv sync` для установки |
+| Тесты backend — точечно | `uv run pytest <путь или ::узел>`, напр. `uv run pytest tests/unit/test_x.py::test_y` |
+| Тесты backend — полный прогон | `uv run pytest` (по умолчанию исключает маркеры `perf`/`crosscheck`/`validation` — см. `pyproject.toml` `addopts`); обязателен также `tests/test_model_docs.py` (сверка LaTeX↔код, блокирующий, без маркера) |
+| Тесты frontend | н/п |
+| Сборка frontend (гейт перед QA) | н/п |
+| Линт/типы (гейт перед QA) | `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy` (advisory, не в гейте пока) |
+| Базовые порты (backend / frontend) | н/п (не сетевой сервис) |
+| Тип деплоя | нет деплоя — библиотека устанавливается как зависимость/пакет |
+| Платные / внешние API | нет |
 | Язык общения с пользователем | русский |
 | Worktree-режим | включён (настройки — `.claude/wt.config.json`) |
 
