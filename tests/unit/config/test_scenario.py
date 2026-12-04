@@ -1,4 +1,4 @@
-"""config/scenario.py: Scenario — vehicle, motor, site, environment, control, dynamics,
+"""config/scenario.py: Scenario — rocket, motor, site, environment, control, dynamics,
 integration, seed, schema_version (§5.1). The ticket's own tests: the fixture validates; each
 rule violation raises ConfigError; Scenario -> dict -> Scenario is an exact round-trip; an
 unknown model name in selection.py fails at validation time, not at run time.
