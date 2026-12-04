@@ -73,22 +73,28 @@ here.
 \notsim{neither coded nor derived -- no data source chosen yet, per the note below.}
 A profile interpolated from measurement: a balloon sounding of the
 actual launch site, giving temperature, pressure and humidity at a sequence of levels. This is the
-only tier that can be right about the day rather than about the average.
-\restodo{Needs a data source and an interpolation scheme, plus a statement of what happens outside
-the sounding's altitude support -- a sounding ends where the balloon burst, which is routinely
-below apogee, so the model is a measured profile below that and a fallback above it, and which
-fallback is a decision.}
+only tier that can be right about the day rather than about the average. The University of
+Wyoming sounding archive and NOAA's Integrated Global Radiosonde Archive (IGRA v2.2) are the two
+standard public sources; linear interpolation in $\ln p$, not in height, is the standard vertical
+convention for this kind of profile (Behne 2017; Durre 2017; Unidata/MetPy). A rubber weather
+balloon typically bursts around $29$--$32$ km at midlatitudes (Cullis 2017, \emph{BAMS}), though
+NWS cites over $35$ km as a representative high-end figure -- routinely below apogee for this
+report's regime.
+\restodo{Pick a station/archive for this report's launch site, and the fallback the model carries
+above the sounding's own top.}
 
 \paragraph{Projected data.}
 \notsim{neither coded nor derived -- no forecast product chosen yet, per the note below.}
 A forecast profile: predicted rather than measured conditions for a
 specific launch date, taken from a numerical weather-prediction model. The distinction from the
 tier above is not fidelity but availability -- a forecast exists before the launch, which is what
-makes it usable for a go/no-go decision and for pre-flight dispersion runs.
-\restodo{Needs a source: which forecast product, at what lead time and vertical resolution, and
-in what form it is retrieved. Also needs a statement of the forecast error at that lead time, since
-a projected profile is only worth more than the standard atmosphere while that error stays below
-the standard atmosphere's own departure from the day.}
+makes it usable for a go/no-go decision and for pre-flight dispersion runs. GFS (global,
+$\sim 13$ km grid, 6-hourly cycle) and HRRR (CONUS, $3$ km grid, hourly cycle, out to
+$18$--$48$ h) are the two standard named products (NWS RAH NWP comparison table); a representative
+short-range forecast error is on the order of $2$ m/s wind-speed RMSE and
+$\sim 2^{\circ}$C temperature RMSE at $24$--$48$ h lead time (Myers et al. 2024; Wyszogrodzki
+et al. 2013) -- the closest available figures, not a match to this report's altitude regime.
+\restodo{Pick the specific product and lead time for an actual launch.}
 
 \subsubsection{Pressure, density and humidity}
 \label{model:atmosphere:thermo}
@@ -273,22 +279,26 @@ the regime that needs this most.}
 \notsim{neither coded nor derived -- no data source chosen yet, per the note below.}
 A profile interpolated from a measured sounding, including the change of
 wind direction with height: the veering the analytical tier cannot represent, and what makes a
-crosswind a height-dependent disturbance instead of a constant one.
-\restodo{Needs a data source and the interpolation scheme -- whether speed and direction are
-interpolated separately or the vector components are. The two are different operations, interpolating
-a direction has to handle the wrap, and they disagree most exactly where the profile veers fastest.}
+crosswind a height-dependent disturbance instead of a constant one. For a vertical profile,
+component-based $(u, v)$ interpolation is the better-supported convention (Durre 2017; Met Office
+sounding practice), avoiding the direction-wrap problem Schaefer \& Doswell (1979) document for
+vector fields in general; \emph{temporal} interpolation of a wind field, by contrast, more often
+uses speed and direction with wrap-handling instead (Gorman 2009) -- a different interpolation
+axis, not a contradiction to resolve one way.
+\restodo{Pick the data source for this report's launch site.}
 
 \paragraph{Vector field.}
 \notsim{neither coded nor derived, and not yet established as worth either -- see the note below.}
 A full numerical wind field evaluated by interpolation rather than a
 single vertical profile: varying in all three spatial dimensions and in time, as produced by a
-mesoscale or NWP weather model.
-\restodo{Needs a source and two decisions before anything is derived: which model, at what grid
-resolution, and how it is interpolated in time between output steps. Also needs an honest statement
-of whether any part of the flight regime justifies it at all -- a sounding-rocket trajectory is
-narrow enough horizontally that one vertical profile may be indistinguishable from a field, in which
-case this entry stays a documented non-choice. Note that this tier alone makes wind a function of
-absolute time and launch date, which the three above are not.}
+mesoscale or NWP weather model. WRF-ARW, the model core underlying HRRR, is the standard named
+mesoscale family; linear interpolation between model output time steps is standard operational
+practice (NOAA National Blend of Models v5.0 documentation).
+\restodo{Pick the model and resolution, and settle whether this flight regime even justifies a
+full field over one profile -- a sounding-rocket trajectory is narrow enough horizontally that
+one vertical profile may be indistinguishable from a field, in which case this entry stays a
+documented non-choice. Note that this tier alone makes wind a function of absolute time and
+launch date, which the three above are not.}
 
 \nomenclature[G]{$\rho$}{Air density (kg/m\textsuperscript{3})}
 \nomenclature[G]{$T_{\text{a}}$}{Ambient air temperature (K); unsubscripted $T$ is thrust
