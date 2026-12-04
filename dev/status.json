@@ -32,8 +32,8 @@
       "id": 2,
       "name": "M1 point-mass models: vehicle/rocket, motor, atmosphere/environment, launch (reference frame, DOF switch)",
       "status": "in_progress",
-      "next": "architect to design: DOF switching scaffold only (point/planar/6dof shape, M1 physics implemented, 2D/3D deferred stubs per D7), aero model-type abstraction (linearized vs tabulated/derived -- two kinds, user-collapsed), gravity as composable magnitude x direction, earth-vs-launch-site reference frame -- against existing architecture-stage1.md; then developer TDD implementation of M1-scope pieces only",
-      "pending_approvals": ["architecture addendum for stage 2 (model-type/DOF-scaffold/frame design forks)"]
+      "next": "developer TDD per dev/docs/task-stage2.md: RP-013 DONE (Vehicle->Rocket rename + reference_diameter, 280 passed, commit 7bd3402) -- next RP-014 (gravity magnitude x direction schema), then RP-015/RP-016 in parallel (DOF dispatcher; aero scaffold)",
+      "pending_approvals": []
     }
   ],
   "decisions": [
