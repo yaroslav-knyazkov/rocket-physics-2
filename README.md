@@ -69,9 +69,9 @@ scenario = validate(config)
 result = run_simulation("flight", scenario)
 
 # Access trajectory, metadata, provenance
-print(result.trajectory.time)        # NumPy array, shape (N_steps,)
-print(result.trajectory.position)    # shape (3, N_steps)
-print(result.provenance.model_names) # which models were used
+print(result.trajectory.time)  # NumPy array, shape (N_steps,)
+print(result.trajectory.position)  # shape (3, N_steps)
+print(result.provenance.model_names)  # which models were used
 ```
 
 For more context, see the physics documentation in `dev/docs/latex/models/` (LaTeX) and the

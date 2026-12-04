@@ -42,6 +42,17 @@ Scenario-translation judgment calls below belong to RP-008, not to `config/`'s e
   event (no event-based "run until X" exists at this layer, §4.2 -- `FixedStepRK4` always
   integrates the whole supplied grid). Good enough for `api.run_simulation` to be wired up and
   functional; a real duration estimate is a later ticket's job.
+- **`Scenario.dynamics` is resolved through `dynamics/select.py::resolve_dynamics`**, not
+  hardcoded to `point_state(d=d)` + `make_point_mass_rhs` as it used to be (§16 -- closing a
+  real gap, not a design choice: `dynamics` was validated but never read). `run_flight_from_
+  scenario` calls `resolve_dynamics` itself and passes the resulting `rhs_factory` down into
+  `run_flight` as a new keyword parameter, rather than having `run_flight` call `resolve_
+  dynamics` or take an already-built `rhs` -- this is the option that touches zero of `run_
+  flight`'s existing parameters (every direct caller of `run_flight` keeps working unchanged,
+  via the new parameter's default). The initial-condition block above (`V0`/`h0`/`theta0`/`psi0`)
+  is still point-layout-only -- it is skipped (not adapted) for `"planar"`/`"6dof"`, since those
+  layouts have no such fields and `rhs_factory` raises `ModelError` before `run_flight` ever
+  integrates, making any initial state irrelevant for them.
 
 All of the above are RP-008's own judgment calls (the ticket's module boundary excludes
 `config/`), flagged in its report rather than reconciled silently.
@@ -63,6 +74,7 @@ from rocket_physics.dynamics.frames import (
     rail_elevation_to_flight_path_angle,
 )
 from rocket_physics.dynamics.rhs_point import DEFAULT_V_EPS, ModelOutput, make_point_mass_rhs
+from rocket_physics.dynamics.select import RHSFactory, resolve_dynamics
 from rocket_physics.errors import ModelError
 from rocket_physics.metrics import flight as flight_metrics
 from rocket_physics.models.gravity.composite import CompositeGravity
@@ -72,7 +84,7 @@ from rocket_physics.numerics.grid import make_step_grid
 from rocket_physics.numerics.rk4 import FixedStepRK4
 from rocket_physics.progress import NullSink, ProgressSink
 from rocket_physics.types.results import Provenance, SimulationResult
-from rocket_physics.types.state import State, point_state
+from rocket_physics.types.state import State
 from rocket_physics.types.trajectory import EventLog, Trajectory
 
 #: A fixed, generous flight-duration ceiling for `run_flight_from_scenario` -- see this module's
@@ -96,14 +108,21 @@ def run_flight(
     integrator_name: str = "FixedStepRK4",
     v_eps: float = DEFAULT_V_EPS,
     progress: ProgressSink | None = None,
+    rhs_factory: RHSFactory = make_point_mass_rhs,
 ) -> SimulationResult:
-    """The pure integration point: assemble M1's RHS (`dynamics/rhs_point.py`), integrate it
-    with `FixedStepRK4`, and package the result (§5.2). `rail_exit_speed` is only computed (and
-    only appears in `.metrics`) when `rail_length` is given -- the other two metrics (`apogee`,
-    `apogee_time`) are always meaningful and always present."""
+    """The pure integration point: assemble the layout's RHS, integrate it with `FixedStepRK4`,
+    and package the result (§5.2). `rail_exit_speed` is only computed (and only appears in
+    `.metrics`) when `rail_length` is given -- the other two metrics (`apogee`, `apogee_time`)
+    are always meaningful and always present.
+
+    **Judgment call (§16):** `rhs_factory` defaults to `make_point_mass_rhs` (M1) so every
+    existing direct caller of `run_flight` keeps working unchanged. `run_flight_from_scenario`
+    resolves `Scenario.dynamics` via `dynamics/select.py::resolve_dynamics` and passes the
+    resulting factory in explicitly -- `run_flight` itself never reads `Scenario.dynamics` or
+    calls `resolve_dynamics`, keeping this function's existing parameter list untouched."""
     progress_sink = progress or NullSink()
 
-    rhs = make_point_mass_rhs(
+    rhs = rhs_factory(
         layout,
         gravity_magnitude=gravity_magnitude,
         thrust=thrust,
@@ -175,7 +194,7 @@ def run_flight_from_scenario(
     and run it. This is what `simulations/registry.py` registers as the `"flight"` entry's
     `run` callable, and so what `api.run_simulation("flight", ...)` ultimately calls. See this
     module's own docstring for the judgment calls behind every resolution choice below."""
-    layout = point_state(d=d)
+    layout, rhs_factory = resolve_dynamics(scenario.dynamics, d=d)
 
     magnitude_entry = registry.get("gravity_magnitude", scenario.environment.gravity.magnitude.name)
     magnitude_adapter = magnitude_entry.factory(
@@ -195,15 +214,21 @@ def run_flight_from_scenario(
     ).flow_rate
 
     y0 = np.zeros((n_members, layout.n_state))
-    y0[:, layout.slices["h"]] = scenario.site.elevation
-    y0[:, layout.slices["V"]] = 0.0  # ignition: V=0 -- exactly the rhs_point.py V->0 singularity
-    y0[:, layout.slices["mass"]] = scenario.rocket.dry_mass + scenario.motor.propellant_mass
-    if d >= 2:
-        y0[:, layout.slices["theta"]] = rail_elevation_to_flight_path_angle(
-            scenario.site.rail_elevation
-        )
-    if d == 3:
-        y0[:, layout.slices["psi"]] = rail_azimuth_to_heading(scenario.site.rail_azimuth)
+    if layout.kind == "point":
+        # Point-layout field names ("h"/"V"/"theta"/"psi") only exist on this layout --
+        # `planar`/`6dof` have none of them (`types/state.py`'s field tuples differ entirely).
+        # For those two kinds `rhs_factory` (the M2/M3 stub) raises `ModelError` as soon as
+        # `run_flight` builds the RHS below, so `y0` is left as zeros rather than reaching for
+        # point-specific slices that would raise the wrong exception (`KeyError`) first.
+        y0[:, layout.slices["h"]] = scenario.site.elevation
+        y0[:, layout.slices["V"]] = 0.0  # ignition: V=0 -- the rhs_point.py V->0 singularity
+        y0[:, layout.slices["mass"]] = scenario.rocket.dry_mass + scenario.motor.propellant_mass
+        if d >= 2:
+            y0[:, layout.slices["theta"]] = rail_elevation_to_flight_path_angle(
+                scenario.site.rail_elevation
+            )
+        if d == 3:
+            y0[:, layout.slices["psi"]] = rail_azimuth_to_heading(scenario.site.rail_azimuth)
 
     t_grid = make_step_grid(
         0.0,
@@ -229,4 +254,5 @@ def run_flight_from_scenario(
         schema_version=scenario.schema_version,
         v_eps=DEFAULT_V_EPS,
         progress=progress,
+        rhs_factory=rhs_factory,
     )

@@ -16,7 +16,8 @@ inertia_dry = { roll = 0.01, pitch = 1.5, yaw = 1.5 }
 geometry = { nose_length = 0.3, body_length = 0.8, fin_count = 4.0 }
 
 [rocket.aero]
-name = "constant"
+name = "linearized"
+params = { c_x0 = 0.3, c_z_alpha = 2.0 }
 
 [motor]
 propellant_mass = 0.5

@@ -19,6 +19,7 @@ import numpy as np
 import pytest
 
 from rocket_physics.config.scenario import Scenario
+from rocket_physics.dynamics.rhs_planar import make_planar_rhs
 from rocket_physics.errors import ModelError
 from rocket_physics.models.registry import ModelRegistry, register_builtin_adapters
 from rocket_physics.simulations.flight import run_flight, run_flight_from_scenario
@@ -158,9 +159,7 @@ def test_run_flight_from_scenario_derives_theta0_psi0_mass0_from_the_scenario() 
     scenario = _demo_scenario_from(data)
     layout = point_state(d=3)
 
-    result = run_flight_from_scenario(
-        scenario, _builtin_registry(), d=3, flight_duration_s=1.0
-    )
+    result = run_flight_from_scenario(scenario, _builtin_registry(), d=3, flight_duration_s=1.0)
     y0 = result.trajectory.y[0, 0, :]
 
     # rail_elevation=85 deg, rail_azimuth=90 deg, dry_mass=5.0 + propellant_mass=0.5 (fixture).
@@ -176,9 +175,7 @@ def test_run_flight_from_scenario_omits_psi0_for_d2_but_still_sets_theta0() -> N
     scenario = _demo_scenario_from(data)
     layout = point_state(d=2)
 
-    result = run_flight_from_scenario(
-        scenario, _builtin_registry(), d=2, flight_duration_s=1.0
-    )
+    result = run_flight_from_scenario(scenario, _builtin_registry(), d=2, flight_duration_s=1.0)
     y0 = result.trajectory.y[0, 0, :]
 
     assert y0[layout.slices["theta"]][0] == pytest.approx(math.radians(85.0))
@@ -202,3 +199,48 @@ def test_run_flight_from_scenario_raises_model_error_on_a_named_thrust_curve() -
 
     with pytest.raises(ModelError):
         run_flight_from_scenario(scenario, _builtin_registry(), flight_duration_s=1.0)
+
+
+def test_run_flight_from_scenario_raises_model_error_for_dynamics_planar() -> None:
+    """Regression test (§16): `run_flight_from_scenario` used to ignore `Scenario.dynamics`
+    entirely and always run point-mass physics. A scenario declaring `dynamics="planar"` must
+    now fail loudly via `resolve_dynamics`'s M2 stub (`make_planar_rhs`), not silently return a
+    `SimulationResult` built from M1 equations under the wrong layout's name.
+
+    Matches on the M2 stub's own deferred-model message, not just `ModelError` generically --
+    `run_flight`'s *default* `rhs_factory` (`make_point_mass_rhs`) also raises `ModelError` for a
+    `"planar"` layout (its own `layout.kind != "point"` guard), so a bare
+    `pytest.raises(ModelError)` cannot tell "the resolved M2 stub ran" apart from "the resolved
+    factory was never forwarded and the point-mass default's unrelated guard fired instead"."""
+    data = _load_demo_rocket_data()
+    data["dynamics"] = "planar"
+    scenario = _demo_scenario_from(data)
+
+    with pytest.raises(ModelError, match="M2"):
+        run_flight_from_scenario(scenario, _builtin_registry(), flight_duration_s=1.0)
+
+
+def test_run_flight_from_scenario_actually_invokes_the_resolved_rhs_factory(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Spies on `dynamics/select.py`'s own `make_planar_rhs` reference to pin down that
+    `run_flight_from_scenario` forwards `resolve_dynamics`'s factory into `run_flight`, rather
+    than falling through to `run_flight`'s default `make_point_mass_rhs` -- which would raise a
+    *different*, misleading `ModelError` for the same scenario by coincidence (rhs_point.py's own
+    layout-kind guard), without ever calling the resolved M2 stub."""
+    data = _load_demo_rocket_data()
+    data["dynamics"] = "planar"
+    scenario = _demo_scenario_from(data)
+
+    calls: list[Any] = []
+
+    def spy_make_planar_rhs(layout: Any, **kwargs: Any) -> Any:
+        calls.append(layout)
+        return make_planar_rhs(layout, **kwargs)
+
+    monkeypatch.setattr("rocket_physics.dynamics.select.make_planar_rhs", spy_make_planar_rhs)
+
+    with pytest.raises(ModelError):
+        run_flight_from_scenario(scenario, _builtin_registry(), flight_duration_s=1.0)
+
+    assert calls, "make_planar_rhs (the factory resolve_dynamics returned) was never called"
