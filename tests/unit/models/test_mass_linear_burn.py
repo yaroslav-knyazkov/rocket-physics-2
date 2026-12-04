@@ -1,7 +1,7 @@
 """models/mass/linear_burn.py: the first real `MassModel` adapter (§4.2 Seam 3).
 
 Not registered in `register_builtin_adapters` (RP-006's registry; its own exhaustive test locks
-the registry to exactly the four existing trivial entries) -- `simulations/flight.py` builds
+the registry to exactly the five existing trivial entries) -- `simulations/flight.py` builds
 this adapter directly from `Motor.propellant_mass`/`burn_time` (RP-008's own judgment call, see
 its module docstring).
 """

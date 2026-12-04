@@ -53,8 +53,30 @@ class WindSelection(ModelSelection):
     family: Literal["wind"] = "wind"
 
 
-class GravitySelection(ModelSelection):
-    family: Literal["gravity"] = "gravity"
+class GravityMagnitudeSelection(ModelSelection):
+    """`ModelSelection` with `family` fixed to `"gravity_magnitude"` -- one half of
+    `GravitySelection` (§17, D2 option A)."""
+
+    family: Literal["gravity_magnitude"] = "gravity_magnitude"
+
+
+class GravityDirectionSelection(ModelSelection):
+    """`ModelSelection` with `family` fixed to `"gravity_direction"` -- the other half of
+    `GravitySelection` (§17, D2 option A)."""
+
+    family: Literal["gravity_direction"] = "gravity_direction"
+
+
+class GravitySelection(ConfigModel):
+    """Nested composite, **not** a flat `ModelSelection` (§17, D2 — resolved: option A). Gravity
+    is selected as two independently-resolved halves, magnitude and direction, composed by the
+    caller into one `CompositeGravity` (`models/gravity/composite.py`) rather than registered as
+    one combinatorial adapter per (magnitude, direction) pair. `Environment.gravity`'s field
+    name/type is unchanged; only this type's own shape changed, from `{family, name, params}` to
+    `{magnitude, direction}`."""
+
+    magnitude: GravityMagnitudeSelection
+    direction: GravityDirectionSelection
 
 
 class AeroSelection(ModelSelection):

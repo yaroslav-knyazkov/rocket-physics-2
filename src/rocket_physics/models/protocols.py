@@ -35,11 +35,27 @@ class AtmosphereModel(Protocol):
 
 
 @runtime_checkable
-class GravityModel(Protocol):
-    """M1's RHS uses gravity as a scalar magnitude (`g` in `dV/dt = (T-D)/m - g*sin(theta)`,
-    §5.4.1), not a vector — `magnitude(altitude)` is this seam's judgment-call signature."""
+class GravityMagnitudeModel(Protocol):
+    """Renamed from the earlier `GravityModel` (§17): M1's RHS uses gravity as a scalar
+    magnitude (`g` in `dV/dt = (T-D)/m - g*sin(theta)`, §5.4.1), not a vector —
+    `magnitude(altitude)` is this seam's judgment-call signature, unchanged by the rename."""
 
     def magnitude(self, altitude: np.ndarray) -> np.ndarray: ...
+
+
+@runtime_checkable
+class GravityDirectionModel(Protocol):
+    """New (§17): the other half of gravity, split out so magnitude and direction adapters can
+    be selected and composed independently (`models/gravity/composite.py::CompositeGravity`)
+    instead of one adapter per (magnitude, direction) combination. `position`'s shape/frame is
+    deliberately left unspecified here — no adapter beyond flat-Earth exists yet, and
+    flat-Earth's own implementation ignores the argument entirely (direction is
+    position-independent by definition, gravity.tex line 65-69). The first adapter that
+    actually needs a concrete position representation (radial: distance from Earth's centre;
+    ellipsoidal: geodetic lat/lon) is the one that gets to fix this shape — deferred by
+    construction, not by oversight, same spirit as this module's other judgment calls."""
+
+    def direction(self, position: np.ndarray) -> np.ndarray: ...
 
 
 @dataclass(frozen=True)

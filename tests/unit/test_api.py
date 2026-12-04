@@ -40,12 +40,13 @@ def test_list_models_returns_the_builtin_adapters() -> None:
         ("atmosphere", "constant"),
         ("wind", "zero"),
         ("thrust", "constant"),
-        ("gravity", "constant"),
+        ("gravity_magnitude", "constant"),
+        ("gravity_direction", "flat-earth"),
     }
 
 
 def test_list_models_can_be_scoped_to_one_family() -> None:
-    names = {entry.name for entry in api.list_models("gravity")}
+    names = {entry.name for entry in api.list_models("gravity_magnitude")}
     assert names == {"constant"}
 
 

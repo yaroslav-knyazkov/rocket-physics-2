@@ -32,9 +32,12 @@ Scenario-translation judgment calls below belong to RP-008, not to `config/`'s e
   yet"), and `Rocket.aero`'s selection is accepted but never resolved against the registry for
   this reason -- M1 is zero-lift by construction (§5.4.1) and this package has no drag source to
   call yet either. A real aero adapter plugs in here once one exists (`register_model`, §6.2).
-- **`Environment.gravity` is the only family actually resolved against `models.registry`.**
-  `Environment.wind` and `Control.sensor` are validated (shape-only) but never looked up or used
-  -- M1 has no side force and no control/actuation (§5.4.1).
+- **`Environment.gravity` is the only family actually resolved against `models.registry`** --
+  as two separate lookups, `gravity_magnitude` and `gravity_direction` (§17, D2 option A),
+  composed into one `CompositeGravity` so the rest of this function (and `run_flight` itself)
+  keeps calling a single `gravity_adapter.magnitude`. `Environment.wind` and `Control.sensor`
+  are validated (shape-only) but never looked up or used -- M1 has no side force and no
+  control/actuation (§5.4.1).
 - **Flight duration is a fixed, generous constant**, not derived from an apogee/ground-impact
   event (no event-based "run until X" exists at this layer, §4.2 -- `FixedStepRK4` always
   integrates the whole supplied grid). Good enough for `api.run_simulation` to be wired up and
@@ -62,6 +65,7 @@ from rocket_physics.dynamics.frames import (
 from rocket_physics.dynamics.rhs_point import DEFAULT_V_EPS, ModelOutput, make_point_mass_rhs
 from rocket_physics.errors import ModelError
 from rocket_physics.metrics import flight as flight_metrics
+from rocket_physics.models.gravity.composite import CompositeGravity
 from rocket_physics.models.mass.linear_burn import LinearBurnMass, LinearBurnMassConfig
 from rocket_physics.models.registry import ModelRegistry
 from rocket_physics.numerics.grid import make_step_grid
@@ -173,10 +177,15 @@ def run_flight_from_scenario(
     module's own docstring for the judgment calls behind every resolution choice below."""
     layout = point_state(d=d)
 
-    gravity_entry = registry.get("gravity", scenario.environment.gravity.name)
-    gravity_adapter = gravity_entry.factory(
-        gravity_entry.config_model(**scenario.environment.gravity.params)
+    magnitude_entry = registry.get("gravity_magnitude", scenario.environment.gravity.magnitude.name)
+    magnitude_adapter = magnitude_entry.factory(
+        magnitude_entry.config_model(**scenario.environment.gravity.magnitude.params)
     )
+    direction_entry = registry.get("gravity_direction", scenario.environment.gravity.direction.name)
+    direction_adapter = direction_entry.factory(
+        direction_entry.config_model(**scenario.environment.gravity.direction.params)
+    )
+    gravity_adapter = CompositeGravity(magnitude_adapter, direction_adapter)
 
     mass_flow_fn = LinearBurnMass(
         LinearBurnMassConfig(
@@ -212,7 +221,10 @@ def run_flight_from_scenario(
         drag=lambda t, v: 0.0,  # no aerodynamics adapter exists yet, see module docstring
         mass_flow_rate=mass_flow_fn,
         rail_length=scenario.site.rail_length,
-        model_selection={"gravity": scenario.environment.gravity.name},
+        model_selection={
+            "gravity_magnitude": scenario.environment.gravity.magnitude.name,
+            "gravity_direction": scenario.environment.gravity.direction.name,
+        },
         seed=scenario.seed,
         schema_version=scenario.schema_version,
         v_eps=DEFAULT_V_EPS,
