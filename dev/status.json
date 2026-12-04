@@ -169,6 +169,13 @@
       "choice": "User asked to implement the Rocket (mass m/I, gravity magnitude+direction, reference frame earth-vs-launch-site, aero S_ref/d_ref with a selectable model type, motor supplied at launch not at rocket definition) and a DOF type switch on Rocket between \"point\"/\"2d\"/\"3d\". This reopened a scope question against D7 (2026-11-27: M1 point-mass only now, M2/M3 explicitly deferred until the user asks after M1 is built and validated). Orchestrator asked; user confirmed D7 stands: build only the switching scaffold (the type/enum shape so a Rocket can later declare point/planar/6dof), implement and test physics for point-mass (M1) only in this stage. 2D/3D stay deferred stubs, not implemented. Also noted for the architect: the aero model-type framing collapses to two adapter kinds per the user (\"linearized\" vs a tabulated/derived kind -- geometry-derived and lookup-table share one implementation shape), and gravity should expose magnitude and direction as separate, composable choices (matches dev/docs/latex/models/gravity.tex's own split, \\S model:gravity:direction).",
       "author": "user",
       "user_approved": true
+    },
+    {
+      "date": "2026-12-04",
+      "topic": "Stage 2 architecture addendum (architecture-stage2.md): three decision forks resolved",
+      "choice": "D1 -- rename config/vehicle.py's Vehicle to Rocket (user chose the rename over the architect's keep-Vehicle recommendation: touches every import, Scenario.vehicle->Scenario.rocket, AeroSelection cross-refs, architecture-stage1.md's own tables, all referencing tests -- a dedicated mechanical ticket). D2 -- Environment.gravity becomes a nested composite {magnitude, direction} (option A, matches the architect's own recommendation; breaks scenario.environment.gravity.name call sites and the registry's locked-entry-count test, both to be fixed in the same ticket). D3 -- barrowman_coefficients lives in models/aerodynamics/barrowman.py as a pure, unregistered L1 helper (matches the architect's recommendation). All three per dev/docs/architecture-stage2.md §22 (worktree wt/stage2-models).",
+      "author": "user",
+      "user_approved": true
     }
   ],
   "deferred_decisions": [],
