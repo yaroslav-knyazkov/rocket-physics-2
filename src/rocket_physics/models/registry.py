@@ -58,11 +58,14 @@ class ModelRegistry:
 
 
 def register_builtin_adapters(registry: ModelRegistry) -> None:
-    """Explicitly imports and registers this package's five trivial test adapters (RP-006,
+    """Explicitly imports and registers this package's seven trivial/real test adapters (RP-006,
     extended by §17/D2 which splits "constant gravity" into separate magnitude/direction
-    families): no filesystem scanning, and nothing here runs unless a caller invokes this
-    function — merely importing `rocket_physics.models.registry` does not populate anything
-    (§6.2)."""
+    families, and by RP-016/§22 D3 which adds the two real `AeroModel` adapters -- `barrowman` is
+    a pure helper, not an adapter, and is deliberately not registered here): no filesystem
+    scanning, and nothing here runs unless a caller invokes this function — merely importing
+    `rocket_physics.models.registry` does not populate anything (§6.2)."""
+    from rocket_physics.models.aerodynamics.linearized import LinearizedAero, LinearizedAeroConfig
+    from rocket_physics.models.aerodynamics.tabulated import TabulatedAero, TabulatedAeroConfig
     from rocket_physics.models.atmosphere.constant import (
         ConstantAtmosphere,
         ConstantAtmosphereConfig,
@@ -126,5 +129,25 @@ def register_builtin_adapters(registry: ModelRegistry) -> None:
             docs_label="model:gravity:direction",
             config_model=FlatEarthDirectionConfig,
             factory=FlatEarthDirection,
+        )
+    )
+    registry.register(
+        ModelInfo(
+            family="aerodynamics",
+            name="linearized",
+            title="Linearized aerodynamic coefficients",
+            docs_label="model:aerodynamics:linearized",
+            config_model=LinearizedAeroConfig,
+            factory=LinearizedAero,
+        )
+    )
+    registry.register(
+        ModelInfo(
+            family="aerodynamics",
+            name="tabulated",
+            title="Tabulated aerodynamic coefficients",
+            docs_label="model:aerodynamics:cfd",
+            config_model=TabulatedAeroConfig,
+            factory=TabulatedAero,
         )
     )
