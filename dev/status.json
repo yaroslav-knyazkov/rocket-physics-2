@@ -32,7 +32,7 @@
       "id": 2,
       "name": "M1 point-mass models: vehicle/rocket, motor, atmosphere/environment, launch (reference frame, DOF switch)",
       "status": "in_progress",
-      "next": "developer TDD per dev/docs/task-stage2.md: RP-013 DONE (Vehicle->Rocket rename + reference_diameter, commit 7bd3402); RP-014 DONE (gravity magnitude x direction, Environment.gravity nested composite, 289 passed, commit 5edddf6) -- next RP-015/RP-016 in parallel (DOF dispatcher; aero scaffold)",
+      "next": "All 4 tickets landed (commit 5b3d34a): RP-013 rename, RP-014 gravity magnitude x direction, RP-015 DOF dispatcher + stub RHS (caught/fixed a real dynamics-dispatch bug), RP-016 aerodynamics scaffold (linearized/tabulated/barrowman, unwired). Full suite 314 passed, ruff+format+model_docs clean. Next: qa pass on stage 2, then user decides what's next (M2, fx27 integration, or something else per task-stage2.md's own closing line).",
       "pending_approvals": []
     }
   ],
