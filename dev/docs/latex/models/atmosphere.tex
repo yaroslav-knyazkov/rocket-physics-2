@@ -129,25 +129,22 @@ with $w$ the water-vapour mixing ratio. The effect is at the percent level in de
 in dynamic pressure: worth having once a data source carries humidity at all, a secondary
 refinement on top of whichever data-source tier is selected, and never a substitute for one.
 
-The form and its coefficient are Wallace \& Hobbs' own (J.~M. Wallace and P.~V. Hobbs,
-\emph{Atmospheric Science: An Introductory Survey}, 2nd ed., Academic Press, 2006, \S3.5.1,
-eq.~3.60), derived there from the moist-air form of the ideal gas law, $p_{\text{a}} = \rho R_d
-T_v$ (their eqs.~3.15--3.16), and the vapour partial-pressure relation $e = \frac{w}{w+\varepsilon}
-p_{\text{a}}$, $\varepsilon = M_w/M_d$ (their eqs.~3.57--3.59), by discarding $O(w^2)$ terms. The
-coefficient is the dry-air/water-vapour gas-constant ratio,
-$R_v/R_d - 1 \approx 0.608$, with $R_d = 287.05287$ and $R_v = 461.49798$ J/(kg\,K)
-(\S\ref{sec:appendix:constants}); Wallace \& Hobbs' own text states the same ratio rounded to
-$0.61$ -- the two figures are one relation at different precision, not a discrepancy to resolve
-one way. The exact partial-pressure form,
+The form and coefficient are Wallace \& Hobbs' own (J.~M. Wallace and P.~V. Hobbs, \emph{Atmospheric
+Science: An Introductory Survey}, 2nd ed., Academic Press, 2006, \S3.5.1, eq.~3.60): the
+coefficient is the dry-air/water-vapour gas-constant ratio, $R_v/R_d - 1 \approx 0.608$, with
+$R_d = 287.05287$ J/(kg\,K) (\S\ref{sec:appendix:constants:atmosphere}) and
+$R_v = 461.49798$ J/(kg\,K) (\S\ref{sec:appendix:constants:humidity-viscosity}); their own text
+states the same ratio rounded to $0.61$, one relation at two precisions rather than a discrepancy
+to resolve. The exact partial-pressure form,
 %
 \begin{equation*}
     \rho = \frac{p_{\text{a}} - e}{R_d\,T_{\text{a}}} + \frac{e}{R_v\,T_{\text{a}}} ,
 \end{equation*}
 %
-follows the same derivation chain rather than standing as a separate statement -- Dalton's law
-applied to the dry-air and water-vapour partial densities, with the virtual-temperature form above
-absorbing the vapour term into an effective temperature instead of keeping the two gas constants
-explicit.
+is Dalton's law applied to the dry-air and water-vapour partial densities, with $e =
+\frac{w}{w+\varepsilon} p_{\text{a}}$ the vapour partial pressure and $\varepsilon = M_w/M_d$ the
+water-to-dry-air molar mass ratio; the virtual-temperature form above is the same relation with
+the vapour term absorbed into an effective temperature.
 \restodo{Decide which of the two forms above the simulator carries, and what humidity input it
 expects: mixing ratio, specific humidity and relative humidity are three different inputs, and the
 data sources do not agree on which they publish.}
@@ -189,10 +186,9 @@ with $S$ the Sutherland constant for air. Its only purpose is to feed a Reynolds
 $\mathit{Re} = \rho \lVert \bm{v}_{\text{rel}} \rVert\, l / \mu$ for some reference length $l$.
 
 For air, $\mu_{\text{ref}} = 1.716\times10^{-5}$ Pa\,s, $T_{\text{ref}} = 273.15$ K and
-$S = 110.4$ K (ISO 2533:1975 Table 1; USSA-1976 Table 2, whose running text attributes the pair
-to Hilsenrath et al. 1955). USSA-1976's own Table 2 misprints $S$ as $110$ K -- a documented
-erratum, confirmed against ISO 2533:1975 and against USSA-1976's own running text and main tables,
-which use $110.4$ K throughout -- not a second value for $S$, and the one used here.
+$S = 110.4$ K (\S\ref{sec:appendix:constants:atmosphere}) -- USSA-1976's own Table 2 misprints $S$
+as $110$ K, a documented erratum; $110.4$ K is the value confirmed against ISO 2533:1975 and used
+here.
 
 Whether that is needed at all is an open question, not a settled requirement. Nothing in the
 coefficient models of \S\ref{model:aerodynamics:coefficients} consumes a Reynolds number -- they
@@ -261,17 +257,14 @@ all):
 \end{tabular}
 \end{center}
 %
-with $z_g$ Davenport's own gradient height -- the height at which the profile first reaches the
-free-stream (gradient) wind speed, past which the power law is not meant to apply. Davenport's own
-stated caveat on the whole table: the figures hold for the mean wind over level ground, for
-large-scale severe storms (near-neutral stability), and for heights between about $9$ m and $z_g$.
+with $z_g$ Davenport's own gradient height, the top of the power law's range of validity.
+Davenport's own caveat restricts the whole table to the mean wind over level ground, large-scale
+severe storms (near-neutral stability), and heights between about $9$ m and $z_g$.
 
-Beyond Davenport's own $z_g$ values, sources disagree on the altitude of validity by roughly a
-factor of 3--4: Simiu, Shi \& Yeo (NIST) report gradient heights of order $200$--$450$ m across
-exposure classes in the power-law models used in North America and Japan, while ASCE 7-22 raised
-its own $z_g$ for the roughest exposure category to as high as $1000$ m, citing boundary-layer
-research on storm profiles reaching $2$--$4$ km. The honest range is therefore on the order of a
-few hundred metres to about a kilometre, terrain- and source-dependent, not a single number.
+Sources disagree on $z_g$ beyond Davenport's own figures by roughly a factor of 3--4 -- Simiu,
+Shi \& Yeo (NIST) give gradient heights of order $200$--$450$ m across exposure classes, ASCE 7-22
+as high as $1000$ m for the roughest category -- so the honest range is a few hundred metres to
+about a kilometre, terrain- and source-dependent, not a single number.
 \restodo{Pick one terrain-class table and one altitude cutoff for the simulator to carry, rather
 than leaving the choice open between the figures above -- rail exit (\S\ref{sec:systems-rail}) is
 the regime that needs this most.}

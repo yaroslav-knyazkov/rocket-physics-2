@@ -89,12 +89,9 @@ centre of pressure, plus damping and roll terms written as dimensionless derivat
 %
 Both factors in the cross product are body-frame by construction, which is the point of defining
 the force there: no transform intervenes between the force definition and the moment. A fin cant
-angle $\delta_c$ drives a steady roll rate, the roll damping derivative $C_{l_p} < 0$ limits it,
-and the equilibrium roll rate is where the two balance. A crosswind enters as a non-zero yaw-plane
-angle of attack $\alpha_y$ (\S\ref{model:aerodynamics:angles}), and the resulting $A_y$ at a centre
-of pressure aft of the centre of mass turns the nose into the relative wind. Neither effect has a
-pitch-plane counterpart; what each does to the trajectory belongs to the dynamics model that
-integrates it (\S\ref{sec:systems-flight:m3}).
+angle $\delta_c$ drives the roll moment above, and a crosswind drives the non-zero yaw-plane angle
+of attack $\alpha_y$ (\S\ref{model:aerodynamics:angles}). Neither has a pitch-plane counterpart;
+what each does to roll rate and heading is analysed in \S\ref{sec:analysis:roll}.
 
 The static margin, in calibers of body diameter $d_{\text{ref}}$, is a direct geometric consequence
 of the two stations just defined -- one fixed, one moving:
@@ -395,8 +392,8 @@ counterpart where the three-dimensional treatment needs one. They represent the 
 rotation itself rather than to being met at an angle, which is why they appear in the moment
 expressions above multiplied by a rate made dimensionless with $d_{\text{ref}} /
 2\lVert \bm{v}_{\text{rel}} \rVert$, and why they are negative: a rotating vehicle is opposed by its
-own rotation. A statically stable vehicle with no damping still oscillates; damping is what makes
-the oscillation decay rather than persist or grow (\S\ref{sec:analysis:stability}).
+own rotation. What a damping derivative does to a restoring oscillation is analysed in
+\S\ref{sec:analysis:stability}.
 
 The same sources apply to them unchanged. A damping coefficient can be a constant, linear in the
 dimensionless rate -- which is how both expressions above use it -- or tabulated against

@@ -114,3 +114,25 @@ not an independent re-fetch of the primary table itself. Row (7), the top of the
 model at 84.852 km, is given to fewer digits and was not independently re-verified to the same
 precision even against those secondary sources. USSA-1976 and ISO 2533:1975 are identical over
 this entire range.
+
+\subsubsection{Humidity and viscosity constants}
+\label{sec:appendix:constants:humidity-viscosity}
+
+\begin{center}
+\begin{tabular}{llll}
+    \textbf{Symbol} & \textbf{Value} & \textbf{Units} & \textbf{Status and source} \\
+    \hline
+    $R_v$              & $461.49798$          & J/(kg\,K) & Defined; Wallace \& Hobbs, 2006, \S3.5.1 \\
+    $\mu_{\text{ref}}$ & $1.716\times10^{-5}$ & Pa\,s     & Defined; ISO 2533:1975 Table 1 \\
+    $T_{\text{ref}}$   & $273.15$             & K         & Defined; ISO 2533:1975 Table 1 \\
+    $S$                & $110.4$              & K         & Defined; ISO 2533:1975 Table 1 \\
+\end{tabular}
+\end{center}
+
+$R_v$ is the water-vapour specific gas constant, $R_u/M_w$, and enters the humidity correction of
+\S\ref{model:atmosphere:thermo} only through the ratio $R_v/R_d - 1 \approx 0.608$.
+$\mu_{\text{ref}}$, $T_{\text{ref}}$ and $S$ are Sutherland's-law constants for the viscosity of
+\S\ref{model:atmosphere}, also tabulated in USSA-1976 Table 2 (attributed there to Hilsenrath et
+al. 1955), whose own running text and main tables give $S = 110.4$ K; only USSA-1976's own Table 2
+misprints $S$ as $110$ K, a documented erratum -- $110.4$ K is the value used throughout this
+report.

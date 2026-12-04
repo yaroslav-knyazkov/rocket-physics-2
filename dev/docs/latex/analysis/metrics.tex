@@ -36,6 +36,18 @@ dependence from the centre-of-mass history derived in \S\ref{model:mass:cm} and 
 so the margin is constant outside the burn and the minimum is attained within it -- at one end of
 the burn or the other whenever that history is monotone.
 
+% Moved here from models/mass.tex, under the convention of \S\ref{sec:appendix:conventions}: the
+% monotonicity and the excursion-break argument below are consequences of the centre-of-mass
+% history \S\ref{model:mass:cm} defines, not part of that definition.
+With $x_p$ fixed, that history is in fact monotone and bounded: the centre of mass lies between
+$x_s$ and $x_p$ at all times and approaches $x_s$ as the propellant runs out, never crossing $x_p$
+(\S\ref{model:mass:cm}), so $\mathrm{d}x_{\text{cm}}/\mathrm{d}t$ never changes sign and the whole
+excursion $\zeta (x_p - x_s)$ (\S\ref{model:mass:cm}) is attained monotonically across the burn --
+in calibers, the whole change in static margin over the burn,
+$\Delta \mathit{SM} = \zeta (x_p - x_s)/d_{\text{ref}}$. A travelling $x_p$ is the only thing that
+can break the monotonicity, by making the propellant's own motion inside the vehicle oppose the
+station-vacating term part-way through the burn.
+
 That derivative is two terms (\S\ref{model:mass:cm}), and only one of them matters below:
 propellant leaving the vehicle from a station that is not the current centre of mass. The other --
 the remaining propellant's own centre of mass travelling inside the vehicle as the grain burns back

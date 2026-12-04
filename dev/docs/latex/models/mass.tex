@@ -96,10 +96,7 @@ What each of those two terms is a cause of, and which direction the first one po
 where the static-margin history is defined as a metric
 (\S\ref{sec:analysis:metrics:static-margin}).
 
-With $x_p$ fixed the history is also monotone, and bounded in a way that is worth quoting. The
-centre of mass lies between $x_s$ and $x_p$ at all times and approaches $x_s$ as the propellant
-runs out, never crossing $x_p$, so $\mathrm{d}x_{\text{cm}}/\mathrm{d}t$ never changes sign. The
-whole excursion is
+With $x_p$ fixed, the whole excursion over a burn is
 %
 \begin{equation*}
     x_{\text{cm}}(0) - x_{\text{cm}}(t_b)
@@ -107,11 +104,9 @@ whole excursion is
       = \zeta\, \big( x_p - x_s \big) ,
 \end{equation*}
 %
-the propellant mass fraction times the separation between the inert and propellant stations, which
-in calibers is the whole change in static margin over the burn,
-$\Delta \mathit{SM} = \zeta (x_p - x_s)/d_{\text{ref}}$. Two parameters, both known before a
-trajectory is computed. A travelling $x_p$ is the only thing that can break the monotonicity, by
-making the second term oppose the first part-way through the burn.
+the propellant mass fraction times the separation between the inert and propellant stations. What
+that excursion implies for the monotonicity of the history and for the static margin is drawn out
+in \S\ref{sec:analysis:metrics:static-margin}.
 
 \restodo{Which way the excursion above runs on the report's reference vehicle -- the two cases of
 \S\ref{sec:analysis:metrics:static-margin} -- cannot be answered yet: this

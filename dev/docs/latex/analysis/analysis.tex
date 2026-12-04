@@ -104,3 +104,47 @@ before burnout. That quantitative step needs the reference-vehicle configuration
 
 \nomenclature[G]{$\omega_n$}{Short-period pitch natural frequency (rad/s); real only for
 $\mathit{SM} > 0$}
+
+\subsection{Thrust-curve consequences}
+\label{sec:analysis:thrust}
+
+% Moved here from models/thrust.tex, under the convention of \S\ref{sec:appendix:conventions}:
+% both paragraphs below draw a consequence out of equations defined in \S\ref{model:thrust},
+% rather than defining anything new.
+
+\notsim{neither consequence below is observable in a run: the ambient-pressure correction of
+\S\ref{model:thrust:magnitude} is not coded, and the thrust-curve-coupled depletion model of
+\S\ref{model:thrust:depletion} is not the one the simulator runs.}
+
+Thrust rises as $p_{\text{a}}$ falls, under the ambient-pressure correction of
+\S\ref{model:thrust:magnitude}: a nozzle exhausting into thinner air loses less of its exit-plane
+momentum to back pressure, so the correction grows thrust monotonically with altitude for a fixed
+curve.
+
+Depletion under the thrust-curve-coupled model of \S\ref{model:thrust:depletion} follows the shape
+of the curve it reads rather than a uniform rate: fast through the ignition transient and the
+sustained phase, slow through tail-off, since $\dot{m}(t) \propto T(t)$ ties the two shapes
+together exactly.
+
+\subsection{Roll equilibrium and off-axis weathercocking}
+\label{sec:analysis:roll}
+
+% Moved here from models/aerodynamics.tex, under the same convention: both paragraphs are
+% consequences of the force and moment equations of \S\ref{model:aerodynamics:force}, not
+% definitions of anything new.
+
+\notsim{neither effect is observable in a run: the point-mass and pitch-plane models
+(\S\ref{sec:systems-flight:m1}, \S\ref{sec:systems-flight:m2}) are the only ones coded, and a
+scalar pitch-plane model can represent neither roll nor a yaw-plane incidence.}
+
+A fin cant angle $\delta_c$ drives a steady roll rate against the roll damping derivative
+$C_{l_p} < 0$ of \S\ref{model:aerodynamics:damping}; the equilibrium roll rate of an uncontrolled
+finned vehicle is where the cant-driven and damping terms of the roll moment
+(\S\ref{model:aerodynamics:force}) balance.
+
+A crosswind enters as a non-zero yaw-plane angle of attack $\alpha_y$
+(\S\ref{model:aerodynamics:angles}), and the resulting $A_y$ at a centre of pressure aft of the
+centre of mass turns the nose into the relative wind -- the same weathercocking mechanism
+\S\ref{sec:analysis:stability} derives for the pitch plane, general to both transverse planes and
+not a pitch-plane peculiarity. Both effects need the three-axis rotational equation
+(\S\ref{sec:systems-flight:m3}) to be observed at all.
