@@ -1,0 +1,15 @@
+\subsection{Sampling}
+\label{sec:numerical:sampled}
+
+\notsim{coded in part: the integration step grid is built so that every control-sample boundary
+falls on a grid point, which is the only one of the three grids below that the simulator
+distinguishes. There is no separate reporting grid -- every integration step is returned -- and no
+controller yet to consume the sample rate the grid already respects.}
+
+\restodo{Separate three time grids that are easy to conflate: the integration step, which is
+chosen for accuracy; the reporting grid, which is chosen for the size of the output and obtained
+by decimation or by interpolation between steps; and the control sample rate, at which a
+controller is allowed to observe and act. State the interpolation used to move a solution onto
+the reporting grid and the error it introduces, and note that a quantity read from the reporting
+grid alone -- apogee, say -- is accurate only to that grid unless it was located as an event
+instead (\S\ref{sec:numerical:integration}).}

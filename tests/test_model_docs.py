@@ -1,5 +1,5 @@
 """The docs <-> code checker (§8.4, RP-007): three both-directions assertions between
-`src/rocket_physics/models/` and `docs/models/`.
+`src/rocket_physics/models/` and `dev/docs/latex/models/`.
 
 **Blocking** (user decision, 2026-11-28): runs as part of the default `pytest` invocation like
 any other test -- no `pytestmark`/marker filtering here, and no selective `-m docs` run either;
@@ -25,7 +25,7 @@ from check_model_docs import (
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SRC_ROOT = REPO_ROOT / "src" / "rocket_physics"
-DOCS_ROOT = REPO_ROOT / "docs"
+DOCS_ROOT = REPO_ROOT / "dev" / "docs" / "latex"
 
 
 # -- implements_labels_in_src ---------------------------------------------------------------

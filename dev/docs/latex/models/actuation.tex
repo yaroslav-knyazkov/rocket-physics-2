@@ -1,0 +1,13 @@
+\subsection{Actuation}
+\label{model:actuation}
+
+\notsim{nothing in this family is coded, and nothing is actuated in the zero-lift point-mass
+model that is the simulator's only dynamics model (\S\ref{sec:systems-flight:m1}) -- there is no
+command for an actuator to attain.}
+
+\restodo{Derive the actuator models: the ideal actuator, which attains a commanded deflection
+instantaneously, and the first-order lag, which approaches it with a characteristic time
+constant and a rate limit. The distinction matters only once a control system exists, because
+actuator lag is what sets the achievable bandwidth and can turn a stabilising command into a
+destabilising one. This family is held for the airbrake and gimbal problems that arrive with the
+rigid-body models.}

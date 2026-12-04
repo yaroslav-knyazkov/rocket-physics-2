@@ -3,11 +3,14 @@
 `tests/test_model_docs.py` imports this module and asserts on it, the same split
 `tools/layers.py` / `tests/test_layering.py` use. Three assertions, both directions, per §8.4:
 
-1. Every `Implements:` label in `src/` resolves to a real `\\label{}` in `docs/`. Failure = code
-   cites physics that was never written down.
-2. Every `eq:*` label in `docs/` not marked `\\simtodo` has at least one `Implements:` reference.
-   Failure = the paper claims something the simulator does not do.
-3. Every directory under `models/` has a matching `docs/models/*.tex`, and vice versa.
+1. Every `Implements:` label in `src/` resolves to a real `\\label{}` in `dev/docs/latex/`.
+   Failure = code cites physics that was never written down.
+2. Every `eq:*` label in `dev/docs/latex/` not marked `\\simtodo` has at least one `Implements:`
+   reference. Failure = the paper claims something the simulator does not do.
+3. Every directory under `models/` has a matching `dev/docs/latex/models/*.tex`, and vice versa.
+
+`docs_root` throughout this module is the LaTeX tree, `dev/docs/latex/` (the paper moved there
+from a top-level `docs/` by user decision 2026-12-01; `tests/test_model_docs.py` pins the path).
 
 Scope note (§8.4): label-level, not semantic. It cannot verify that the code computes the
 equation it cites -- that is `tests/analytic/` and `tests/properties/`'s job.
@@ -86,7 +89,7 @@ def model_family_dirs_in_src(models_root: Path) -> set[str]:
 
 
 def model_family_docs_in_tex(docs_models_root: Path) -> set[str]:
-    """Family names implied by `docs/models/<family>.tex` file stems."""
+    """Family names implied by `dev/docs/latex/models/<family>.tex` file stems."""
     return {path.stem for path in docs_models_root.glob("*.tex")}
 
 
@@ -97,19 +100,19 @@ class ModelDocsReport:
     readable diff instead of a bare boolean."""
 
     missing_doc_labels: tuple[str, ...]
-    """`Implements:` labels in `src/` with no matching `\\label{}` in `docs/` (assertion 1)."""
+    """`Implements:` labels in `src/` with no matching `\\label{}` in the paper (assertion 1)."""
 
     undocumented_eq_labels: tuple[str, ...]
-    """`eq:*` labels in `docs/`, not `\\simtodo`-marked, with no `Implements:` reference
+    """`eq:*` labels in the paper, not `\\simtodo`-marked, with no `Implements:` reference
     (assertion 2)."""
 
     families_missing_docs: tuple[str, ...]
-    """`models/<family>/` packages under `src/` with no `docs/models/<family>.tex` (assertion
-    3, code -> docs direction)."""
+    """`models/<family>/` packages under `src/` with no `dev/docs/latex/models/<family>.tex`
+    (assertion 3, code -> docs direction)."""
 
     families_missing_code: tuple[str, ...]
-    """`docs/models/<family>.tex` files with no matching `models/<family>/` package under `src/`
-    (assertion 3, docs -> code direction)."""
+    """`dev/docs/latex/models/<family>.tex` files with no matching `models/<family>/` package
+    under `src/` (assertion 3, docs -> code direction)."""
 
     def is_clean(self) -> bool:
         return not (
@@ -122,7 +125,7 @@ class ModelDocsReport:
 
 def check_model_docs(*, src_root: Path, docs_root: Path) -> ModelDocsReport:
     """Run all three §8.4 assertions. `src_root` is `src/rocket_physics/`; `docs_root` is
-    `docs/`."""
+    `dev/docs/latex/`."""
     implements = implements_labels_in_src(src_root)
     eq_labels = eq_labels_in_docs(docs_root)
     simtodo_marked = simtodo_marked_eq_labels(docs_root)

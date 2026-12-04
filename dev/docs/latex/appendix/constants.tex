@@ -1,0 +1,138 @@
+\subsection{Constants}
+\label{sec:appendix:constants}
+
+Every constant the models use, with its value, its units and its source. The distinction that
+runs through the table is between \emph{defined} and \emph{measured} values: a defined value is
+exact by convention and carries no uncertainty, so rounding it is the only error available, while
+a measured one is the current best estimate of a physical quantity and carries an uncertainty that
+a derivation may need. Values derived from defining values -- $e^2$ below -- inherit exactness and
+are listed as derived rather than as either.
+
+\begin{center}
+\begin{tabular}{llll}
+    \textbf{Symbol} & \textbf{Value} & \textbf{Units} & \textbf{Status and source} \\
+    \hline
+    $g_0$   & $9.80665$                    & m/s$^2$   & Defined; 3rd CGPM (1901), ISO 80000-3 \\
+    $\mu_E$ & $3.986004418 \times 10^{14}$ & m$^3$/s$^2$ & Measured; WGS84/EGM96 \\
+    $R_E$   & $6378137.0$                  & m         & Defined; WGS84 semi-major axis \\
+    $J_2$   & $1.08263 \times 10^{-3}$     & --        & Measured; EGM96, adopted by WGS84 \\
+    $f$     & $1/298.257223563$            & --        & Defined; WGS84 flattening \\
+    $e^2$   & $6.694380 \times 10^{-3}$    & --        & Derived; $e^2 = f(2-f)$ \\
+\end{tabular}
+\end{center}
+
+Except for $g_0$, every value above is from NIMA TR8350.2, \emph{Department of Defense World
+Geodetic System 1984}, which is the defining document for WGS84 and tabulates the EGM96
+coefficients with it. Four points the table is too narrow to carry:
+
+\begin{itemize}
+    \item \textbf{$R_E$ is the equatorial radius}, not a mean or volumetric one -- WGS84's
+          semi-major axis, which is also the reference radius of the EGM96 harmonic expansion.
+          The two uses share the value, so one symbol serves the $J_2$ magnitude model and the
+          ellipsoid direction model without an inconsistency between them
+          (\S\ref{model:gravity}). Substituting a mean radius of $6371$ km would silently
+          break that agreement.
+    \item \textbf{$\mu_E$ is measured, not $G$ times a measured mass.} The product is known to
+          roughly nine significant figures while $G$ and $M$ are separately known to five or
+          fewer, so $\mu_E$ is always carried as the primitive and never reconstructed from its
+          factors.
+    \item \textbf{$J_2$ is positive under the sign convention used}, which is the
+          potential-energy form with unnormalised Legendre polynomials and geocentric latitude;
+          the fully normalised coefficient of the same field is $\bar{C}_{20} = -J_2/\sqrt{5}$.
+          The convention is stated in full where the expansion is written
+          (\S\ref{model:gravity}), because the value is meaningless without it.
+    \item \textbf{$f$ is defining and $e^2$ is derived}, in that direction only. WGS84 fixes the
+          semi-major axis and the flattening; the eccentricity, the semi-minor axis
+          $R_E(1-f) = 6356752.3$ m and the geodetic-to-geocentric latitude relation all follow.
+\end{itemize}
+
+\label{eq:appendix:standard-gravity}
+Standard gravity is the one entry whose status is worth stating in prose, because it is routinely
+mistaken for a measurement. $g_0 = 9.80665$ m/s$^2$ is \emph{defined}, exactly, by the 3rd General
+Conference on Weights and Measures (1901) and restated in ISO 80000-3; it is a conventional
+reference value for the acceleration at the Earth's surface, not the local acceleration at any
+particular place. No point on the ellipsoid has exactly this acceleration, and the spread across
+latitudes is about $0.53\%$ -- from roughly $9.780$ m/s$^2$ at the equator to $9.832$ m/s$^2$ at
+the poles. Reproducing that variation is what the latitude-dependent gravity model
+(\S\ref{model:gravity}) is for; $g_0$ is for unit conversions, for the constant-magnitude model,
+and for the closed-form checks that need gravity to be a constant.
+
+\subsubsection{Atmosphere (ISO 2533:1975 / USSA-1976)}
+\label{sec:appendix:constants:atmosphere}
+
+The two candidate defining standards turn out not to be a choice: the 1976 U.S. Standard
+Atmosphere (USSA-1976; NOAA-S/T 76-1562 / NASA-TM-X-74335) states in its own Foreword that it is
+identical to the ISO Standard Atmosphere (ISO 2533:1975) up to 50 km, so every value below is
+cited to both without distinction. $g_0 = 9.80665$ m/s$^2$ is the same defined constant already
+tabulated above (\S\ref{eq:appendix:standard-gravity}) -- the atmosphere model reuses it rather
+than carrying a second value.
+
+\begin{center}
+\begin{tabular}{llll}
+    \textbf{Symbol} & \textbf{Value} & \textbf{Units} & \textbf{Status and source} \\
+    \hline
+    $T_0$    & $288.15$                 & K          & Defined; ISO 2533:1975 Table 1 \\
+    $p_0$    & $1.013250 \times 10^{5}$ & Pa         & Defined; ISO 2533:1975 Table 1 \\
+    $\rho_0$ & $1.225$                  & kg/m$^3$   & Derived; $p_0/(R\,T_0)$, ISO 2533:1975 Table 1 \\
+    $R$      & $287.05287$              & J/(kg\,K)  & Defined; ISO 2533:1975 Table 1 \\
+    $\gamma$ & $1.40$                   & --         & Defined; Toronto Aerological Commission, 1948 \\
+\end{tabular}
+\end{center}
+
+$R$ is given here to the standards' own eight significant figures, $287.05287$ J/(kg\,K), rather
+than the "$287.05$" rounding common in secondary engineering texts -- the two extra digits cost
+nothing and avoid a silent precision loss relative to the defining documents.
+
+\paragraph{Layer table.} USSA-1976 Table 4 defines the atmosphere as seven linearly segmented
+temperature layers by base geopotential height and lapse rate; those two columns are read directly
+from that table and are exact as defined. The base temperature and base pressure at each layer
+boundary follow from them by the same hydrostatic/ideal-gas relations as
+\S\ref{model:atmosphere:thermo}, and are reproduced here from three independent secondary sources
+rather than re-derived -- USSA-1976's own printed table of these derived values was not
+independently re-fetched for this report.
+
+\begin{center}
+\begin{tabular}{lllll}
+    \textbf{Layer} & \textbf{$H_b$} & \textbf{$L_b$ (K/km)} & \textbf{$T_b$ (K)} & \textbf{$p_b$ (Pa)} \\
+    \hline
+    0   & 0 m        & $-6.5$ & $288.15$ & $101325$ \\
+    1   & 11\,000 m  & $0.0$  & $216.65$ & $22632.1$ \\
+    2   & 20\,000 m  & $+1.0$ & $216.65$ & $5474.89$ \\
+    3   & 32\,000 m  & $+2.8$ & $228.65$ & $868.019$ \\
+    4   & 47\,000 m  & $0.0$  & $270.65$ & $110.906$ \\
+    5   & 51\,000 m  & $-2.8$ & $270.65$ & $66.9389$ \\
+    6   & 71\,000 m  & $-2.0$ & $214.65$ & $3.95642$ \\
+    (7) & 84\,852 m  & --     & $\approx 186.95$ & $\approx 0.3734$ \\
+\end{tabular}
+\end{center}
+
+\emph{Confidence.} $H_b$ and $L_b$ are primary -- read directly from USSA-1976 Table 4 ($H_b$ in
+geopotential kilometres, which the standard defines via $g_0'$ and treats as the base unit of the
+table). $T_b$ and $p_b$ are secondary: three independent, mutually consistent reproductions of
+USSA-1976's own Table~I (Hawley 2015; Denker, av8n.com; aerospace-community.com's structured data),
+not an independent re-fetch of the primary table itself. Row (7), the top of the linear-segment
+model at 84.852 km, is given to fewer digits and was not independently re-verified to the same
+precision even against those secondary sources. USSA-1976 and ISO 2533:1975 are identical over
+this entire range.
+
+\subsubsection{Humidity and viscosity constants}
+\label{sec:appendix:constants:humidity-viscosity}
+
+\begin{center}
+\begin{tabular}{llll}
+    \textbf{Symbol} & \textbf{Value} & \textbf{Units} & \textbf{Status and source} \\
+    \hline
+    $R_v$              & $461.49798$          & J/(kg\,K) & Defined; Wallace \& Hobbs, 2006, \S3.5.1 \\
+    $\mu_{\text{ref}}$ & $1.716\times10^{-5}$ & Pa\,s     & Defined; ISO 2533:1975 Table 1 \\
+    $T_{\text{ref}}$   & $273.15$             & K         & Defined; ISO 2533:1975 Table 1 \\
+    $S$                & $110.4$              & K         & Defined; ISO 2533:1975 Table 1 \\
+\end{tabular}
+\end{center}
+
+$R_v$ is the water-vapour specific gas constant, $R_u/M_w$, and enters the humidity correction of
+\S\ref{model:atmosphere:thermo} only through the ratio $R_v/R_d - 1 \approx 0.608$.
+$\mu_{\text{ref}}$, $T_{\text{ref}}$ and $S$ are Sutherland's-law constants for the viscosity of
+\S\ref{model:atmosphere}, also tabulated in USSA-1976 Table 2 (attributed there to Hilsenrath et
+al. 1955), whose own running text and main tables give $S = 110.4$ K; only USSA-1976's own Table 2
+misprints $S$ as $110$ K, a documented erratum -- $110.4$ K is the value used throughout this
+report.

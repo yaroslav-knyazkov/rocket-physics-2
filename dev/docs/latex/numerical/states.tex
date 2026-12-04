@@ -1,0 +1,19 @@
+\section{Numerical methods}
+\label{sec:numerical}
+
+\subsection{State layouts}
+\label{sec:numerical:states}
+
+\notsim{the point-mass layout is coded, in all three dimensionalities, and is addressed by name
+rather than by column index exactly as the last sentence below asks. The two rigid-body layouts
+are not coded (\S\ref{sec:systems-flight:m2}, \S\ref{sec:systems-flight:m3}).}
+
+\restodo{Set out the state vector each dynamics model integrates, and why each is parameterised
+the way it is. The point-mass model carries position, speed, flight-path angle, heading and mass,
+in one, two or three dimensions (\S\ref{sec:systems-flight:m1}); the pitch-plane rigid body
+replaces the flight-path angle with an independent pitch attitude and its rate
+(\S\ref{sec:systems-flight:m2}); the six-degree-of-freedom model replaces that scalar attitude
+with a quaternion and a three-component angular velocity
+(\S\ref{sec:systems-flight:m3}). Worth stating explicitly that the progression is not a
+refinement of one layout but three different parameterisations of the same vehicle, which is why
+derived quantities have to be defined by name rather than by position in the vector.}

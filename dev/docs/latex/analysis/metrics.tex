@@ -1,0 +1,75 @@
+\subsection{Metrics}
+\label{sec:analysis:metrics}
+
+\notsim{coded in part: apogee altitude, the time it occurs, and speed at rail exit -- the three a
+point-mass trajectory can support, and all three computed from the trajectory rather than located
+as events (\S\ref{sec:numerical:integration}). Maximum Mach number and dynamic pressure need an
+air state no run reads (\S\ref{model:atmosphere}); the static-margin history (below), the load
+cases and the landing point need models the simulator does not have at all.}
+
+\restodo{Define each quantity extracted from a computed trajectory, as a formula rather than as
+a procedure: apogee altitude and the time at which it occurs, speed at rail exit, maximum Mach
+number and maximum dynamic pressure, structural load cases, and the landing point and its
+dispersion. The load and dispersion metrics are only meaningful once the models that produce
+attitude and wind response are in use, so state for each metric which dynamics model it
+presupposes.}
+
+\subsubsection{Static margin history}
+\label{sec:analysis:metrics:static-margin}
+
+\notsim{defined here, not coded: the metric reads a centre-of-mass history, which no run produces
+(\S\ref{model:mass}), and a centre of pressure, which no run has either
+(\S\ref{model:aerodynamics}).}
+
+The history $\mathit{SM}(t) = \big( x_{\text{cp}} - x_{\text{cm}}(t) \big) / d_{\text{ref}}$ in
+calibers, and the number reported from it is $\min_t \mathit{SM}(t)$ together with the time at
+which that minimum occurs. The metric presupposes the baseline aerodynamic treatment, in which
+$x_{\text{cp}}$ is a fixed reference station and not a time history
+(\S\ref{model:aerodynamics}); with $x_{\text{cp}}$ fixed the margin inherits all of its time
+dependence from the centre-of-mass history derived in \S\ref{model:mass:cm} and none of its own,
+%
+\begin{equation*}
+    \frac{\mathrm{d}\mathit{SM}}{\mathrm{d}t}
+      = -\,\frac{1}{d_{\text{ref}}}\, \frac{\mathrm{d}x_{\text{cm}}}{\mathrm{d}t} ,
+\end{equation*}
+%
+so the margin is constant outside the burn and the minimum is attained within it -- at one end of
+the burn or the other whenever that history is monotone.
+
+% Moved here from models/mass.tex, under the convention of \S\ref{sec:appendix:conventions}: the
+% monotonicity and the excursion-break argument below are consequences of the centre-of-mass
+% history \S\ref{model:mass:cm} defines, not part of that definition.
+With $x_p$ fixed, that history is in fact monotone and bounded: the centre of mass lies between
+$x_s$ and $x_p$ at all times and approaches $x_s$ as the propellant runs out, never crossing $x_p$
+(\S\ref{model:mass:cm}), so $\mathrm{d}x_{\text{cm}}/\mathrm{d}t$ never changes sign and the whole
+excursion $\zeta (x_p - x_s)$ (\S\ref{model:mass:cm}) is attained monotonically across the burn --
+in calibers, the whole change in static margin over the burn,
+$\Delta \mathit{SM} = \zeta (x_p - x_s)/d_{\text{ref}}$. A travelling $x_p$ is the only thing that
+can break the monotonicity, by making the propellant's own motion inside the vehicle oppose the
+station-vacating term part-way through the burn.
+
+That derivative is two terms (\S\ref{model:mass:cm}), and only one of them matters below:
+propellant leaving the vehicle from a station that is not the current centre of mass. The other --
+the remaining propellant's own centre of mass travelling inside the vehicle as the grain burns back
+-- vanishes for a grain that burns symmetrically about its own mid-plane and is the whole story for
+an end burner; neither case changes the sign argument that follows.
+
+A motor aft of the centre of mass drives $\mathit{SM}$ up through the burn: the centre of mass
+moves away from the station the propellant is leaving, which with stations counted aft
+(\S\ref{sec:appendix:conventions}) means forward, so its distance to a fixed $x_{\text{cp}}$ grows.
+A tank ahead of the centre of mass drives it down, by the same argument with the sign reversed.
+Which case a vehicle is in is fixed for the whole burn and not only at ignition, because
+$x_{\text{cm}}(t)$ stays between $x_s$ and $x_p$ and never crosses $x_p$
+(\S\ref{model:mass:cm}): the sign of $x_p - x_{\text{cm}}$ cannot flip part-way through.
+
+The second case is the one the metric exists for: a vehicle with adequate margin at ignition can
+cross into $\mathit{SM} < 0$ before burnout. No \emph{event} marks that crossing. Rail exit,
+burnout and apogee are each a threshold on an integrated state, locatable in a trajectory by a
+model that has no stability in it at all; static margin is not a state in any model of this report,
+so the crossing is found by evaluating the history and in no other way. A model that integrates
+attitude (\S\ref{sec:systems-flight:m2}, \S\ref{sec:systems-flight:m3}) does show a consequence --
+the pitch oscillation stops being an oscillation and the attitude diverges -- but that is a symptom
+appearing after the fact, and the point-mass model shows nothing whatever. Which case a given
+vehicle is, and the worked excursion $\zeta (x_p - x_s)/d_{\text{ref}}$ that goes with it, needs a
+reference-vehicle configuration this project does not yet have, and is held in
+\S\ref{sec:backlog:mass-open}.

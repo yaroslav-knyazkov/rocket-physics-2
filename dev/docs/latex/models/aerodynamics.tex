@@ -1,0 +1,433 @@
+\subsection{Aerodynamics}
+\label{model:aerodynamics}
+
+\notsim{nothing in this section is coded. The simulator has no aerodynamic model of any kind --
+the point-mass right-hand side takes the drag term as identically zero -- so every coefficient,
+angle, force and moment below is derivation only. This is also why the atmosphere
+(\S\ref{model:atmosphere}) and wind (\S\ref{model:wind}) models it would consume are read by no
+run. The markers on the individual entries below say which of them are at least derived here and
+which are still waiting on data.}
+
+The aerodynamics model acts on the velocity of the vehicle \emph{relative to the air} -- which is
+where the wind model (\S\ref{model:wind}) enters -- and scales with the dynamic pressure built
+from the density the atmosphere model (\S\ref{model:atmosphere}) returns:
+%
+\begin{equation*}
+    \bm{v}_{\text{rel}} = \bm{v} - \bm{v}_{\text{wind}}(\bm{r}, t),
+    \qquad
+    \bar{q} = \tfrac{1}{2}\, \rho(z)\, \lVert \bm{v}_{\text{rel}} \rVert^{2},
+    \qquad
+    \hat{\bm{v}}_{\text{rel}} = \frac{\bm{v}_{\text{rel}}}
+                                     {\lVert \bm{v}_{\text{rel}} \rVert} .
+\end{equation*}
+
+\subsubsection{Force, moment and the centre of pressure}
+\label{model:aerodynamics:force}
+
+The resulting force is resolved in the vehicle's \emph{own} axes, as three body-frame components:
+an axial force along the body axis and two transverse forces across it,
+%
+\begin{equation*}
+    \bm{F}^{\,b}_{\text{aero}} = \left( A_x,\; A_y,\; A_z \right)^{\!\top},
+    \qquad
+    A_x = -\,\bar{q}\, S_{\text{ref}}\, C_X,
+    \qquad
+    A_y = -\,\bar{q}\, S_{\text{ref}}\, C_Y,
+    \qquad
+    A_z = -\,\bar{q}\, S_{\text{ref}}\, C_Z,
+\end{equation*}
+%
+with $S_{\text{ref}}$ the reference area (\S\ref{model:aerodynamics:reference}) and $C_X$, $C_Y$,
+$C_Z$ the three force coefficients, each named for the body axis its component acts along. All three carry the same minus sign, and it
+is a convention rather than a result: a positive coefficient describes a force \emph{opposing}
+motion along its own positive body axis. For $C_X$, with body $x$ positive forward, that is drag.
+For $C_Y$ and $C_Z$ it is the same statement one axis over -- a positive $C_Z$ means a vehicle
+moving with a positive body-$z$ component is pushed back along $-z$, which for an airframe flying
+nose-up is the lift-like transverse force, and likewise for $C_Y$. $C_Y$ and $C_Z$ are two
+components of one transverse force, not two unrelated effects; they are kept apart because the
+body frame is where the coefficients are tabulated and where the moment is taken.
+
+The lever arm of the aerodynamic moment is set by $x_{\text{cp}}$, the centre of pressure, and in
+the baseline treatment -- linearized coefficients and their geometric source
+(\S\ref{model:aerodynamics:linearized}, \S\ref{model:aerodynamics:coefficients}), which is every
+equation of motion in this report -- $x_{\text{cp}}$ is a \emph{reference length}: one fixed
+location along the body axis, a geometric input of the same standing as the reference area
+$S_{\text{ref}}$ and the reference diameter $d_{\text{ref}}$. That is exactly the role Barrowman's
+method gives it, a single computed station for the vehicle as built. It is not a time-varying
+quantity, and in this it differs from $x_{\text{cm}}(t)$, which genuinely does move as propellant
+depletes (\S\ref{model:mass}). Both stations are measured aft from the tip of the nosecone, which
+is the reference station every position in the report is given from
+(\S\ref{sec:appendix:conventions}); the corresponding body-frame vector is $\bm{r}_{\text{cp}} =
+-x_{\text{cp}}\hat{\bm{b}}_x$, and it is that form, not the station, that enters the cross product
+below.
+
+This fixedness is a modelling choice worth stating plainly rather than leaving implicit: a real
+physical shift in where the aerodynamic load effectively acts is captured here by the
+\emph{magnitude} of the force and moment coefficients changing at the fixed reference station, not
+by moving the station itself. $x_{\text{cp}}$ stays fixed by definition; any real shift -- the
+transonic forward travel of the centre of pressure, say -- shows up as $C_X$, $C_Y$, $C_Z$ and the
+moment derivatives varying with Mach number and incidence while the reference station they are
+taken about does not move. Whether a tabulated source should instead carry $x_{\text{cp}}$ itself
+as a function of Mach number and incidence, trading this choice for the opposite one, is a data
+decision this report defers along with the rest of that source's open questions
+(\S\ref{model:aerodynamics:cfd}, \S\ref{sec:backlog:aero-tables}).
+
+The force-induced moment is accordingly the body-frame aerodynamic force acting at this fixed
+centre of pressure, plus damping and roll terms written as dimensionless derivatives:
+%
+\begin{equation*}
+    \bm{M}^{\,b}_{\text{aero}} = \left( \bm{r}_{\text{cp}} - \bm{r}_{\text{cm}}(t) \right)
+        \times \bm{F}^{\,b}_{\text{aero}}
+        + \bm{M}^{\,b}_{\text{damp}},
+    \qquad
+    M_{\text{roll}} = \bar{q}\, S_{\text{ref}}\, d_{\text{ref}} \left[
+            C_{l_\delta}\, \delta_c
+          + C_{l_p}\, \frac{p\, d_{\text{ref}}}
+                           {2 \lVert \bm{v}_{\text{rel}} \rVert}
+        \right] .
+\end{equation*}
+%
+Both factors in the cross product are body-frame by construction, which is the point of defining
+the force there: no transform intervenes between the force definition and the moment. A fin cant
+angle $\delta_c$ drives the roll moment above, and a crosswind drives the non-zero yaw-plane angle
+of attack $\alpha_y$ (\S\ref{model:aerodynamics:angles}). Neither has a pitch-plane counterpart;
+what each does to roll rate and heading is analysed in \S\ref{sec:analysis:roll}.
+
+The static margin, in calibers of body diameter $d_{\text{ref}}$, is a direct geometric consequence
+of the two stations just defined -- one fixed, one moving:
+%
+\begin{equation*}
+    \mathit{SM} = \frac{x_{\text{cp}} - x_{\text{cm}}(t)}{d_{\text{ref}}} .
+\end{equation*}
+%
+Its time dependence is $x_{\text{cm}}(t)$'s alone, so $\mathit{SM}$ is a time history to be
+reported rather than a single number -- a burn history of the mass distribution read through a
+fixed aerodynamic station. What that history implies for stability -- as opposed to what it simply
+\emph{is} -- is taken up where the vehicle's behaviour is discussed rather than where its
+coefficients are defined, in \S\ref{sec:analysis:stability}.
+
+\subsubsection{Coefficients}
+\label{model:aerodynamics:coeffs}
+
+The three force coefficients and the moment derivatives above are, in general, functions of Mach
+number $\mathit{Ma}$ and the two incidence angles $\alpha_y$, $\alpha_z$
+(\S\ref{model:aerodynamics:angles}) -- $C_X(\mathit{Ma}, \alpha_y, \alpha_z)$ and likewise for
+$C_Y$, $C_Z$ and the moment derivatives -- without yet saying where a value at a given argument
+comes from; that is what the next three subsubsections each supply, by a different route. What can
+be said independently of the source is a constraint the functions themselves must satisfy.
+
+The centre of pressure of \S\ref{model:aerodynamics:force} is defined on the body axis, which is
+the rotationally symmetric idealisation already stated once and used in three places
+(\S\ref{model:mass:inertia}). For a vehicle that really has that symmetry, the coefficients must
+respect it, and in the scalar pitch-plane case the constraint is the familiar statement that a
+genuinely symmetric body cannot tell a positive incidence from its mirror image: $C(-\alpha) =
+-C(\alpha)$ for $C \in \{C_Z, C_{m_\alpha}\}$, an odd function of $\alpha$ with no even component.
+A measured or fitted coefficient carrying a non-zero even part is therefore not a modelling error
+to correct, but a diagnostic -- a physical fact about the article actually being modelled, which
+really is not symmetric about its axis, whatever the idealisation above assumes of it.
+
+The general, vector form of the same statement is the symmetry an $n$-finned vehicle has under a
+rotation of $2\pi/n$ about its own axis, expressed here as a constraint on the coefficient
+functions rather than as a bound on the angle variables. Write the incidence pair as a vector in
+the transverse plane, $\bm{a} = (\alpha_y, \alpha_z)^{\!\top}$, and let $\bm{R}_\phi$ be the
+rotation by $\phi$ about the body axis acting on it. Then for every $\phi_n = 2\pi k/n$,
+$k \in \mathbb{Z}$:
+%
+\begin{equation*}
+    C_X\!\left( \mathit{Ma}, \bm{R}_{\phi_n} \bm{a} \right)
+      = C_X\!\left( \mathit{Ma}, \bm{a} \right),
+    \qquad
+    \begin{pmatrix} C_Y \\ C_Z \end{pmatrix}
+        \!\left( \mathit{Ma}, \bm{R}_{\phi_n} \bm{a} \right)
+      = \bm{R}_{\phi_n}
+    \begin{pmatrix} C_Y \\ C_Z \end{pmatrix}
+        \!\left( \mathit{Ma}, \bm{a} \right) .
+\end{equation*}
+%
+The axial coefficient is a scalar under that rotation and so is invariant; the transverse pair is a
+vector and so is equivariant -- it rotates with the incidence. The scalar pitch-plane oddness above
+is exactly the $n = 2$ case of this equivariance, read along one axis of the transverse plane:
+$\bm{R}_\pi$ negates $\bm{a}$, so invariance of $C_X$ reproduces the even axial coefficient and
+equivariance of $(C_Y, C_Z)$ reproduces the odd transverse ones. Stating it this way is what lets a
+CFD table (\S\ref{model:aerodynamics:cfd}) be stored over a single $2\pi/n$ sector of the
+transverse plane and evaluated anywhere by rotating into that sector and back, with no
+discontinuity introduced into the definition of either angle. For $n \ge 3$ the same constraint
+forces the two linear slopes of \S\ref{model:aerodynamics:linearized} to be equal, which is the
+justification for the single $C_{Z_\alpha}$ that subsubsection uses.
+
+\subsubsection{Linearized coefficients}
+\label{model:aerodynamics:linearized}
+\notsim{derived here, not coded.}
+
+Coefficients linear in incidence, through the derivatives already used above:
+%
+\begin{equation*}
+    C_Z = C_{Z_{\alpha_z}}\, \alpha_z,
+    \qquad
+    C_Y = C_{Y_{\alpha_y}}\, \alpha_y,
+    \qquad
+    C_X = C_{X_0} + O(\alpha^2) ,
+\end{equation*}
+%
+the axial coefficient being even in incidence (\S\ref{model:aerodynamics:coeffs}) and therefore
+constant to first order. For a vehicle with the rotational symmetry of
+\S\ref{model:aerodynamics:coeffs} the two transverse slopes are equal,
+$C_{Z_{\alpha_z}} = C_{Y_{\alpha_y}}$, and the common value is the single $C_{Z_\alpha}$ the rest of
+this report writes.
+
+Constant coefficients are this subsubsection's own degenerate case, not a separate source of their
+own: a zero slope, $C_{Z_\alpha} = C_{Y_{\alpha_y}} = 0$, with $C_X = C_{X_0}$ fixed and
+independent of incidence, Mach number and everything else. $C_Y = C_Z = 0$ with $C_X$ constant is
+the zero-lift idealisation the point-mass model uses.
+\notsim{not coded. What a run does today is this degenerate case's own further degenerate case,
+$C_X = 0$ as well, and that zero is hard-wired into the right-hand side rather than supplied by a
+model -- so there is nothing to select and no reference area or coefficient is read.}
+
+In the pitch plane, where $A_z$ is the only transverse component, the linear transverse force and
+the moment it makes about the centre of mass are
+%
+\begin{equation*}
+    A_z = -\,\bar{q}\, S_{\text{ref}}\, C_{Z_\alpha}\, \alpha_z,
+    \qquad
+    M_{\text{aero}} = \bar{q}\, S_{\text{ref}}\, d_{\text{ref}}
+        \left[
+            C_{m_\alpha}\, \alpha_z
+            + C_{m_q}\, \frac{q\, d_{\text{ref}}}{2\, \lVert \bm{v}_{\text{rel}} \rVert}
+        \right],
+    \qquad
+    C_{m_\alpha} = -\, C_{Z_\alpha}\, \mathit{SM} ,
+\end{equation*}
+%
+the \emph{pitching moment} -- the one moment the pitch-plane rigid body integrates
+(\S\ref{sec:systems-flight:m2}). This is -- up to the sign the convention of
+\S\ref{model:aerodynamics:force} puts on the body-frame component -- the quantity older treatments
+call the normal force $N$: the identification $N = -A_z$ holds in the pitch plane because there is
+no second incidence angle there for a transverse force to tilt out of that plane, a wind-axis
+normal force and the body-frame $-A_z$ differing only by a rotation through $\alpha_z$ that the
+linear regime drops to first order along with everything else it drops. $N$ and $C_Z$ are
+consequently of one sign, $N = \bar{q} S_{\text{ref}} C_Z$, which is the form the older treatments
+write and the reason this report's coefficients are signed as they are
+(\S\ref{model:aerodynamics:angles}). Away from the pitch plane the two are distinct, and only the
+body-frame components are used.
+
+The first bracketed term is the static restoring moment, a direct consequence of the static margin
+of \S\ref{model:aerodynamics:force}; the second is the aerodynamic pitch damping ($C_{m_q} < 0$,
+\S\ref{model:aerodynamics:damping}).
+
+\subsubsection{Coefficients as analytical functions of body geometry}
+\label{model:aerodynamics:coefficients}
+\notsim{derived here in full, not coded; it needs vehicle geometry rather than flight data, so
+nothing external blocks it.}
+
+Barrowman's geometric method is a \emph{source} for the linearized coefficients of
+\S\ref{model:aerodynamics:linearized}, not a source of its own standing as a model: it computes
+$C_{Z_\alpha}$ and the centre-of-pressure location $x_{\text{cp}}$ from the body and fin geometry
+analytically, which is exactly the two numbers that subsubsection needs and nothing more. It is an
+alternative to measuring those slopes, not an alternative to linearising. The reference is
+Barrowman's thesis, \emph{The Practical Calculation of the Aerodynamic Characteristics of Slender
+Finned Vehicles} (The Catholic University of America, 1967), whose static results are the method
+every amateur and experimental stability calculation has used since; Niskanen's \emph{OpenRocket
+Technical Documentation} is the modern restatement, and extends it.
+
+The method is a component build-up. Each part of the airframe that can carry a transverse load --
+the nose, every conical transition, the fin set -- is given a slope of its own from slender-body
+potential theory, and the vehicle's slope and centre of pressure are the sum of those
+contributions and their slope-weighted mean station:
+%
+\begin{equation*}
+    C_{Z_\alpha} = \sum_i \left( C_{Z_\alpha} \right)_i,
+    \qquad
+    x_{\text{cp}} = \frac{\sum_i \left( C_{Z_\alpha} \right)_i\, \bar{x}_i}
+                         {\sum_i \left( C_{Z_\alpha} \right)_i} ,
+\end{equation*}
+%
+with $\bar{x}_i$ each component's own centre of pressure, measured aft from the nose tip on the
+same axis $\mathit{SM}$ uses. The weighting is by slope and not by area directly, though for the
+body terms the two amount to the same thing: referred to the body cross-section
+$S_{\text{ref}}$, the component slopes \emph{are} area ratios. Any smooth pointed nose whose base
+matches the body diameter contributes exactly $2$, whatever its profile; a conical transition
+between diameters $d_1$ and $d_2$ contributes
+$2\left[ (d_2/d_{\text{ref}})^2 - (d_1/d_{\text{ref}})^2 \right]$, so a flare adds and a boattail
+subtracts; and a cylindrical section contributes nothing at all. Only a component's end areas
+enter its slope, which is why the nose profile sets its centre of pressure --
+$\bar{x} = \tfrac{2}{3} L_n$ for a cone against $0.466\,L_n$ for a tangent ogive -- but not the $2$
+itself. The fin set is the one term that is not an area ratio: for $N$ thin fins of exposed
+semispan $s$, root and tip chords $c_r$ and $c_t$, and midchord sweep length $\ell_m$,
+%
+\begin{equation*}
+    \left( C_{Z_\alpha} \right)_{\text{fins}}
+      = K_{\text{fb}}\, \frac{4 N \left( s / d_{\text{ref}} \right)^{2}}
+                      {1 + \sqrt{1 + \left( \dfrac{2\,\ell_m}{c_r + c_t} \right)^{\!2}}},
+    \qquad
+    K_{\text{fb}} = 1 + \frac{r_t}{s + r_t} ,
+\end{equation*}
+%
+in which the fraction is the lifting-surface slope of the fins alone and $K_{\text{fb}}$ the fin--body
+interference factor: the body the fins are mounted on carries some of their load, which with $r_t$
+the body radius at the fin root raises the set's effective contribution by up to a factor of two
+as the fins become short against the body.
+
+What forces a move to a tabulated source (\S\ref{model:aerodynamics:cfd}) is the theory the method
+is derived from, not any shortcoming of linearity. The flow is taken as steady, irrotational and
+\emph{subsonic} -- essentially incompressible potential flow -- so nothing in the method can
+produce a transonic drag rise or the forward shift of the centre of pressure that accompanies it,
+the two effects that most change a trajectory through Mach one. The body is taken as
+\emph{slender} and axisymmetric with a sharply pointed tip, which is what lets only end areas
+enter; the fins as \emph{thin} flat plates of symmetric section, which is what makes their slope
+purely geometric. And the \emph{incidence is taken as small}, a few degrees rather than tens: the
+zero contribution assigned to cylindrical sections is the first thing to fail as incidence grows, a
+cylinder at moderate incidence developing a crossflow normal force the method has no term for --
+Jorgensen's NASA TR R-474, \emph{Prediction of Static Aerodynamic Characteristics for Slender
+Bodies Alone and with Lifting Surfaces to Very High Angles of Attack}, being the standard treatment
+of exactly that term.
+
+\subsubsection{Coefficients from CFD}
+\label{model:aerodynamics:cfd}
+\notsim{neither coded nor derived, and blocked on data rather than on work
+(\S\ref{sec:backlog:aero-tables}).}
+
+Coefficients held as a table and interpolated over whichever variables are actually modelled, with
+a computational fluid dynamics run as this report's stated source for that table -- a wind-tunnel
+measurement could in principle fill the same table, but a CFD run is the one assumed going
+forward. The table's dimensionality is a modelling choice, not a fixed property of this
+subsubsection: $C(\mathit{Ma})$ alone is already enough to capture the transonic drag rise that no
+linear model has; $C(\mathit{Ma}, \alpha_z)$ adds pitch-plane incidence; the full
+$C(\mathit{Ma}, \alpha_y, \alpha_z)$ is needed only once out-of-plane behaviour is being asked
+about. The data source, the dimensionality chosen per coefficient, the interpolation scheme and the
+behaviour outside the table's support are deferred together, as decisions about data this report
+does not yet have (\S\ref{sec:backlog:aero-tables}).
+
+\paragraph{Polynomial fit, as a closed-form alternative.} Between a linearized coefficient and a
+full CFD table sits a closed-form higher-order fit: a low-order polynomial or spline in incidence
+and Mach number, carrying the first nonlinearity (the cubic term in $C_Z$, the quadratic in $C_X$)
+without a table and its support problems. Worth having if the linear range of
+\S\ref{model:aerodynamics:linearized} proves too narrow but a full table is not available; not
+otherwise.
+
+\subsubsection{Reference length and area}
+\label{model:aerodynamics:reference}
+
+Every coefficient above is defined against two geometric constants fixed for the vehicle as built:
+the reference area $S_{\text{ref}}$, normalising the three force coefficients
+(\S\ref{model:aerodynamics:force}) and the roll moment, and the reference diameter
+$d_{\text{ref}}$ -- the body caliber -- normalising the moment coefficients and the static margin.
+Both are geometric inputs of the same standing as $x_{\text{cp}}$: fixed once for the vehicle as
+built, entering every coefficient equation above and below as a constant rather than as something
+any one source of coefficients supplies.
+
+\subsubsection{Aerodynamic angles}
+\label{model:aerodynamics:angles}
+
+Incidence is carried by \emph{two orthogonal angles}, each a genuine angle of attack in one of the
+two body planes containing the body axis. Resolving the relative wind into body axes gives both at
+once:
+%
+\begin{equation*}
+    \bm{v}^{\,b}_{\text{rel}}
+      = \bm{R}^{\!\top} \left( \bm{v} - \bm{v}_{\text{wind}}(\bm{r}, t) \right)
+      = (u, v, w)^{\!\top},
+    \qquad
+    \alpha_z = \operatorname{atan2}(w, u),
+    \qquad
+    \alpha_y = \operatorname{atan2}(v, u) .
+\end{equation*}
+%
+Each subscript names the body axis along which that angle's transverse force acts: $\alpha_z$ is
+the pitch-plane angle of attack and drives $C_Z$ through $A_z$, $\alpha_y$ is the yaw-plane angle
+of attack and drives $C_Y$ through $A_y$. They are the arguments of every coefficient above, and
+they are what makes wind a disturbance rather than a mere velocity offset.
+
+In the pitch plane the second angle vanishes identically and the first reduces to the M2
+definition: with $\chi = \operatorname{atan2}\!\left( v_{\text{rel},z},\, v_{\text{rel},x}
+\right)$ the relative-wind direction and $\vartheta$ the pitch attitude,
+%
+\begin{equation*}
+    \alpha_y \equiv 0,
+    \qquad
+    \alpha_z = \vartheta - \chi \;\equiv\; \alpha ,
+\end{equation*}
+%
+so the unsubscripted $\alpha$ used in pitch-plane discussions is $\alpha_z$ and nothing else.
+
+The sense of both angles now follows from a stated body triad rather than from the pitch-plane
+identity alone. The body frame is right-handed with $x$ forward out the nose, $y$ to starboard and
+$z$ out of the vehicle's underside (\S\ref{sec:appendix:conventions}), and under that triad the
+two angles above are the conventional angle of attack and sideslip angle of flight dynamics: a
+nose-up attitude gives the relative velocity a positive body-$z$ component, which is exactly why
+$\operatorname{atan2}(w, u)$ reproduces $\vartheta - \chi$ in the pitch plane, and in the yaw
+plane $\alpha_y > 0$ likewise puts the nose to port of the relative wind. Each angle is therefore
+paired with the force component carrying its own subscript, and the pairing is a property of the
+frame rather than a choice made here.
+% Settled, user decision 2026-12-02 (the old sign-pairing restodo is gone, both halves resolved).
+% The body triad's handedness lives in appendix/conventions.tex with its citation; the coefficient
+% sign sense is the choice recorded in the paragraph below. The alternative -- true body-axis
+% coefficients, C_Y and C_Z negative, A_i = +q S C_i, C_m_alpha = +C_Z_alpha*SM -- was rejected
+% because it would mean negating a column of every rocketry coefficient table the report reads in.
+% Keep the warning paragraph loud if this section is ever rewritten: it is the one place a reader
+% arriving from aircraft 6-DOF literature can be bitten silently.
+What the pairing does not settle is the sign the coefficients themselves carry, and that has to be
+stated here rather than left to be inferred: it is a place where two literatures use the same
+symbols with opposite signs, silently. $C_Y$ and $C_Z$ in this
+report are signed to match the rocketry convention -- the normal-force sense of Barrowman and of
+every coefficient table built on his method, in which the transverse slopes are \emph{positive}
+and the static moment derivative is $C_{m_\alpha} = -C_{Z_\alpha} \mathit{SM}$, as written in
+\S\ref{model:aerodynamics:linearized}. They are therefore \emph{not} the $C_Y$ and $C_Z$ of
+aircraft flight dynamics, which name the force components along the positive body axes directly
+and are consequently negative in ordinary flight: the two conventions differ by exactly the minus
+sign carried in the force definitions of \S\ref{model:aerodynamics:force},
+$C_Y^{\text{here}} = -C_Y^{\text{aircraft}}$ and likewise for $C_Z$. A coefficient set taken from an
+aircraft-convention source has to be negated on the way in; one taken from a rocketry source does
+not.
+
+\subsubsection{Damping coefficients}
+\label{model:aerodynamics:damping}
+\notsim{not coded, and with no place to enter until a moment equation runs
+(\S\ref{sec:systems-flight:m2}).}
+
+The coefficient sources above are about coefficients that multiply an \emph{angle} -- $C_X$,
+$C_{Z_\alpha}$, $C_{Y_{\alpha_y}}$, the static coefficients, which say what force and moment an
+incidence produces. A second named category multiplies an angular \emph{rate} instead: the damping
+coefficients, $C_{m_q}$ against pitch rate $q$, $C_{l_p}$ against roll rate $p$, and a yaw-rate
+counterpart where the three-dimensional treatment needs one. They represent the air's resistance to
+rotation itself rather than to being met at an angle, which is why they appear in the moment
+expressions above multiplied by a rate made dimensionless with $d_{\text{ref}} /
+2\lVert \bm{v}_{\text{rel}} \rVert$, and why they are negative: a rotating vehicle is opposed by its
+own rotation. What a damping derivative does to a restoring oscillation is analysed in
+\S\ref{sec:analysis:stability}.
+
+The same sources apply to them unchanged. A damping coefficient can be a constant, linear in the
+dimensionless rate -- which is how both expressions above use it -- or tabulated against
+$(\mathit{Ma}, \text{rate})$ and interpolated like any other coefficient
+(\S\ref{model:aerodynamics:cfd}). The source chosen for the static coefficients does not have to be
+the source chosen for the damping ones.
+
+\nomenclature[C]{$\bm{v}_{\text{rel}}$}{Velocity relative to the air (m/s)}
+\nomenclature[G]{$\bar{q}$}{Dynamic pressure $\tfrac12 \rho \lVert\bm{v}_{\text{rel}}\rVert^2$
+(Pa)}
+\nomenclature[A]{$S_{\text{ref}}$}{Aerodynamic reference area (m\textsuperscript{2})}
+\nomenclature[A]{$d_{\text{ref}}$}{Reference body diameter, the caliber (m)}
+\nomenclature[A]{$x_{\text{cp}}$, $\bm{r}_{\text{cp}}$}{Centre of pressure on the body axis, and
+its body-frame position (m); the station is measured aft from the nosecone tip
+(\S\ref{sec:appendix:conventions}), and it is a fixed reference length under the linearized and
+geometric sources of coefficients, not a time history}
+\nomenclature[E]{$A_x$, $A_y$, $A_z$}{Body-axis components of the aerodynamic force: axial, side,
+normal (N)}
+\nomenclature[F]{$C_X$, $C_Y$, $C_Z$}{Aerodynamic force coefficients, one per body axis and named
+for it, so that $C_X$ belongs to $A_x$ and so on (dimensionless); signed in the rocketry sense,
+$A_i = -\bar{q} S_{\text{ref}} C_i$, and so of opposite sign to the identically named coefficients
+of aircraft flight dynamics}
+\nomenclature[F]{$C_{X_0}$}{Axial force coefficient at zero incidence, the linearized-coefficient
+constant (dimensionless)}
+\nomenclature[F]{$C_{Z_\alpha}$, $C_{Y_{\alpha_y}}$}{Transverse force coefficient slopes against
+their own incidence angle (per rad); equal for a rotationally symmetric vehicle, and then written
+as the single $C_{Z_\alpha}$}
+\nomenclature[F]{$\mathit{Ma}$}{Mach number (set upright-italic, to leave $\bm{M}$ for moments)}
+\nomenclature[D]{$\alpha_z$, $\alpha_y$}{Pitch-plane and yaw-plane angles of attack (rad); in the
+pitch plane $\alpha_z \equiv \alpha$ and $\alpha_y \equiv 0$}
+\nomenclature[D]{$\chi$}{Relative-wind direction angle in the pitch plane (rad), so that
+$\alpha_z = \vartheta - \chi$}
+\nomenclature[F]{$\mathit{SM}$}{Static margin, $(x_{\text{cp}} - x_{\text{cm}})/d_{\text{ref}}$, in
+calibers}
+\nomenclature[F]{$C_{m_q}$, $C_{l_p}$}{Pitch and roll damping coefficients: the coefficients
+multiplying an angular rate rather than an angle, both negative}
+\nomenclature[D]{$\delta_c$}{Fin cant angle (rad), the roll driver}

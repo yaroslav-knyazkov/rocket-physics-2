@@ -1,0 +1,23 @@
+% No \section{} here -- main.tex owns \section{Systems} (see systems/flight.tex's header note).
+
+\subsection{Launch rail}
+\label{sec:systems-rail}
+
+\notsim{no constrained phase is coded. A run starts free, taking the rail's elevation and azimuth
+as the initial flight-path angle and heading, and reports rail-exit speed by reading the
+trajectory where the rail length has been travelled rather than by locating an event -- which is
+all the rail can be for a point mass.}
+
+\restodo{Derive the rail-constrained phase of the flight. From ignition until the last rail
+button leaves the rail, the vehicle's motion is confined to one axis and its attitude is held by
+the rail rather than by aerodynamics: write the one-dimensional equation of motion along the rail
+axis, with the components of thrust and weight resolved along it, a normal reaction absorbing
+everything transverse, and zero angle of attack enforced by the constraint rather than assumed.
+The rail's length, elevation and azimuth are the geometry this phase takes as given, and they
+also fix the initial flight-path angle and heading of the free flight that follows. A point mass
+has no attitude to constrain, so for the zero-lift model the rail reduces to that initial
+condition (\S\ref{sec:systems-flight:m1}); a genuine constrained phase, and with it rail exit as
+a located event (\S\ref{sec:numerical:integration}), first becomes expressible once attitude is
+dynamical (\S\ref{sec:systems-flight:m2}). State why rail-exit speed is the quantity that
+matters at all: it fixes the dynamic pressure available to the fins at the instant the constraint
+disappears, and too little of it is the classic departure at the top of the rail.}

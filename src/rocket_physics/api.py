@@ -106,7 +106,8 @@ def register_model(
     """Plug in a model without code in `src/` (§6.2) -- the extension point a consumer uses for
     a family this package has no adapter for yet (e.g. a real aerodynamics model). `title`
     defaults to `name`; `docs_label` defaults to `""` -- an externally-registered model may have
-    no `docs/` counterpart in this repo at all (§8 only covers `src/`'s own models)."""
+    no `dev/docs/latex/` counterpart in this repo at all (§8 only covers `src/`'s own
+    models)."""
     _get_model_registry().register(
         ModelInfo(
             family=family,

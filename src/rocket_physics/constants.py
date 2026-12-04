@@ -1,4 +1,4 @@
-"""Physical constants, each cross-referenced to `docs/appendix/constants.tex` (§8.3).
+"""Physical constants, each cross-referenced to `dev/docs/latex/appendix/constants.tex` (§8.3).
 
 Every constant below is a known-good external literal (an SI/CGPM-defined value or a measured
 physical quantity with a citable source), never a value re-derived the way a model would compute
@@ -13,6 +13,6 @@ the checker must be able to find them outside a triple-quoted string too.
 from __future__ import annotations
 
 # Implements: eq:appendix:standard-gravity
-# Docs: docs/appendix/constants.tex
+# Docs: dev/docs/latex/appendix/constants.tex
 # Exact by definition (3rd CGPM, 1901; ISO 80000-3) — not a measured/rounded value.
 STANDARD_GRAVITY_M_S2: float = 9.80665

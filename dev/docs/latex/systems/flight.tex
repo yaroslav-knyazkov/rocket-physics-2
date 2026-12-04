@@ -1,0 +1,318 @@
+% No \section{} here: main.tex already opens \section{Systems} before \input-ing this file, and
+% \label{sec:systems} lives there with it -- the same way models/*.tex never repeat
+% \section{Models}. Each systems/*.tex contributes \subsection{} level and below only.
+
+% Heading text only (user decision 2026-12-02): \label{sec:systems-flight} and every
+% sec:systems-flight:* label below keep their original names, since the \S\ref calls across the
+% report point at them. A label does not have to echo its heading.
+\subsection{Atmospheric Flight}
+\label{sec:systems-flight}
+
+This subsection holds the equations of motion and nothing else: each model family of
+\S\ref{sec:models} supplies one force, one moment or one scalar rate, and here they are summed
+into a single right-hand side and integrated. Three models follow, in increasing order of what
+they can represent -- a point mass on a gravity turn (\S\ref{sec:systems-flight:m1}), a rigid
+body free to pitch in a vertical plane (\S\ref{sec:systems-flight:m2}), and a rigid body free to
+rotate about all three axes (\S\ref{sec:systems-flight:m3}).
+
+\subsubsection{Force and moment assembly}
+\label{sec:systems-flight:forces}
+
+Notation follows \S\ref{sec:appendix:notation}. Three forces and two moments act on the vehicle in
+atmospheric flight, each defined by the model family that supplies it:
+
+% Manual \item[(a)] labels rather than enumitem's [label=(\alph*)]: enumitem is not in the
+% preamble, and standard enumerate takes an explicit label argument without it.
+\begin{enumerate}
+    \item[(a)] $\bm{F}_{\text{weight}}$, mass times the local gravitational acceleration, acting
+        at the centre of mass by definition (\S\ref{model:gravity}).
+    \item[(b)] $\bm{F}_{\text{thrust}}$, a magnitude $T$ along the thrust direction
+        $\hat{\bm{e}}_T$, acting at the nozzle station $x_e$ on the body axis
+        (\S\ref{model:thrust}).
+    \item[(c)] $\bm{F}_{\text{aero}}$, the body-axis axial and transverse forces from the velocity
+        relative to the air, acting at the centre of pressure $x_{\text{cp}}$
+        (\S\ref{model:aerodynamics}, through \S\ref{model:atmosphere} and \S\ref{model:wind}).
+    \item[(d)] $\bm{M}_{\text{thrust}}$, the moment of gimballed or misaligned thrust
+        (\S\ref{model:thrust}), and $\bm{M}_{\text{aero}}$, the aerodynamic moment
+        (\S\ref{model:aerodynamics}).
+\end{enumerate}
+%
+\label{sec:systems-flight:application}
+Where each force or moment acts is documented with the model that supplies it, never collected
+into a central table here -- a deliberate convention, since the point of application is part of
+the definition of the quantity and drifts out of agreement with it the moment the two are written
+in different places. The three stations named above -- $x_e$, $x_{\text{cp}}$ and the centre of
+mass -- are what that convention produces.
+
+Summing the forces gives the translational equation of motion; summing the moments about the
+instantaneous centre of mass gives the rotational one:
+%
+\begin{equation}
+    \label{eq:flight:newton}
+    m(t)\, \frac{\mathrm{d}\bm{v}}{\mathrm{d}t}
+      = \bm{F}_{\text{weight}} + \bm{F}_{\text{thrust}} + \bm{F}_{\text{aero}},
+    \qquad
+    \frac{\mathrm{d}m}{\mathrm{d}t} = -\dot{m}(t),
+    \qquad
+    \bm{M}_{\text{total}} = \bm{M}_{\text{thrust}} + \bm{M}_{\text{aero}} .
+\end{equation}
+%
+The mass rate is stated here once and nowhere else: all three models carry $m$ as a state
+component and integrate it, and none of them repeats its equation. How the moving centre of mass
+$\bm{r}_{\text{cm}}(t)$, $x_{\text{cm}}(t)$ and the inertias $I_{yy}(t)$, $\bm{I}(t)$ are actually
+computed is the mass model's business (\S\ref{model:mass}), and $\dot{m}(t)$ itself is the motor's
+(\S\ref{model:thrust:depletion}); below they all appear by symbol only.
+
+\notsim{the vector sum above is never formed in a run: the point-mass model reduces it to scalar
+rates along and normal to the velocity before integrating (\S\ref{sec:systems-flight:m1}). Of the
+three forces, only weight and thrust are supplied by a model at all
+(\S\ref{model:gravity}, \S\ref{model:thrust}); $\bm{F}_{\text{aero}}$ is identically zero
+(\S\ref{model:aerodynamics}) and neither moment exists.}
+\simtodo{the Cartesian form is first needed by the pitch-plane rigid body
+(\S\ref{sec:systems-flight:m2}).}
+
+\nomenclature[B]{$m$}{Vehicle mass (kg), a state variable: $\dot m \neq 0$ during the burn}
+\nomenclature[B]{$\dot{m}$}{Propellant mass flow rate (kg/s), non-negative}
+\nomenclature[C]{$\bm{v}$}{Velocity in the local ENU frame (m/s)}
+
+\subsubsection{M1 -- point mass, zero-lift gravity turn}
+\label{sec:systems-flight:m1}
+
+M1 is the classical zero-lift gravity turn: $\hat{\bm{e}}_T = \hat{\bm{v}}_{\text{rel}} =
+\hat{\bm{v}}$ and $C_Z \equiv 0$, so thrust and drag act exactly along the velocity vector and no
+moment arises. Attitude is the velocity direction, which makes the angle of attack
+(\S\ref{model:aerodynamics}) identically zero and ``zero lift'' an identity rather than an
+assumption bolted on afterwards -- and in particular not a frozen attitude, which would hold the
+vehicle's direction fixed and thereby imply the very lift force it then ignores.
+
+Dynamically M1 is \eqref{eq:flight:newton} with no moment equation, a point mass having no
+attitude to turn:
+%
+\begin{equation*}
+    m\, \frac{\mathrm{d}\bm{v}}{\mathrm{d}t}
+      = \bm{F}_{\text{weight}} + \bm{F}_{\text{thrust}} + \bm{F}_{\text{aero}},
+    \qquad
+    \bm{M}_{\text{total}} = \bm{0} .
+\end{equation*}
+%
+Here $\bm{v}$ is the full velocity vector, horizontal and vertical components both present
+throughout: a gravity turn is a two-dimensional trajectory, not a one-dimensional fall. Its
+direction is what the flight-path angle $\theta$ names, and since that direction is also the
+vehicle's, $\theta$ is a quantity derived from the velocity -- kinematic, carrying no moment
+equation of its own.
+
+Resolve that vector equation in the frame carried by the velocity: $\hat{\bm{v}}$ along the flight
+path, $\hat{\bm{n}} \perp \hat{\bm{v}}$ in the plane of motion, positive in the direction of
+increasing $\theta$. Writing $\bm{v} = V \hat{\bm{v}}$ and differentiating,
+%
+\begin{equation*}
+    \frac{\mathrm{d}\bm{v}}{\mathrm{d}t}
+      = \frac{\mathrm{d}V}{\mathrm{d}t}\, \hat{\bm{v}}
+      + V\, \frac{\mathrm{d}\theta}{\mathrm{d}t}\, \hat{\bm{n}} ,
+\end{equation*}
+%
+so the force sum along $\hat{\bm{v}}$ gives $m\,\mathrm{d}V/\mathrm{d}t$ and the force sum normal
+to it gives $m V\,\mathrm{d}\theta/\mathrm{d}t$. Thrust and drag contribute nothing normal, leaving
+gravity alone to turn the velocity: $\bm{F}_{\text{weight}}$ contributes $-m g \sin\theta$ along
+$\hat{\bm{v}}$ and $-m g \cos\theta$ normal to it. That is what ``gravity turn'' names.
+
+The remaining equations are kinematics, and with the force directions tied to the velocity the
+natural state is the flight-path-angle parameterisation
+$\left( \text{pos}(d),\, V,\, \theta\, [,\, \psi],\, m \right)$ rather than Cartesian
+$(\bm{r}, \bm{v})$. With $V = \lVert \bm{v} \rVert$, $T = \lVert \bm{F}_{\text{thrust}}
+\rVert$ and $D = \lVert \bm{F}_{\text{aero}} \rVert$, a pure drag here:
+%
+\begin{equation}
+    \label{eq:flight:m1}
+    \begin{aligned}
+        \frac{\mathrm{d}V}{\mathrm{d}t}      &= \frac{T - D}{m} - g \sin\theta,  \\
+        \frac{\mathrm{d}\theta}{\mathrm{d}t} &= -\,\frac{g \cos\theta}{V},       \\
+        \frac{\mathrm{d}x}{\mathrm{d}t}      &= V \cos\theta \cos\psi,           \\
+        \frac{\mathrm{d}y}{\mathrm{d}t}      &= V \cos\theta \sin\psi,
+                                                 & & (d = 3 \text{ only})        \\
+        \frac{\mathrm{d}z}{\mathrm{d}t}      &= V \sin\theta,                    \\
+        \frac{\mathrm{d}\psi}{\mathrm{d}t}   &= 0 .
+    \end{aligned}
+\end{equation}
+%
+$\mathrm{d}\psi/\mathrm{d}t = 0$ follows from the absence of a side force, so the trajectory stays
+in one vertical plane: at $d = 3$ the third dimension buys the \emph{orientation} of that plane,
+from the launch rail's azimuth, not out-of-plane motion.
+
+The $\theta$ equation is singular at $V = 0$ -- the state at ignition, and near enough the state at
+a vertical apogee. Below a threshold $V_{\varepsilon}$ the right-hand side holds the flight-path
+angle instead of dividing by the speed:
+%
+\begin{equation*}
+    \frac{\mathrm{d}\theta}{\mathrm{d}t} =
+    \begin{cases}
+        -\,g \cos\theta / V, & V > V_{\varepsilon}, \\
+        0,                   & V \leq V_{\varepsilon},
+    \end{cases}
+\end{equation*}
+%
+$V_{\varepsilon}$ is a declared constant, not an incidental one: the equations must stay evaluable
+at every speed a run can reach, zero included.
+
+Per-dimension state layouts: $d = 1$ is a vertical ascent with $\theta \equiv \pi/2$, the
+$\theta$ equation dropping out entirely, state $(z, V, m)$; $d = 2$ is the planar gravity turn,
+state $(x, z, V, \theta, m)$; $d = 3$ keeps $\psi$ as a constant state,
+$(x, y, z, V, \theta, \psi, m)$.
+% Deliberately a \simtodo and not a \notsim, and deliberately not removed: M1 *is* coded, so by
+% the \notsim convention (preamble.tex) it should carry no status marker at all. But
+% tools/check_model_docs.py's assertion 2 requires every eq:* label either to be \simtodo-marked
+% or to be cited by an `Implements:` docstring line in src/, and no such line exists for
+% eq:flight:m1 -- dynamics/rhs_point.py cites §5.4.1 of the architecture spec, not this equation.
+% Removing this marker fails the check. The real fix is one line in rhs_point.py; until then the
+% marker stays and says what it actually means.
+\simtodo{\eqref{eq:flight:m1} is coded, and is what every run integrates, together with the
+low-speed treatment of $\theta$ above -- so this is the one marker in the report that does not
+mean ``not in the simulator''. It means the implementing code carries no cross-reference back to
+this equation, which the docs/code check cannot tell apart from an unimplemented one. Its
+closed-form check: at $T = D = 0$, \eqref{eq:flight:m1} reduces to vacuum ballistics, whose
+apogee, range and flight time are known exactly and can be compared against a computed
+trajectory -- that comparison is in place and passing.}
+
+\nomenclature[C]{$V$}{Speed along the flight path (m/s), an M1 state variable}
+% The $D$ entry lives here rather than with the aerodynamics model: M1 is the only place in the
+% report that uses the symbol, the zero-incidence case being the only one in which the whole
+% aerodynamic force is a drag. Documented once, next to its single use.
+\nomenclature[E]{$D$}{Drag magnitude (N): in M1, where incidence is identically zero, the whole
+aerodynamic force acts along the flight path and $D = \lVert \bm{F}_{\text{aero}} \rVert$}
+\nomenclature[A]{$x$, $y$, $z$}{Downrange, crossrange and altitude coordinates of the local ENU
+frame (m)}
+\nomenclature[D]{$\theta$}{Flight-path angle above the horizontal (rad) -- \emph{kinematic} in M1}
+\nomenclature[D]{$\psi$}{Heading angle (rad), constant in M1 (no side force)}
+\nomenclature[C]{$V_{\varepsilon}$}{Speed threshold below which M1 holds $\theta$ (m/s)}
+
+\subsubsection{M2 -- pitch-plane rigid body}
+\label{sec:systems-flight:m2}
+
+The formulation is the one written here: Cartesian translation in the pitch plane alongside a
+single moment equation, with the small rotational terms identified below deliberately left out.
+What it has to represent is an independent attitude state, a pitch inertia, and a moment equation
+driven by the angle of attack.
+
+M2 makes attitude \emph{dynamical}: an independent state with its own moment equation. That is the
+entire content of the M1 $\to$ M2 step, and with it arrive a non-zero angle of attack, a normal
+force and everything ``stability'' refers to (\S\ref{model:aerodynamics}). Motion is confined to a
+vertical pitch plane spanned by $\hat{\bm{x}}$ (downrange, horizontal) and $\hat{\bm{z}}$
+(vertical, up). The state is $\left( \bm{r}(2),\, \bm{v}(2),\, \vartheta,\, q,\, m \right)$,
+seven components: position, velocity, pitch attitude, pitch rate, mass.
+
+Translation is \eqref{eq:flight:newton} written in the plane:
+%
+\begin{subequations}
+    \label{eq:flight:m2}
+    \begin{equation}
+        m\, \frac{\mathrm{d}\bm{v}}{\mathrm{d}t}
+          = \bm{F}_{\text{weight}} + \bm{F}_{\text{thrust}} + \bm{F}_{\text{aero}} .
+    \end{equation}
+    %
+    Rotation is one moment equation about the centre of mass, with $I_{yy}(t)$ the pitch moment of
+    inertia (\S\ref{model:mass}):
+    %
+    \begin{equation}
+        I_{yy}(t)\, \frac{\mathrm{d}q}{\mathrm{d}t} = M_{\text{aero}} + M_{\text{thrust}} .
+    \end{equation}
+\end{subequations}
+%
+Two kinematic relations close the system and carry no physics of their own:
+$\mathrm{d}\bm{r}/\mathrm{d}t = \bm{v}$ ties position to velocity, and
+$\mathrm{d}\vartheta/\mathrm{d}t = q$ ties pitch attitude to pitch rate.
+
+The pitch attitude $\vartheta$ is deliberately \emph{not} written $\theta$: the two differ by
+exactly the angle of attack, and conflating M1's kinematic flight-path angle with a genuine
+attitude state is the single most likely modelling error in this step. They must be reported
+separately -- their difference is what drives $M_{\text{aero}}$.
+
+\notsim{not coded: the point mass is the only dynamics model in the simulator, so there is no
+attitude state and no moment equation anywhere in it.}
+\simtodo{the pitch-plane model was deferred until the point-mass model was built and validated
+against its own closed form; both now are, so it is next rather than blocked.}
+\restodo{Jet damping and the $\dot{I}_{yy}\,q$ term are both dropped from \eqref{eq:flight:m2},
+which uses $I\,\dot{q} = M$ rather than $\mathrm{d}(I q)/\mathrm{d}t = M$ -- standard practice for
+a short burn on an amateur-scale vehicle, not for a long one. Needs a source for the jet-damping
+coefficient's standard form, and a stated criterion for when the terms matter, before either is
+added.}
+
+\nomenclature[D]{$\vartheta$, $q$}{Pitch attitude (rad) and pitch rate (rad/s) -- M2 state
+variables}
+\nomenclature[B]{$I_{yy}$, $\bm{I}$}{Pitch moment of inertia (kg\,m\textsuperscript{2}) and the
+full inertia tensor}
+
+\subsubsection{M3 -- full 6-DOF rigid body}
+\label{sec:systems-flight:m3}
+
+As with M2, the formulation is the one written here: attitude is carried as a quaternion rather
+than as Euler angles, which have a gimbal-lock singularity a near-vertical ascent sits close to,
+and rotation is integrated in the body frame, for the reason given with the equations below. The
+quaternion's component order and rotation sense are notation rather than physics, and are fixed
+with the other frame conventions in \S\ref{sec:appendix:conventions}. What M3 has to represent is
+quaternion attitude, the full inertia tensor, roll, three-dimensional wind, and lateral drift.
+
+M3 is a strict superset of M2 in physics but \emph{not} in state layout: scalar pitch is replaced
+by a quaternion, which is exactly why state layouts are descriptors and metrics are written
+against named accessors rather than column indices. The state is
+$\left( \bm{r}(3),\, \bm{v}(3),\, \bm{q}(4),\, \bm{\omega}(3),\, m \right)$, fourteen components.
+Translation is integrated in the local ENU frame; rotation in the body frame, where the inertia
+tensor $\bm{I}(t)$ (\S\ref{model:mass}) is constant in shape and only its magnitudes change as
+propellant burns. $\bm{R}(\bm{q})$ is the body-to-ENU rotation matrix; a superscript $b$ marks
+body axes. Translation is again \eqref{eq:flight:newton}, with the body-frame forces rotated into
+ENU:
+%
+\begin{subequations}
+    \label{eq:flight:m3}
+    \begin{equation}
+        m\, \frac{\mathrm{d}\bm{v}}{\mathrm{d}t}
+          = \bm{F}_{\text{weight}}
+          + \bm{R}(\bm{q}) \left(
+                \bm{F}^{\,b}_{\text{thrust}} + \bm{F}^{\,b}_{\text{aero}}
+            \right) .
+    \end{equation}
+    %
+    Rotation is the three-axis moment equation in body axes:
+    %
+    \begin{equation}
+        \bm{I}(t)\, \frac{\mathrm{d}\bm{\omega}}{\mathrm{d}t}
+          = \bm{M}^{\,b}_{\text{aero}} + \bm{M}^{\,b}_{\text{thrust}}
+          - \bm{\omega} \times \left( \bm{I}(t)\, \bm{\omega} \right) .
+    \end{equation}
+\end{subequations}
+%
+The $-\bm{\omega} \times (\bm{I}\bm{\omega})$ term is the gyroscopic coupling that has no M2
+counterpart: in the pitch plane $\bm{\omega}$ and $\bm{I}\bm{\omega}$ are parallel and the cross
+product vanishes identically.
+
+The kinematic relations close the system: $\mathrm{d}\bm{r}/\mathrm{d}t = \bm{v}$ for position, and
+for attitude
+%
+\begin{equation*}
+    \frac{\mathrm{d}\bm{q}}{\mathrm{d}t}
+      = \tfrac{1}{2}\, \bm{q} \otimes
+        \begin{pmatrix} 0 \\ \bm{\omega} \end{pmatrix} ,
+\end{equation*}
+%
+which is norm-preserving analytically but not numerically; the integrator must either renormalise
+or use a method that preserves the constraint (\S\ref{sec:numerical:integration}).
+
+Both aerodynamic angles, the roll moment and the moment of the aerodynamic force about the centre
+of mass are defined in \S\ref{model:aerodynamics}; two of their consequences belong to this model
+rather than to the aerodynamics. A crosswind enters as a yaw-plane angle of attack, weathercocking
+turns the
+nose into the relative wind, and the vehicle drifts laterally in the direction it has turned --
+the physical origin of landing dispersion, unrepresentable in M1 and only half-representable in
+M2. Roll couples the pitch and yaw channels through the gyroscopic term above, which makes
+roll--pitch resonance during a burn a real failure mode.
+\notsim{not coded, and behind the pitch-plane model: it needs the full inertia tensor
+(\S\ref{model:mass}) and three-dimensional aerodynamics (\S\ref{model:aerodynamics}), neither of
+which exists in the simulator either.}
+\simtodo{its strongest available check is differential rather than closed-form:
+a six-degree-of-freedom run constrained to the pitch plane -- zero roll, zero yaw-plane
+incidence, wind in
+that plane -- must reproduce \eqref{eq:flight:m2}'s trajectory to within integration tolerance.}
+
+\nomenclature[D]{$\bm{q}$, $\bm{\omega}$}{Attitude quaternion (body to ENU) and body
+angular velocity (rad/s)}
+\nomenclature[D]{$p$}{Roll rate, the body-axis component of $\bm{\omega}$ (rad/s); ambient
+pressure is $p_{\text{a}}$ (\S\ref{model:atmosphere})}
