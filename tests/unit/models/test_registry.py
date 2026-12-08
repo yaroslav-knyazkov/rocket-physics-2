@@ -65,9 +65,12 @@ def test_an_empty_registry_has_no_entries_for_an_unregistered_family() -> None:
     assert ModelRegistry().list("atmosphere") == []
 
 
-def test_register_builtin_adapters_populates_exactly_the_four_trivial_ones() -> None:
+def test_register_builtin_adapters_populates_exactly_the_seven_builtin_ones() -> None:
     # RP-006's own text: "Implement only the trivial test adapters here — constant density,
-    # zero wind, constant thrust, constant gravity."
+    # zero wind, constant thrust, constant gravity" -- extended by §17 (D2) to split "constant
+    # gravity" into its magnitude and direction halves, and by RP-016 (§21/§22 D3) to add the two
+    # real `AeroModel` adapters (`linearized`, `tabulated`) -- `barrowman` is a pure helper, not
+    # an adapter, and is deliberately not registered here.
     registry = ModelRegistry()
     register_builtin_adapters(registry)
     by_family_and_name = {(entry.family, entry.name) for entry in registry.list()}
@@ -75,7 +78,10 @@ def test_register_builtin_adapters_populates_exactly_the_four_trivial_ones() -> 
         ("atmosphere", "constant"),
         ("wind", "zero"),
         ("thrust", "constant"),
-        ("gravity", "constant"),
+        ("gravity_magnitude", "constant"),
+        ("gravity_direction", "flat-earth"),
+        ("aerodynamics", "linearized"),
+        ("aerodynamics", "tabulated"),
     }
 
 
@@ -84,7 +90,7 @@ def test_register_builtin_adapters_entries_build_a_working_adapter_from_their_co
 ):
     registry = ModelRegistry()
     register_builtin_adapters(registry)
-    entry = registry.get("gravity", "constant")
+    entry = registry.get("gravity_magnitude", "constant")
     config = entry.config_model(magnitude_m_s2=9.8)
     adapter = entry.factory(config)
     assert adapter.magnitude(0.0) == 9.8

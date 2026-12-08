@@ -1,4 +1,4 @@
-"""`Scenario` (§5.1): the top-level config aggregate — `vehicle`, `motor`, `site`,
+"""`Scenario` (§5.1): the top-level config aggregate — `rocket`, `motor`, `site`,
 `environment`, `control`, `dynamics`, `integration`, `seed`, `schema_version`.
 
 `dynamics` uses the **corrected** point/planar/6dof naming (§5.4.1's `State.kind`, `types/
@@ -17,9 +17,9 @@ from rocket_physics.config._base import ConfigModel
 from rocket_physics.config.control import ControlSpec
 from rocket_physics.config.environment import Environment
 from rocket_physics.config.motor import Motor
+from rocket_physics.config.rocket import Rocket
 from rocket_physics.config.schema_version import CURRENT_SCHEMA_VERSION
 from rocket_physics.config.site import Site
-from rocket_physics.config.vehicle import Vehicle
 
 
 class IntegrationSpec(ConfigModel):
@@ -32,7 +32,7 @@ class IntegrationSpec(ConfigModel):
 
 
 class Scenario(ConfigModel):
-    vehicle: Vehicle
+    rocket: Rocket
     motor: Motor
     site: Site
     environment: Environment

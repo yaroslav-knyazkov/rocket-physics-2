@@ -8,6 +8,8 @@ import pytest
 from rocket_physics.config.selection import (
     AeroSelection,
     AtmosphereSelection,
+    GravityDirectionSelection,
+    GravityMagnitudeSelection,
     GravitySelection,
     ModelSelection,
     SensorSelection,
@@ -52,7 +54,8 @@ def test_an_unknown_name_in_a_different_family_does_not_affect_this_one() -> Non
     [
         (AtmosphereSelection, "atmosphere"),
         (WindSelection, "wind"),
-        (GravitySelection, "gravity"),
+        (GravityMagnitudeSelection, "gravity_magnitude"),
+        (GravityDirectionSelection, "gravity_direction"),
         (AeroSelection, "aerodynamics"),
         (SensorSelection, "sensors"),
     ],
@@ -61,6 +64,31 @@ def test_family_preset_subclasses_fix_their_own_family(cls: type, expected_famil
     selection = cls.model_validate({"name": "whatever"})
     assert selection.family == expected_family
     assert isinstance(selection, ModelSelection)
+
+
+# -- GravitySelection: nested composite {magnitude, direction} (§17, D2 option A) --------------
+
+
+def test_gravity_selection_is_a_nested_composite_of_magnitude_and_direction() -> None:
+    selection = GravitySelection.model_validate(
+        {
+            "magnitude": {"name": "constant", "params": {"magnitude_m_s2": 9.80665}},
+            "direction": {"name": "flat-earth"},
+        }
+    )
+    assert selection.magnitude.family == "gravity_magnitude"
+    assert selection.magnitude.name == "constant"
+    assert selection.magnitude.params == {"magnitude_m_s2": 9.80665}
+    assert selection.direction.family == "gravity_direction"
+    assert selection.direction.name == "flat-earth"
+
+
+def test_gravity_selection_round_trips_through_a_plain_dict() -> None:
+    selection = GravitySelection.model_validate(
+        {"magnitude": {"name": "constant"}, "direction": {"name": "flat-earth"}}
+    )
+    round_tripped = GravitySelection.model_validate(selection.model_dump())
+    assert round_tripped == selection
 
 
 def test_params_default_to_an_empty_dict_and_round_trip() -> None:

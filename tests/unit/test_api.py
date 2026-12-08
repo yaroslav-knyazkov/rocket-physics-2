@@ -40,12 +40,15 @@ def test_list_models_returns_the_builtin_adapters() -> None:
         ("atmosphere", "constant"),
         ("wind", "zero"),
         ("thrust", "constant"),
-        ("gravity", "constant"),
+        ("gravity_magnitude", "constant"),
+        ("gravity_direction", "flat-earth"),
+        ("aerodynamics", "linearized"),
+        ("aerodynamics", "tabulated"),
     }
 
 
 def test_list_models_can_be_scoped_to_one_family() -> None:
-    names = {entry.name for entry in api.list_models("gravity")}
+    names = {entry.name for entry in api.list_models("gravity_magnitude")}
     assert names == {"constant"}
 
 
@@ -107,7 +110,11 @@ def test_register_model_adds_a_new_entry_to_the_catalogue() -> None:
         docs_label="model:aerodynamics",
     )
     names = {(entry.family, entry.name) for entry in api.list_models("aerodynamics")}
-    assert names == {("aerodynamics", "dummy")}
+    assert ("aerodynamics", "dummy") in names
+    # The builtin aerodynamics adapters (RP-016) are also present -- `register_model` adds to
+    # the real registry, it does not replace it.
+    assert ("aerodynamics", "linearized") in names
+    assert ("aerodynamics", "tabulated") in names
 
 
 def test_register_model_defaults_title_to_the_name_when_not_given() -> None:

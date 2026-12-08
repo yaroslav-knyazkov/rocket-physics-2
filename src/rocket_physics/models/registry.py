@@ -58,14 +58,26 @@ class ModelRegistry:
 
 
 def register_builtin_adapters(registry: ModelRegistry) -> None:
-    """Explicitly imports and registers this package's four trivial test adapters (RP-006): no
-    filesystem scanning, and nothing here runs unless a caller invokes this function — merely
-    importing `rocket_physics.models.registry` does not populate anything (§6.2)."""
+    """Explicitly imports and registers this package's seven trivial/real test adapters (RP-006,
+    extended by §17/D2 which splits "constant gravity" into separate magnitude/direction
+    families, and by RP-016/§22 D3 which adds the two real `AeroModel` adapters -- `barrowman` is
+    a pure helper, not an adapter, and is deliberately not registered here): no filesystem
+    scanning, and nothing here runs unless a caller invokes this function — merely importing
+    `rocket_physics.models.registry` does not populate anything (§6.2)."""
+    from rocket_physics.models.aerodynamics.linearized import LinearizedAero, LinearizedAeroConfig
+    from rocket_physics.models.aerodynamics.tabulated import TabulatedAero, TabulatedAeroConfig
     from rocket_physics.models.atmosphere.constant import (
         ConstantAtmosphere,
         ConstantAtmosphereConfig,
     )
-    from rocket_physics.models.gravity.constant import ConstantGravity, ConstantGravityConfig
+    from rocket_physics.models.gravity.constant import (
+        ConstantGravityMagnitude,
+        ConstantGravityMagnitudeConfig,
+    )
+    from rocket_physics.models.gravity.flat_earth_direction import (
+        FlatEarthDirection,
+        FlatEarthDirectionConfig,
+    )
     from rocket_physics.models.thrust.constant import ConstantThrust, ConstantThrustConfig
     from rocket_physics.models.wind.zero import ZeroWind, ZeroWindConfig
 
@@ -101,11 +113,41 @@ def register_builtin_adapters(registry: ModelRegistry) -> None:
     )
     registry.register(
         ModelInfo(
-            family="gravity",
+            family="gravity_magnitude",
             name="constant",
-            title="Constant gravity",
+            title="Constant gravity magnitude",
             docs_label="model:gravity",
-            config_model=ConstantGravityConfig,
-            factory=ConstantGravity,
+            config_model=ConstantGravityMagnitudeConfig,
+            factory=ConstantGravityMagnitude,
+        )
+    )
+    registry.register(
+        ModelInfo(
+            family="gravity_direction",
+            name="flat-earth",
+            title="Flat-Earth gravity direction",
+            docs_label="model:gravity:direction",
+            config_model=FlatEarthDirectionConfig,
+            factory=FlatEarthDirection,
+        )
+    )
+    registry.register(
+        ModelInfo(
+            family="aerodynamics",
+            name="linearized",
+            title="Linearized aerodynamic coefficients",
+            docs_label="model:aerodynamics:linearized",
+            config_model=LinearizedAeroConfig,
+            factory=LinearizedAero,
+        )
+    )
+    registry.register(
+        ModelInfo(
+            family="aerodynamics",
+            name="tabulated",
+            title="Tabulated aerodynamic coefficients",
+            docs_label="model:aerodynamics:cfd",
+            config_model=TabulatedAeroConfig,
+            factory=TabulatedAero,
         )
     )

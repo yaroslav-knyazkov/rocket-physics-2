@@ -1,13 +1,13 @@
 """config/dispersion.py: Dispersion — per-field distributions for Monte Carlo (§5.1's own
-example): `{"vehicle.dry_mass": {"normal": [m, sigma]}}`.
+example): `{"rocket.dry_mass": {"normal": [m, sigma]}}`.
 """
 
 from rocket_physics.config.dispersion import Dispersion
 
 
 def test_dispersion_holds_a_field_path_to_distribution_mapping() -> None:
-    dispersion = Dispersion.model_validate({"fields": {"vehicle.dry_mass": {"normal": [5.0, 0.1]}}})
-    assert dispersion.fields["vehicle.dry_mass"] == {"normal": [5.0, 0.1]}
+    dispersion = Dispersion.model_validate({"fields": {"rocket.dry_mass": {"normal": [5.0, 0.1]}}})
+    assert dispersion.fields["rocket.dry_mass"] == {"normal": [5.0, 0.1]}
 
 
 def test_dispersion_defaults_to_no_dispersed_fields() -> None:

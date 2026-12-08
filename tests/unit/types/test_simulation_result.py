@@ -33,7 +33,7 @@ def _make_result() -> SimulationResult:
         trajectory=trajectory,
         events=events,
         metrics={"apogee": 1234.5, "apogee_time": 9.9},
-        config_echo={"vehicle": {"dry_mass": 1.0}},
+        config_echo={"rocket": {"dry_mass": 1.0}},
         provenance=provenance,
     )
 
@@ -49,7 +49,7 @@ def test_to_dict_is_fully_json_safe_including_nested_types() -> None:
     result = _make_result()
     payload = json.loads(json.dumps(result.to_dict()))
     assert payload["metrics"] == {"apogee": 1234.5, "apogee_time": 9.9}
-    assert payload["config_echo"] == {"vehicle": {"dry_mass": 1.0}}
+    assert payload["config_echo"] == {"rocket": {"dry_mass": 1.0}}
     assert payload["trajectory"]["layout"]["kind"] == "point"
     assert payload["events"]["events"][0]["kind"] == "apogee"
     assert payload["provenance"]["seed"] == 7
