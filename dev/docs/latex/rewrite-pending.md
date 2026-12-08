@@ -183,6 +183,44 @@ the one prose sentence naming it ("Body-frame components carry a superscript $b$
 - The remaining "body frame" / "body axis" / `\hat{\bm{b}}_*` prose across `conventions.tex`,
   `mass.tex` and `aerodynamics.tex` — same reconciliation already logged for `\hat{\bm{b}}_*`.
 
+## `model:mass` (mass.tex, 2026-12-08) — restored and renamed, symbol mismatch closed
+
+Resolves the Deferred #3 symbol-mismatch item above for `\bm{r}_m`: the user renamed this
+file's own CoM symbol from `x_{\text{cm}}`/`\bm{r}_{\text{cm}}` to `x_m`/`\bm{r}_m`, matching
+what `flight.tex`'s force-assembly equation already used. Nomenclature renamed to match
+throughout.
+
+CoM is now explicitly general (`\bm{r}_m = -x_m\hat{\bm{e}}_{rx} - y_m\hat{\bm{e}}_{ry} -
+z_m\hat{\bm{e}}_{rz}`), carrying constant radial misalignment `y_m, z_m` -- user's deliberate
+choice over dropping them. Its stability consequence is a new backlog stub,
+`sec:backlog:com-misalignment`, deferred until static-margin/stability analysis is ready for it
+-- not analysed yet, just anchored.
+
+**Equation-labelling granularity fixed to match `flight.tex`'s precedent** (one label per
+headline result, not one per algebra step) after a real gate failure: the architect's first pass
+gave 11 separate `eq:mass:*` labels (one per intermediate step) and 8 of them failed
+`tests/test_model_docs.py` as "undocumented," because `tools/check_model_docs.py`'s label-span
+rule -- a label's span ends at the *next* `\label{}` of ANY kind, including another `eq:*` label
+-- is a **deliberately tested invariant**
+(`test_simtodo_marked_eq_labels_does_not_leak_across_the_next_label`), not a bug to widen.
+Checker left untouched. Fixed in `mass.tex` instead: cut to 4 labels total
+(`eq:mass:prop`, `eq:mass:com-rate`, `eq:mass:inertia-yy`, `eq:mass:inertia-tensor`), each a
+genuine "the model computes this" claim; every intermediate step (the three CoM averaging forms,
+the inertia offset relations, the excursion formula) stays a plain numbered equation with no
+label -- satisfies the user's numbering request without tripping the checker.
+
+`eq:mass:prop` (propellant depletion closed form) turned out to be genuinely coded
+(`src/rocket_physics/models/mass/linear_burn.py`'s `flow_rate(t)`) -- given a real
+`Implements: eq:mass:prop` docstring citation there instead of a `\notsim` exemption, which
+would have misstated its status. The other three labels are `\notsim`-exempt (restored/placed
+within their own label's span, after the fix above). `tests/test_model_docs.py`: 19 passed.
+
+**Still open, left for the final pass:** whether to sweep `gravity.tex`/`flight.tex`/`rail.tex`/
+`parachute.tex`'s remaining `equation*`/`align*` environments to numbered form too -- the user's
+"majority of equations don't have reference numbers" complaint was raised for `gravity.tex`
+specifically and acted on file-by-file so far (`mass.tex` now fully numbered), not swept
+report-wide.
+
 ## RESOLVED 2026-12-08 — ground frame renamed ENU -> NED (report only, not code)
 
 User decision: switch the whole report's declared ground frame from ENU to NED. Scoped to
