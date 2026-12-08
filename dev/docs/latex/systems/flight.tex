@@ -39,7 +39,7 @@ more on this in \S\ref{model:aerodynamics:linearized}.
 
 \nomenclature[B]{$m$}{Vehicle mass (kg), a state variable: $\dot m \neq 0$ during the burn}
 \nomenclature[B]{$\dot{m}$}{Propellant mass flow rate (kg/s), non-negative}
-\nomenclature[C]{$\bm{v}$}{Velocity in the local ENU frame (m/s)}
+\nomenclature[C]{$\bm{v}$}{Velocity in the local NED frame (m/s)}
 
 \subsubsection{Point mass}
 \label{sec:systems-flight:m1}
@@ -80,8 +80,8 @@ rail azimuth (no side force).
 % aerodynamic force is a drag. Documented once, next to its single use.
 \nomenclature[E]{$D$}{Drag magnitude (N): in M1, where incidence is identically zero, the whole
 aerodynamic force acts along the flight path and $D = \lVert \bm{F}_{\text{aero}} \rVert$}
-\nomenclature[A]{$x$, $y$, $z$}{Downrange, crossrange and altitude coordinates of the local ENU
-frame (m)}
+\nomenclature[A]{$x$, $y$, $z$}{Downrange, crossrange and down coordinates of the local NED
+frame (m); altitude is $-z$}
 \nomenclature[D]{$\theta$}{Flight-path angle above the horizontal (rad) -- \emph{kinematic} in M1}
 \nomenclature[D]{$\psi$}{Heading angle (rad), constant in M1 (no side force)}
 \nomenclature[C]{$V_{\varepsilon}$}{Speed threshold below which M1 holds $\theta$ (m/s)}
@@ -157,7 +157,7 @@ aerodynamics (\S\ref{model:aerodynamics}), neither of which exists in the simula
 constrained to the pitch plane -- zero roll, zero yaw-plane incidence, wind in that plane -- must
 reproduce \eqref{eq:flight:m2}'s trajectory to within integration tolerance.}
 
-\nomenclature[D]{$\bm{q}$, $\bm{\omega}$}{Attitude quaternion (body to ENU) and body
+\nomenclature[D]{$\bm{q}$, $\bm{\omega}$}{Attitude quaternion (rocket to NED) and rocket
 angular velocity (rad/s)}
 \nomenclature[D]{$p$}{Roll rate, the body-axis component of $\bm{\omega}$ (rad/s); ambient
 pressure is $p_{\text{a}}$ (\S\ref{model:atmosphere})}

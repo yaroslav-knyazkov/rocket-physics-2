@@ -68,8 +68,8 @@ trajectory can see (Vallado's potential-energy convention, geocentric latitude).
     \hat{\bm{g}} = \hat{\bm{e}}_{gz} ,
 \end{equation*}
 %
-with $\hat{\bm{e}}_{\text{up}}$ the launch-site vertical: independent of position, and therefore
-of time. \todo{change description to gz and write in NED; i.e. gravity in z of ground}
+with $\hat{\bm{e}}_{gz}$ the downward ground-frame vertical (\S\ref{sec:appendix:conventions}):
+independent of position, and therefore of time.
 
 \paragraph{Radial.}
 \notsim{not coded, and not usable alone: it pairs with the radial magnitude, also not coded.}
@@ -115,17 +115,13 @@ conventions (\S\ref{sec:appendix:conventions}). The bias it repairs, $\Delta\var
 
 \notsim{not coded, and declined below rather than deferred -- no adapter is expected.}
 
-A tabulated or gridded gravity field evaluated by interpolation rather than a closed form. It sits
-outside both lists above because a field of this kind is a vector field: one evaluation returns
-magnitude and direction together, so adopting it is a single decision rather than one per list.
-That is a property of this family and not a law -- a scalar potential grid with no paired
-direction product could supply magnitude alone -- but the reference solutions here, EGM2008 and
-EGM96, are vector fields. This report declines to adopt one, for the reasons weighed in
+A tabulated or gridded gravity field evaluated by interpolation rather than a closed form, of
+either of two kinds: a scalar potential grid, supplying magnitude alone (direction still coming
+from one of the entries above), or a full vector field, returning magnitude and direction
+together in one evaluation. The reference solutions here, EGM2008 and EGM96, are of the vector
+kind. This report declines to adopt either, for the reasons weighed in
 \S\ref{sec:backlog:gravity-selection}; should an orbital extension ever revisit the question, the
 reference is EGM2008, complete to degree and order 2190.
-
-\todo{list in numerical field the types of numerical fields not that why is this section not in another... J
-just state the models for only magnitude and/or vector field and state the difference can be in parentheses}
 
 % Two items that used to close this file have moved, and neither is coming back here:
 % - The \ai{} note proposing a separate force symbol F_{j2} for Earth oblateness. The user's

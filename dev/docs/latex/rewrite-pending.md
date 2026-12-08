@@ -183,6 +183,30 @@ the one prose sentence naming it ("Body-frame components carry a superscript $b$
 - The remaining "body frame" / "body axis" / `\hat{\bm{b}}_*` prose across `conventions.tex`,
   `mass.tex` and `aerodynamics.tex` — same reconciliation already logged for `\hat{\bm{b}}_*`.
 
+## RESOLVED 2026-12-08 — ground frame renamed ENU -> NED (report only, not code)
+
+User decision: switch the whole report's declared ground frame from ENU to NED. Scoped to
+"report only, for now" when asked -- the actual simulator code (`frames.py` etc.) is **not**
+touched and stays whatever it currently is; a code-side switch, if wanted, is a separate
+developer/architect task, not part of this LaTeX pass.
+
+Checked first that this is cheap: the ENU frame was never formally derived in
+`conventions.tex` -- only named, with its actual derivation still owed by the frame's own
+`\restodo{}`. No equation anywhere in the report uses `z` numerically (grepped); only the
+nomenclature entries name the frame. So this was a label swap, not an undo of worked physics.
+Five spots, two files:
+
+- `conventions.tex`: the `\restodo{}` naming the frame ("east--north--up" -> "north--east--down");
+  the `\ai{}` convention line ("local ENU frame" -> "local NED frame").
+- `flight.tex` nomenclature: `$\bm v$` ("ENU frame" -> "NED frame"); `$x,y,z$` (z's meaning flips
+  -- reworded to "down coordinate... altitude is $-z$", was "altitude coordinate"); `$\bm q,
+  \bm\omega$` ("body to ENU" -> "rocket to NED", and "body angular velocity" -> "rocket angular
+  velocity" -- **closes one of the four "body" wording residuals** logged under the b->r
+  superscript rename above; three remain there).
+
+M1's gravity-turn kinematics (`eq:flight:m1`) needed no sign change -- $\theta$ is measured from
+local horizontal, frame-independent of the ENU/NED choice.
+
 ## `model:gravity` (gravity.tex, 2026-12-08)
 
 Removed a stray CoM definition (`\bm{r}_m = -x_m\bm{e}_{rx} - y_m\bm{e}_{rz} - z_m\bm{e}_{rz}`,
@@ -194,6 +218,15 @@ the CoM", not a definition of where the CoM is. Also fixed on the way: `center`/
 typos. **Narrows Deferred #3 above**, but doesn't close it: `flight.tex`'s bare `\bm{r}_m` still
 has no nomenclature entry and still doesn't match `mass.tex`'s `\bm{r}_{\text{cm}}` by name --
 reconcile at the final pass.
+
+Also fixed in the same file, same day: the Flat-Earth direction equation
+(`\hat{\bm{g}} = \hat{\bm{e}}_{gz}`) had a stale sentence right after it naming a symbol
+(`\hat{\bm{e}}_{\text{up}}`) no longer in the equation -- reworded to name `\hat{\bm{e}}_{gz}`
+instead, and now reads correctly now that the ground frame is NED (down-positive, so no sign
+flip is needed, see the ENU->NED entry above). The "Numerical field" subsubsection was rewritten
+per the user's own `\todo{}`: states the two kinds directly (scalar-potential-grid /
+magnitude-only vs. full-vector-field) instead of justifying why the subsubsection sits outside
+the magnitude/direction lists above; todo removed as resolved.
 
 ## Notation (whole report)
 
