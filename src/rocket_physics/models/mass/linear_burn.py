@@ -12,9 +12,9 @@ flight.py` builds this adapter directly from `config.motor.Motor`'s `propellant_
 through the registry (`Motor` has no `ModelSelection` field for either family -- flagged as a
 judgment call in the RP-008 report).
 
-Docs: dev/docs/latex/models/mass.tex (§8.1, RP-007); no `Implements:` line yet -- the derivation
-there is
-still a `\\restodo{}` placeholder.
+Docs: dev/docs/latex/models/mass.tex (§8.1, RP-007).
+
+Implements: eq:mass:prop
 """
 
 from __future__ import annotations

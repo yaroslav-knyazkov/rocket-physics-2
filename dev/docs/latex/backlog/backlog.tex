@@ -199,12 +199,24 @@ costs in flight: a trim angle under a given wind, or the control authority a gim
 it. Both need the six-degree-of-freedom model and a control law, neither of which this report has
 yet (\S\ref{sec:systems-flight:m3}).
 
+\subsection{Deferred: radial centre-of-mass misalignment and static stability}
+\label{sec:backlog:com-misalignment}
+
+\restodo{Stub, not an analysis: the centre of mass $\bm{r}_m(t)$ (\S\ref{model:mass:cm}) is
+defined with radial components $y_m, z_m$ alongside the axial station $x_m(t)$, carrying the
+possibility of a built vehicle's true centre of mass sitting off the body axis. What that offset
+does to the static margin and to the stability direction -- a once-off-axis $\bm{r}_m$ changes
+which plane a restoring moment acts in, and by how much -- is not yet worked out. It belongs with
+the static-margin and stability discussion once that section is ready to take it on
+(\S\ref{sec:analysis:stability}, \S\ref{sec:analysis:metrics:static-margin}), not here.}
+
 \subsection{Deferred: the two open items in the mass model}
 \label{sec:backlog:mass-open}
 
-The mass model (\S\ref{model:mass}) is derived in full, and two things it cannot settle by
-derivation are held here -- the second of them about the motor subsections it reads its propellant
-histories from. Neither blocks the model; each blocks one sentence of it.
+The mass model (\S\ref{model:mass}) is derived in full, and three things it cannot settle by
+derivation are held here -- the second of them about the motor subsections it reads its
+propellant histories from, the third an idealisation inside the model itself. None blocks the
+model; each blocks one sentence of it.
 
 \emph{A reference vehicle.} The direction the centre of mass travels over a burn is decided by one
 sign, that of $x_p - x_{\text{cm}}$, and which way a particular vehicle falls is a fact about the
@@ -231,6 +243,14 @@ implementation, and is deliberately \emph{not} cited for it in
 \S\ref{sec:analysis:inertia:grain}: the conclusion there rests on the magnitude comparison derived
 in place, which stands on its own, and no claim is made about what any other simulator does.
 Confirming or contradicting it from that document is worth doing and is not load-bearing.
+
+\emph{Inner-component shift.} The centre-of-mass history (\S\ref{model:mass:cm}) treats every
+part of the vehicle other than the propellant as fixed relative to the airframe. In reality,
+avionics bays, recovery hardware and anything else not bonded to the structure can shift slightly
+under acceleration and vibration over a flight, moving the true centre of mass by an amount this
+report does not model. Not pursued: the propellant's own depletion already dominates the
+centre-of-mass history by a wide margin, and no source gives a credible magnitude for the
+non-propellant shift to compare it against.
 
 \subsection{Reserved: liquid and hybrid propellant tankage}
 \label{sec:backlog:liquid-tankage}
