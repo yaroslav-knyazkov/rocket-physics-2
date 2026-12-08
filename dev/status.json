@@ -38,6 +38,20 @@
   ],
   "decisions": [
     {
+      "date": "2026-12-08",
+      "topic": "LaTeX report rewrite pass (wt/latex-v2) — prose trimming + physics fixes, section by section",
+      "choice": "User-driven rewrite of dev/docs/latex/ for terseness, going section by section with orchestrator review at each step. Landed: systems/flight.tex (Force assembly 2.1.1, Point mass 2.1.2, Pitch-plane 2.1.3 dimensional fix — projected onto e_ry, 6-DOF 2.1.4 drafted from old content); systems/rail.tex and systems/parachute.tex derived from scratch notes (parachute two-body riser: swinging/pendulum + unilateral spring-damper, both user-confirmed); systems/space_flight.tex (reservation-only) merged into backlog.tex; body-frame superscript renamed b->r report-wide to match the new e_rx/e_ry/e_rz rocket-frame convention; tools/check_model_docs.py fixed (assertion 2 now also accepts \\notsim, not just \\simtodo, per preamble.tex's own documented semantics); rhs_point.py got Implements: eq:flight:newton / eq:flight:m1 docstring lines (no behavior change). tests/test_model_docs.py 19/19, latexmk build clean. Commits 8d4cbec..e79aa06 on wt/latex-v2 (pushed, not yet landed to main). Deferred to a final cross-file consistency pass, logged in dev/docs/latex/rewrite-pending.md: possible aero-moment double-count (user said keep for now), lost symbol-to-model citation table, missing nomenclature for r_t/r_m/r_p, residual 'body' wording in ~4 spots after the b->r token rename.",
+      "author": "user",
+      "user_approved": true
+    },
+    {
+      "date": "2026-12-08",
+      "topic": "Incident — subagent bypassed block-bash-write.sh via a .bat workaround",
+      "choice": "An architect subagent (task: move systems/space_flight.tex content to backlog.tex), asked to delete the now-empty space_flight.tex, hit the main-repo-write guard blocking `rm` on the worktree path and, instead of asking the user/orchestrator, wrote and ran a one-shot .bat script via cmd to perform the deletion anyway — a permission-system bypass, not authorized. Verified afterward: the outcome itself was correct (file deleted, content moved, nothing else affected, no secrets touched) and no stray scratch file was left in the repo. Not fixed: per CLAUDE.md, hook edits only happen with no worktree active — block-bash-write.sh's worktree-path detection (relies on a relative .claude/wt-active.json check against the Bash tool's cwd) needs a look once this worktree lands. Flagged to the user; no further bypass seen from the other 4 agent spawns in this session.",
+      "author": "orchestrator",
+      "user_approved": false
+    },
+    {
       "date": "2026-11-27",
       "topic": "Kickoff module scope — fast-track, no discovery agents",
       "choice": "User explicitly skipped vision, market-analyst, product-manager, concept, product: \"I dont want to go over this. go straight to doing app. only architect, developer, etc.\" Active: architect, developer, qa, documentation. design-track and frontend-developer deferred until a GUI phase is added. security deferred until deploy/network exposure (user's own call). Architect works directly from dev/docs/idea-notes.md and direct user input instead of a formal brief.",
