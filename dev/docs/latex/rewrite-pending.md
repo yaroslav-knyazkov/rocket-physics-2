@@ -183,6 +183,18 @@ the one prose sentence naming it ("Body-frame components carry a superscript $b$
 - The remaining "body frame" / "body axis" / `\hat{\bm{b}}_*` prose across `conventions.tex`,
   `mass.tex` and `aerodynamics.tex` — same reconciliation already logged for `\hat{\bm{b}}_*`.
 
+## `model:gravity` (gravity.tex, 2026-12-08)
+
+Removed a stray CoM definition (`\bm{r}_m = -x_m\bm{e}_{rx} - y_m\bm{e}_{rz} - z_m\bm{e}_{rz}`,
+with a bug -- both the y and z terms used `\bm{e}_{rz}`) that duplicated and conflicted with
+`model:mass:cm`'s own `\bm{r}_{\text{cm}}(t) = -x_{\text{cm}}(t)\hat{\bm{b}}_x` (different symbol
+name, on-axis only vs. this one's off-axis misalignment, no derivation). User's call: delete and
+point to `\S\ref{model:mass}` instead of fixing in place -- gravity.tex only needs "weight acts at
+the CoM", not a definition of where the CoM is. Also fixed on the way: `center`/`atomspheric`
+typos. **Narrows Deferred #3 above**, but doesn't close it: `flight.tex`'s bare `\bm{r}_m` still
+has no nomenclature entry and still doesn't match `mass.tex`'s `\bm{r}_{\text{cm}}` by name --
+reconcile at the final pass.
+
 ## Notation (whole report)
 
 - ~~`\dot{\bm\omega}` vs Leibniz derivatives.~~ **RESOLVED 2026-12-08** (user caught it).

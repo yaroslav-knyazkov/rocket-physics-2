@@ -8,16 +8,10 @@ weight force follows as
     \bm{F}_{\text{weight}} = m(t)\,\bm{g}(\bm{r}) ,
 \end{equation*}
 %
-acting at the centre of gravity (CoG). The center of gravity can be approximated to CoM during
-atomspheric flight. The CoM is defined as 
-\begin{equation}
-    \bm{r}_m = -x_{m}
-\end{equation}
+acting at the centre of gravity (CoG). The centre of gravity can be approximated to the centre of
+mass during atmospheric flight, defined in \S\ref{model:mass}.
 
-
-Due to by definition (\S\ref{sec:systems-flight:application}); whichever model
-supplies $\bm{g}$ replaces that expression. The scope is the Earth's own field; the pull of other bodies
-is a reserved name rather than a model (\S\ref{sec:backlog:reserved}).
+There are multiple models representing the magnitude and direction which are described below.
 
 \subsubsection{Magnitude models}
 
@@ -33,7 +27,7 @@ gravity.
 
 \paragraph{Radial (inverse-square).}
 \notsim{derived here, not coded -- constant magnitude above is the only entry the simulator has.}
-Gravity as a function of distance from the Earth's centre, exact for a spherically symmetric body:
+Gravity as a function of distance from the Earth's centre, exact for a spherically symmetric body
 %
 \begin{equation*}
     g(r) = \frac{\mu_E}{r^2},
@@ -45,8 +39,7 @@ Gravity as a function of distance from the Earth's centre, exact for a spherical
 %
 with $\mu_E$ the Earth's gravitational parameter and $R_E$ its equatorial radius
 (\S\ref{sec:appendix:constants}), and the second equality for $r$ holding for a spherical Earth of
-geometric altitude $h$. The distinction that matters is that the argument is the distance from the
-centre and not a height above a flat reference plane.
+geometric altitude $h$.
 
 \paragraph{Oblateness correction ($J_2$).}
 \notsim{derived here, not coded, and behind the radial entry it refines.}
@@ -72,11 +65,11 @@ trajectory can see (Vallado's potential-energy convention, geocentric latitude).
 \paragraph{Flat-Earth.} The direction is fixed once and for all,
 %
 \begin{equation*}
-    \hat{\bm{g}} = -\hat{\bm{e}}_{\text{up}} ,
+    \hat{\bm{g}} = \hat{\bm{e}}_{gz} ,
 \end{equation*}
 %
 with $\hat{\bm{e}}_{\text{up}}$ the launch-site vertical: independent of position, and therefore
-of time.
+of time. \todo{change description to gz and write in NED; i.e. gravity in z of ground}
 
 \paragraph{Radial.}
 \notsim{not coded, and not usable alone: it pairs with the radial magnitude, also not coded.}
@@ -130,6 +123,9 @@ direction product could supply magnitude alone -- but the reference solutions he
 EGM96, are vector fields. This report declines to adopt one, for the reasons weighed in
 \S\ref{sec:backlog:gravity-selection}; should an orbital extension ever revisit the question, the
 reference is EGM2008, complete to degree and order 2190.
+
+\todo{list in numerical field the types of numerical fields not that why is this section not in another... J
+just state the models for only magnitude and/or vector field and state the difference can be in parentheses}
 
 % Two items that used to close this file have moved, and neither is coming back here:
 % - The \ai{} note proposing a separate force symbol F_{j2} for Earth oblateness. The user's
