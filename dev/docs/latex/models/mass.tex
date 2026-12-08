@@ -47,39 +47,23 @@ station $x_p(t)$,
     x_m(t) = \frac{m_s\, x_s + m_{\text{prop}}(t)\, x_p(t)}{m_s + m_{\text{prop}}(t)} ,
 \end{equation}
 %
-and differentiating, with $m(t) = m_s + m_{\text{prop}}(t)$ and \eqref{eq:mass:prop},
+and substituting the depletion history \eqref{eq:mass:prop} for $m_{\text{prop}}(t)$ gives
+$x_m(t)$ directly, with no derivative needed,
 %
 \begin{equation}
-    \label{eq:mass:com-rate}
-    \frac{\mathrm{d}x_m}{\mathrm{d}t}
-      = -\,\frac{\dot{m}}{m(t)}\,\big( x_p - x_m(t) \big)
-        \;+\; \frac{m_{\text{prop}}(t)}{m(t)}\, \frac{\mathrm{d}x_p}{\mathrm{d}t} ,
-    \qquad
-    \frac{\mathrm{d}\bm{r}_m}{\mathrm{d}t} = -\,\frac{\mathrm{d}x_m}{\mathrm{d}t}\,\hat{\bm{e}}_{rx}
+    \label{eq:mass:com-time}
+    x_m(t) = \frac{m_s\, x_s
+        + \Big( m_{\text{prop},0} - \int_0^t \dot{m}(t')\,\mathrm{d}t' \Big)\, x_p(t)}
+        {m_s + m_{\text{prop},0} - \int_0^t \dot{m}(t')\,\mathrm{d}t'} ;
 \end{equation}
 %
-the second following from the first since $y_m, z_m$ are constant.
+$\bm{r}_m(t)$ then follows directly from the definition above, since $y_m, z_m$ are constant.
 \notsim{not coded: no run tracks a centre of mass, a point mass having no moment arm to measure
 from one.}
 
-What each term causes, and which way the first one points, is drawn out where the static-margin
+What each of the two sources of time-dependence here -- the depleting mass and a possibly-moving
+$x_p(t)$ -- causes, and which way the first one points, is drawn out where the static-margin
 history is defined (\S\ref{sec:analysis:metrics:static-margin}).
-
-With $x_p$ fixed, the whole excursion over a burn is
-%
-\begin{equation}
-    x_m(0) - x_m(t_b) = \frac{m_{\text{prop},0}}{m_0}\, (x_p - x_s) = \zeta\, (x_p - x_s) ,
-\end{equation}
-%
-the propellant mass fraction times the separation between the inert and propellant stations; its
-consequence for the static margin is drawn out in \S\ref{sec:analysis:metrics:static-margin}.
-
-\restodo{Which way the excursion above runs on the report's reference vehicle -- the two cases of
-\S\ref{sec:analysis:metrics:static-margin} -- cannot be answered yet: this project has no
-reference-vehicle configuration, only a generic test fixture explicitly disclaimed as not
-modelling anything real. The question is held in \S\ref{sec:backlog:mass-open} rather than guessed
-at here, since a worked $\zeta (x_p - x_s)/d_{\text{ref}}$ for an invented vehicle would read as a
-result about a real one.}
 
 Inner-component shift -- avionics, recovery hardware and anything else not bonded to the structure
 moving slightly relative to the airframe -- is a further, unmodelled, cause of centre-of-mass
