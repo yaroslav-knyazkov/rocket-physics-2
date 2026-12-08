@@ -3,22 +3,95 @@
 \subsection{Recovery and parachute descent}
 \label{sec:systems-parachute}
 
-\notsim{not coded, and not derived either -- the one phase of the flight for which the report has
-no physics at all. A run integrates a single ascent arc to a fixed time ceiling and stops; there
-is no deployment, no descent and no landing point.}
+\subsubsection{Simplified}
+\label{sec:systems-parachute:simplified}
+The rocket's equations of motion are unchanged; only the drag model changes. The phase reuses the
+point-mass model of \S\ref{sec:systems-flight:m1} with the motor burned out, so that
+$\bm{F}_{\text{thrust}} = \bm{0}$, and the canopy enters as one more contribution to the same
+aerodynamic total $\bm{F}_{\text{aero}}$ of \S\ref{model:aerodynamics}:
+%
+\begin{equation*}
+    D_{\text{chute}} = \bar{q}\, S_{\text{chute}}\, C_{D,\text{chute}},
+    \qquad
+    \bm{F}_{\text{aero}} = \bm{F}_{\text{aero},\text{veh}}
+        - D_{\text{chute}}\, \hat{\bm{v}}_{\text{rel}} ,
+\end{equation*}
+%
+with $S_{\text{chute}}$ the canopy reference area and $C_{D,\text{chute}}$ a coefficient supplied
+by a model, in the same way as the body coefficients $C_X$ and $C_Z$ are
+(\S\ref{model:aerodynamics:force}). Steady descent is the balance of that total against the
+weight, which is what fixes the descent speed a canopy is sized for.
 
-\restodo{Derive the recovery phase: deployment, canopy inflation and the descent that follows.
-The scope has to be set before anything can be written down.
-Treat deployment as an event: a drogue released at apogee, a main canopy at a chosen altitude
-(\S\ref{sec:numerical:integration}). Deployment makes the drag area $C_D S$ jump rather than vary
-smoothly, so the equation of motion is discontinuous there and the solution has to be restarted
-at the event instead of stepped across it. The descent itself is a drag--weight balance
-approaching the terminal velocity $v_{\text{term}} = \sqrt{2 m g / (\rho\, C_D S)}$, reached
-within a few seconds of full inflation; add the two-stage drogue-then-main sequence, the
-reefed-opening load that sizes the recovery hardware, and the drift under canopy which, together
-with the dispersion accumulated during ascent (\S\ref{sec:systems-flight:m3}), gives the landing
-footprint.
-Settle one modelling question first: whether the descending vehicle is a point mass hanging under
-a drag area, which is enough for a landing footprint, or a coupled canopy--payload system with
-its own pendulum dynamics, which is what load cases and canopy collapse need. The first is a
-small addition to the point-mass equations; the second is a model family in its own right.}
+\restodo{The canopy drag model itself: $C_{D,\text{chute}}$ as a function of deployment state and
+Reynolds number, the opening-shock transient between line stretch and full inflation, and whether
+drogue and main need separate coefficients. No correlation or source is adopted here.}
+
+\subsubsection{Parachute as a separate body}
+\label{sec:systems-parachute:twobody}
+The canopy can instead be carried as a body of its own: two point masses -- the vehicle, index
+$\text{veh}$, and the canopy, index $\text{chute}$ -- joined by the riser, modelled as a
+spring-damper along the instantaneous line between them. Each body has weight and an aerodynamic
+force; neither has thrust, the motor being burned out by the recovery phase. For
+$i \in \{\text{veh}, \text{chute}\}$,
+%
+\begin{equation*}
+    m_i\, \frac{\mathrm{d} \bm{v}_i}{\mathrm{d}t}
+        = \bm{F}_{\text{weight},i} + \bm{F}_{\text{aero},i} + \bm{F}_{\text{riser},i},
+    \qquad
+    \bm{F}_{\text{riser},\text{veh}} = -\,\bm{F}_{\text{riser},\text{chute}} .
+\end{equation*}
+%
+The riser force acts along the line joining the two bodies, and is set by the extension of that
+line beyond its natural length $\ell_0$ and by the rate at which the bodies separate along it:
+%
+\begin{equation*}
+    \bm{\ell} = \bm{r}_{\text{chute}} - \bm{r}_{\text{veh}},
+    \qquad
+    \ell = \lVert \bm{\ell} \rVert,
+    \qquad
+    \hat{\bm{\ell}} = \frac{\bm{\ell}}{\ell},
+    \qquad
+    \Delta\ell = \ell - \ell_0,
+    \qquad
+    \frac{\mathrm{d}\ell}{\mathrm{d}t}
+        = \big( \bm{v}_{\text{chute}} - \bm{v}_{\text{veh}} \big) \cdot \hat{\bm{\ell}} ,
+\end{equation*}
+%
+\begin{equation*}
+    \bm{F}_{\text{riser},\text{chute}} =
+    \begin{cases}
+        -\,\max\!\left( k_{\text{riser}}\, \Delta\ell
+            + c_{\text{riser}}\, \dfrac{\mathrm{d}\ell}{\mathrm{d}t},\; 0 \right) \hat{\bm{\ell}},
+            & \Delta\ell > 0 \quad \text{(riser taut)}, \\[2mm]
+        \bm{0}, & \Delta\ell \leq 0 \quad \text{(riser slack)} .
+    \end{cases}
+\end{equation*}
+%
+Two modelling choices are open here, and are flagged rather than settled:
+%
+\begin{itemize}
+    \item \emph{Dimensionality.} The equations above are the general two-body case, in which the
+    pair may swing: $\hat{\bm{\ell}}$ rotates and the vehicle can pendulum under the canopy, which
+    is what is needed if lateral oscillation under the canopy matters. The cheaper alternative
+    confines both bodies to a single vertical line, so that $\hat{\bm{\ell}}$ is fixed and the pair
+    carries two scalar states; descent after apogee is near-vertical, which makes that defensible,
+    and it is a special case of the same equations.
+    \item \emph{One-sidedness of the riser.} A riser is a cable, not a spring: it pulls when taut
+    and does nothing when slack, so the spring-damper is unilateral -- the $\Delta\ell > 0$ branch
+    above, with the tension additionally clamped at zero so that a large closing rate cannot turn
+    the damper into a push. The cost is a non-smooth right-hand side at $\Delta\ell = 0$, and the
+    deployment snatch load is the event that excites it.
+\end{itemize}
+
+\nomenclature[A]{$S_{\text{chute}}$}{Canopy reference area (m\textsuperscript{2})}
+\nomenclature[F]{$C_{D,\text{chute}}$}{Canopy drag coefficient (dimensionless), supplied by a model
+in the same way as the body force coefficients}
+\nomenclature[E]{$D_{\text{chute}}$}{Canopy drag magnitude (N)}
+\nomenclature[B]{$m_{\text{veh}}$, $m_{\text{chute}}$}{Vehicle and canopy masses in the two-body
+recovery model (kg)}
+\nomenclature[E]{$\bm{F}_{\text{riser}}$}{Riser force (N), equal and opposite on the two bodies and
+directed along the line between them}
+\nomenclature[A]{$\bm{\ell}$, $\ell_0$, $\Delta\ell$}{Riser vector from vehicle to canopy, the
+riser's natural length and its extension (m)}
+\nomenclature[F]{$k_{\text{riser}}$, $c_{\text{riser}}$}{Riser stiffness (N/m) and damping
+(N\,s/m)}

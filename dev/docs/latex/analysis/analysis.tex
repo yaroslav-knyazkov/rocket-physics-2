@@ -131,7 +131,10 @@ together exactly.
 
 % Moved here from models/aerodynamics.tex, under the same convention: both paragraphs are
 % consequences of the force and moment equations of \S\ref{model:aerodynamics:force}, not
-% definitions of anything new.
+% definitions of anything new. The closing paragraph came from systems/flight.tex's M3
+% subsubsection (rewrite pass, user decision 2026-12-08) for the same reason: both of its claims
+% are flight behaviour read out of \eqref{eq:flight:m3}, not part of defining it. Weathercocking
+% itself was already stated below, so only what follows from it -- drift and resonance -- moved.
 
 \notsim{neither effect is observable in a run: the point-mass and pitch-plane models
 (\S\ref{sec:systems-flight:m1}, \S\ref{sec:systems-flight:m2}) are the only ones coded, and a
@@ -148,3 +151,12 @@ centre of mass turns the nose into the relative wind -- the same weathercocking 
 \S\ref{sec:analysis:stability} derives for the pitch plane, general to both transverse planes and
 not a pitch-plane peculiarity. Both effects need the three-axis rotational equation
 (\S\ref{sec:systems-flight:m3}) to be observed at all.
+
+Two consequences follow once the vehicle can turn about all three axes. Having weathercocked, it
+no longer flies its original heading: the transverse force that turned the nose keeps acting, and
+the vehicle drifts laterally in the direction it has turned -- the physical origin of landing
+dispersion, unrepresentable in M1 and only half-representable in M2. And roll couples the pitch
+and yaw channels through the gyroscopic term of \eqref{eq:flight:m3}, which makes roll--pitch
+resonance during a burn a real failure mode: the condition is a roll rate passing through the
+short-period frequency $\omega_n$ of \S\ref{sec:analysis:stability}, and neither of the two is
+constant through a burn.

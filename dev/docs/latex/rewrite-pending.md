@@ -22,3 +22,175 @@ together" pass once all sections are done. Not a report — short entries only.
   point names used in `thrust.tex` (`\bm{r}_k` / `\bm{r}_1`, `\bm{r}_{\text{cm}}`) or
   `aerodynamics.tex` (`x_{\text{cp}}`). User said keep the names; nomenclature entries are
   still missing. Revisit at the final pass.
+
+## RESOLVED 2026-12-08 — `tests/test_model_docs.py` is green again (19 passed)
+
+The section below is kept for the record; all three labels are handled.
+
+- `eq:flight:m2` — bare `\notsim{not coded}` added after its equation, plus a **fix to the
+  checker itself** (below) so that `\notsim` counts as an exemption at all.
+- `eq:flight:newton`, `eq:flight:m1` — `Implements:` docstring lines added in
+  `src/rocket_physics/dynamics/rhs_point.py` (ll. 4-5) by a developer in parallel. Deliberately
+  *not* marked `\notsim`: they are coded, and `preamble.tex` forbids a marker that misstates
+  implementation status in either direction.
+- `eq:flight:m3` — still exempt via its own `\simtodo{}` (differential check).
+
+### Checker gap fixed: `\notsim` now exempts a label (affects every future section)
+
+`tools/check_model_docs.py`'s `_SIMTODO_RE` matched only the literal `\simtodo{`, so a `\notsim{}`
+marker — the one that states plainly "not in the simulator" — did not satisfy assertion 2 at all.
+That made the marker the pass is standardising on useless as an exemption, and pushed sections
+towards a `\simtodo` they do not mean. Changed:
+
+- added `_NOTSIM_RE = re.compile(r"\\notsim\{")` beside `_SIMTODO_RE`;
+- factored the label-span scan into `_eq_labels_marked_by(docs_root, marker)`, so both markers use
+  one definition of what a label "owns";
+- `simtodo_marked_eq_labels()` kept (name and behaviour unchanged — `tests/test_model_docs.py`
+  imports it and asserts on it directly), plus new siblings `notsim_marked_eq_labels()` and
+  `exempt_eq_labels()` (the union);
+- `check_model_docs()` now subtracts `exempt_eq_labels()` instead of `simtodo_marked_eq_labels()`.
+
+Assertions 1 and 3 untouched; `\simtodo` and `Implements:` matching untouched.
+
+**Note, not a defect to fix:** `python tools/check_model_docs.py` still executes nothing — the
+module has no `__main__` block and is imported by `tests/test_model_docs.py`, which is the gate.
+Adding one was judged out of scope. Use `uv run pytest tests/test_model_docs.py`; `CLAUDE.md`'s
+"обязателен также `tests/test_model_docs.py`" already says so.
+
+## (historical) BLOCKING — `tests/test_model_docs.py` fails
+
+`python tools/check_model_docs.py` has **no `__main__` block**: run as a script it always
+exits 0 with no output and checks nothing. The real gate is
+`uv run pytest tests/test_model_docs.py` (blocking per `CLAUDE.md`). It currently fails:
+
+```
+undocumented_eq_labels=('eq:flight:m1', 'eq:flight:m2', 'eq:flight:newton')
+```
+
+Cause: the checker is text-level and does not skip LaTeX comments. While those equations were
+commented out, each label's span happened to contain a `\simtodo{`, so assertion 2 ("every
+`eq:*` label is either `\simtodo`-marked or cited by an `Implements:` docstring line in
+`src/`") was satisfied. Un-commenting them as live equations and deleting the dead marker
+blocks removed the markers, so the three labels are now unmarked and uncited.
+`eq:flight:m3` is unaffected — its new `\simtodo{}` (differential check) marks it.
+
+Not fixed here: every available fix is a decision the user has not made. Options:
+
+1. Add `Implements: eq:flight:newton` / `Implements: eq:flight:m1` docstring lines in
+   `src/rocket_physics/dynamics/rhs_point.py` (it cites §5.4.1 of the architecture spec, not
+   the equations). This is the fix the deleted M1 comment itself called "one line in
+   `rhs_point.py`", and it is accurate: M1 and the translational law *are* what every run
+   integrates. Leaves `eq:flight:m2` still failing (genuinely not coded) — needs option 2 or 3
+   for that one.
+2. Re-add a `\notsim{}`/`\simtodo{}` marker to M2 (and to `newton`/`m1`), which is what the
+   deleted blocks did. Correct for M2 by the `preamble.tex` convention; wrong-flavoured for
+   `newton`/`m1`, which are coded, and it puts prose back that this pass just removed.
+3. Drop the labels from the live equations and keep plain `equation*`/`align*`. Not possible
+   for `eq:flight:newton` (four live `\eqref` call sites) or `eq:flight:m2` (cited by the new
+   M3 `\simtodo`); possible for `eq:flight:m1`, nothing cites it.
+
+Recommendation: option 1 for `newton` + `m1` (a code-side change, so a separate developer
+ticket, not this prose pass), option 2 for `m2` only.
+
+## `sec:systems-flight:m1` / `m2` (approved edits applied 2026-12-08)
+
+- New unit-vector convention `\hat{\bm{e}}_{rx/ry/rz}` (rocket frame) and
+  `\hat{\bm{e}}_{gx/gy/gz}` (ground frame) is now used in `flight.tex`, with `[D]`
+  nomenclature entries for `e_rx` and `e_ry`. It **overlaps the existing
+  `\hat{\bm{b}}_x`/`\hat{\bm{b}}_*` body-axis convention** used in
+  `appendix/conventions.tex`, `models/mass.tex` and `models/aerodynamics.tex` (which has no
+  nomenclature entry of its own). Cross-file reconciliation — pick one convention, declare it
+  in `sec:appendix:notation`/`sec:appendix:conventions`, and sweep the other out — is deferred
+  to the final pass. Nothing outside `flight.tex` was touched.
+- Scalar `q` (pitch rate, M2) and `\bm{q}` (attitude quaternion, M3) are both live in the same
+  subsection. Both have nomenclature entries, so it is legible, but it is a near-collision
+  worth a look at the final pass.
+- `\vartheta`: a proposal to drop its nomenclature entry as orphaned was **withdrawn** — it is
+  not orphaned. `models/aerodynamics.tex` (~l. 342-358, ~427-428) defines
+  `\alpha_z = \vartheta - \chi` and cites `\vartheta` as "the pitch attitude" without
+  re-defining it. The entry is kept and one sentence was added to M2 restoring `\vartheta` as
+  the independent attitude state with closure `d\vartheta/dt = q`. Correctness fix, applied
+  without a separate user confirmation.
+
+## `sec:systems-flight:m3` (6-DOF) — FIRST DRAFT, not an approved edit
+
+Content is new synthesis by the architect from the old commented-out M3 text, not a dictated
+edit. It needs the user's review before it counts as settled. Open judgment calls, all left
+undecided in the draft:
+
+- ~~**Behavioural paragraph placement.**~~ **RESOLVED 2026-12-08** (user: move it). Moved out of
+  `flight.tex` into `analysis/analysis.tex` § `sec:analysis:roll` ("Roll equilibrium and off-axis
+  weathercocking"), which already held the crosswind/weathercocking mechanism — so only what
+  *follows* from it moved (lateral drift → landing dispersion; roll–pitch resonance, tied to
+  `\eqref{eq:flight:m3}`'s gyroscopic term and to `\omega_n` of `sec:analysis:stability`). No new
+  subsection: duplicating weathercocking would have been the only reason for one. Uncommented in
+  both files; `flight.tex` keeps a one-sentence pointer in the thrust.tex style ("…what that
+  coupling does to a flight is drawn out in \S\ref{sec:analysis:roll}"). The receiving
+  subsection's existing `\notsim` already covers the new paragraph.
+- **Differential-check `\simtodo{}` kept** (6-DOF constrained to the pitch plane must reproduce
+  `\eqref{eq:flight:m2}`). Still open. Side effect to know about: it is the only thing exempting
+  `eq:flight:m3` from assertion 2 — drop it and `m3` needs a `\notsim{}` instead (now a valid
+  exemption, see the checker fix above) or the gate goes red.
+- **M3's own marker prose** is still long (`\notsim{not coded: it needs the full inertia
+  tensor... }`, `\simtodo{...}`), while M2 now carries a bare `\notsim{not coded}` per the user's
+  "no prose inside markers" call. Not trimmed unilaterally — M3's text carries real information
+  (which two models are missing). Say whether the bare form applies report-wide.
+- **Quaternion component order and rotation sense** are not invented here; the draft cites
+  `\S\ref{sec:appendix:conventions}` as the old text did. That section still has to define them.
+- **State layout** is a bare parenthetical `(\bm r(3), \bm v(3), \bm q(4), \bm\omega(3), m)`.
+  The old "M3 is a strict superset of M2..." framing and the "state layouts are descriptors,
+  metrics use named accessors" note are dropped, matching how M1/M2 no longer narrate what is
+  new relative to the previous model. Confirm that is wanted.
+- ~~`\bm{R}(\bm{q})` and the body-frame superscript `b` are not in the draft.~~
+  **RESOLVED 2026-12-08** (user: restore them, with the reason). Restored in the old shape:
+  thrust and aero grouped under one `\bm{R}(\bm{q})(\cdot)`, weight outside it, superscript `b`
+  on `\bm F^{\,b}_{\text{thrust}}`/`\bm F^{\,b}_{\text{aero}}`, plus one clause giving the user's
+  reason — each force is rotated or not according to the frame it is natively defined in (gravity
+  is ground-frame already; thrust and aero are rocket-frame by construction).
+  - Judgment call made while doing it: `\bm{M}_{\text{aero}}` in the rotational row also got the
+    `b` superscript. `appendix/conventions.tex` says "an unmarked vector is in the local ENU
+    frame", so leaving that one unmarked in a body-axis equation would have been a false
+    statement. The lever arms `\bm{r}_t/\bm{r}_m/\bm{r}_p` are still unmarked — they are covered
+    by the prose ("rotation in the rocket frame") and fall under Deferred #3's symbol cleanup
+    rather than getting superscripts now.
+  - **Later the same round (user: "remove the two explanations R(q)"):** both `\bm{R}(\bm{q})`
+    explanations were deleted — the "rocket-to-ground rotation / weight stands outside it"
+    paragraph, and the "component order and rotation sense are notation… cites
+    `sec:appendix:conventions`" clause. Equations and the superscripts stay; the
+    norm-preservation/renormalisation sentence stays (a numerical fact, not an explanation of
+    `\bm R`). **Consequence to settle at the final pass:** `\bm{R}(\bm{q})` is now used in
+    eq. 2.1.6 and defined nowhere in the report — no prose, no `\nomenclature` entry, and the
+    pointer deferring quaternion order/sense to `sec:appendix:conventions` is gone with it.
+
+## Superscript rename `b` → `r` (whole report, 2026-12-08)
+
+The frame superscript was `b` for "body frame"; this pass settled on "rocket frame"
+(`\hat{\bm{e}}_{rx/ry/rz}`), so the token was renamed document-wide rather than left mismatched
+between M3 and everything else. Mechanical: `^{\,b}` → `^{\,r}`, 12 occurrences in 3 files —
+`appendix/conventions.tex` (the definition at ll. 89-90 and the use at l. 119),
+`models/aerodynamics.tex` (ll. 31, 79-81, 326), `systems/flight.tex` M3 (ll. 130, 133-134) — plus
+the one prose sentence naming it ("Body-frame components carry a superscript $b$
+($\bm{F}^{\,b}_{\text{aero}}$)" → "Rocket-frame components carry a superscript $r$
+($\bm{F}^{\,r}_{\text{aero}}$)"). Re-grep confirms no `b`-superscript remains
+(`models/thrust.tex:118`'s `^{t_b}` is a burn-time integral limit, unrelated). Nothing else in
+`conventions.tex`/`aerodynamics.tex` was reviewed or touched — out of scope this round.
+
+**Left for the final pass — the word "body" in prose and nomenclature still lags the token:**
+
+- `flight.tex` nomenclature: `$\bm{q}$, $\bm{\omega}$` reads "Attitude quaternion (body to ENU)
+  and body angular velocity"; `$p$` reads "the body-axis component of $\bm{\omega}$".
+- `conventions.tex` l. 120: "it takes body-frame position vectors".
+- The remaining "body frame" / "body axis" / `\hat{\bm{b}}_*` prose across `conventions.tex`,
+  `mass.tex` and `aerodynamics.tex` — same reconciliation already logged for `\hat{\bm{b}}_*`.
+
+## Notation (whole report)
+
+- ~~`\dot{\bm\omega}` vs Leibniz derivatives.~~ **RESOLVED 2026-12-08** (user caught it).
+  `appendix/conventions.tex` ll. 90-91 states the rule: upright `\mathrm{d}` for derivatives, the
+  overdot reserved for `\dot m`. `\dot{\bm\omega}` was the only term in the report breaking it;
+  now `\dfrac{\mathrm{d}\bm{\omega}}{\mathrm{d}t}` in both places it appeared —
+  `sec:systems-flight:forces` (eq. 2.1.1) and M3 (eq. 2.1.6). `\dot m` untouched everywhere;
+  M2's `\mathrm{d}q/\mathrm{d}t` was already correct.
+- Note for the final pass: that rule still lives inside an `\ai{}` (proposed-not-reviewed) block
+  in `conventions.tex`. It now has report-wide conformance, so it is a candidate for promotion out
+  of `\ai{}`.

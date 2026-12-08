@@ -58,7 +58,7 @@ rather than a fact about the world:
     \item The \emph{Earth-centered frame} is the next frame up, with the launch-site frame
           rotating and translating inside it. Moving up to it is what turns Earth's rotation, and
           beyond that its orbital motion, into explicit terms rather than neglected ones; that is
-          the frame space flight needs (\S\ref{sec:systems-space-flight}), and the reason the
+          the frame space flight needs (\S\ref{sec:backlog:space-flight}), and the reason the
           inertial approximation is stated here as a scope limit and not as an assumption about
           the vehicle.
     \item The \emph{Sun-centered} and \emph{Galactic} frames sit above those in the same
@@ -86,8 +86,8 @@ collisions the three rules leave open. Mach number is $\mathit{Ma}$, not $M$, be
 $\bm{M}$ are moments. Pitch rate $q$ and dynamic pressure $\bar{q}$ are told apart by the bar
 alone, so neither appears unbarred where the other would fit; the attitude quaternion $\bm{q}$ is
 bold, hence a vector by rule 3 and not the pitch rate. Static margin is $\mathit{SM}$, in
-calibers of reference diameter $d_{\text{ref}}$. Body-frame components carry a superscript $b$
-($\bm{F}^{\,b}_{\text{aero}}$); an unmarked vector is in the local ENU frame. Derivatives use an
+calibers of reference diameter $d_{\text{ref}}$. Rocket-frame components carry a superscript $r$
+($\bm{F}^{\,r}_{\text{aero}}$); an unmarked vector is in the local ENU frame. Derivatives use an
 upright $\mathrm{d}$, and an overdot is reserved for the mass flow rate $\dot{m}$.}
 
 \paragraph{The reference station.} The one thing a point of application always needs, wherever it
@@ -116,7 +116,7 @@ with any transverse offset added to it unchanged. Scalar moment expressions writ
 differences -- the thrust moment of \S\ref{model:thrust}, the static margin above -- carry the
 resulting sign explicitly where they are defined, which is what lets them read naturally in
 stations. The vector moment
-$\left( \bm{r}_{\text{cp}} - \bm{r}_{\text{cm}} \right) \times \bm{F}^{\,b}_{\text{aero}}$
+$\left( \bm{r}_{\text{cp}} - \bm{r}_{\text{cm}} \right) \times \bm{F}^{\,r}_{\text{aero}}$
 (\S\ref{model:aerodynamics}) does not: it takes body-frame position vectors, and so takes them
 through the relation above, which is why a centre of pressure aft of the centre of mass gives that
 cross product a lever arm along $-\hat{\bm{b}}_x$ and a restoring pitching moment.

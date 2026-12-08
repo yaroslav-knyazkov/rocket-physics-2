@@ -5,8 +5,15 @@
 
 1. Every `Implements:` label in `src/` resolves to a real `\\label{}` in `dev/docs/latex/`.
    Failure = code cites physics that was never written down.
-2. Every `eq:*` label in `dev/docs/latex/` not marked `\\simtodo` has at least one `Implements:`
-   reference. Failure = the paper claims something the simulator does not do.
+2. Every `eq:*` label in `dev/docs/latex/` not marked `\\simtodo` or `\\notsim` has at least one
+   `Implements:` reference. Failure = the paper claims something the simulator does not do.
+
+   Both markers exempt a label, because both state the fact this assertion is about -- that the
+   equation is not in the simulator. `preamble.tex` tells them apart by what is *owed*, not by
+   what is true of the code: `\\simtodo` is a todo on the paper, `\\notsim` a plain statement of
+   implementation status. An equation marked `\\notsim{not coded}` is as honestly unimplemented
+   as one marked `\\simtodo`, so demanding an `Implements:` line for it would demand that `src/`
+   cite code which, by that marker's own claim, does not exist.
 3. Every directory under `models/` has a matching `dev/docs/latex/models/*.tex`, and vice versa.
 
 `docs_root` throughout this module is the LaTeX tree, `dev/docs/latex/` (the paper moved there
@@ -30,6 +37,10 @@ _IMPLEMENTS_RE = re.compile(r"Implements:\s*(eq:[\w-]+:[\w-]+)")
 _LABEL_RE = re.compile(r"\\label\{([^}]+)\}")
 
 _SIMTODO_RE = re.compile(r"\\simtodo\{")
+
+# `\notsim{...}` -- the implementation-status marker (preamble.tex). Exempts a label from
+# assertion 2 on the same grounds `\simtodo` does; see the module docstring.
+_NOTSIM_RE = re.compile(r"\\notsim\{")
 
 
 def implements_labels_in_src(src_root: Path) -> dict[str, Path]:
@@ -56,14 +67,14 @@ def eq_labels_in_docs(docs_root: Path) -> dict[str, Path]:
     return labels
 
 
-def simtodo_marked_eq_labels(docs_root: Path) -> set[str]:
-    """`eq:*` labels marked `\\simtodo` (§8.2: "derived but deliberately not implemented").
+def _eq_labels_marked_by(docs_root: Path, marker: re.Pattern[str]) -> set[str]:
+    """`eq:*` labels whose own span of text contains `marker`.
 
-    The checker is label-level (module docstring), so "marked" is positional, not semantic: an
-    `eq:*` label counts as `\\simtodo`-marked if `\\simtodo{` occurs anywhere between that
-    label's `\\label{}` call and the *next* `\\label{}` call of any kind in the same file (or
-    end of file, if it is the last label) -- i.e. within the span of text that label "owns"
-    before another label starts owning the text."""
+    The checker is label-level (module docstring), so "marked" is positional, not semantic: a
+    label's span runs from its `\\label{}` call to the *next* `\\label{}` call of any kind in the
+    same file (or end of file, if it is the last label) -- the stretch of text that label "owns"
+    before another label starts owning it. Shared by every marker predicate below so they cannot
+    drift apart on what a label owns."""
     marked: set[str] = set()
     for path in sorted(docs_root.rglob("*.tex")):
         text = path.read_text(encoding="utf-8")
@@ -72,9 +83,26 @@ def simtodo_marked_eq_labels(docs_root: Path) -> set[str]:
             if not name.startswith("eq:"):
                 continue
             end = positions[i + 1][1] if i + 1 < len(positions) else len(text)
-            if _SIMTODO_RE.search(text[start:end]):
+            if marker.search(text[start:end]):
                 marked.add(name)
     return marked
+
+
+def simtodo_marked_eq_labels(docs_root: Path) -> set[str]:
+    """`eq:*` labels marked `\\simtodo` (§8.2: "derived but deliberately not implemented")."""
+    return _eq_labels_marked_by(docs_root, _SIMTODO_RE)
+
+
+def notsim_marked_eq_labels(docs_root: Path) -> set[str]:
+    """`eq:*` labels marked `\\notsim` (preamble.tex: "not in the simulator as it stands")."""
+    return _eq_labels_marked_by(docs_root, _NOTSIM_RE)
+
+
+def exempt_eq_labels(docs_root: Path) -> set[str]:
+    """`eq:*` labels assertion 2 does not require an `Implements:` reference for: those carrying
+    either unimplemented-status marker. Union rather than one combined regex so each marker stays
+    separately inspectable by a caller that cares which one is present."""
+    return simtodo_marked_eq_labels(docs_root) | notsim_marked_eq_labels(docs_root)
 
 
 def model_family_dirs_in_src(models_root: Path) -> set[str]:
@@ -103,8 +131,8 @@ class ModelDocsReport:
     """`Implements:` labels in `src/` with no matching `\\label{}` in the paper (assertion 1)."""
 
     undocumented_eq_labels: tuple[str, ...]
-    """`eq:*` labels in the paper, not `\\simtodo`-marked, with no `Implements:` reference
-    (assertion 2)."""
+    """`eq:*` labels in the paper carrying neither unimplemented-status marker (`\\simtodo`,
+    `\\notsim`) and with no `Implements:` reference (assertion 2)."""
 
     families_missing_docs: tuple[str, ...]
     """`models/<family>/` packages under `src/` with no `dev/docs/latex/models/<family>.tex`
@@ -128,11 +156,11 @@ def check_model_docs(*, src_root: Path, docs_root: Path) -> ModelDocsReport:
     `dev/docs/latex/`."""
     implements = implements_labels_in_src(src_root)
     eq_labels = eq_labels_in_docs(docs_root)
-    simtodo_marked = simtodo_marked_eq_labels(docs_root)
+    exempt = exempt_eq_labels(docs_root)
 
     missing_doc_labels = tuple(sorted(set(implements) - set(eq_labels)))
     undocumented_eq_labels = tuple(
-        sorted(name for name in eq_labels if name not in simtodo_marked and name not in implements)
+        sorted(name for name in eq_labels if name not in exempt and name not in implements)
     )
 
     code_families = model_family_dirs_in_src(src_root / "models")

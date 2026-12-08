@@ -28,7 +28,7 @@ The resulting force is resolved in the vehicle's \emph{own} axes, as three body-
 an axial force along the body axis and two transverse forces across it,
 %
 \begin{equation*}
-    \bm{F}^{\,b}_{\text{aero}} = \left( A_x,\; A_y,\; A_z \right)^{\!\top},
+    \bm{F}^{\,r}_{\text{aero}} = \left( A_x,\; A_y,\; A_z \right)^{\!\top},
     \qquad
     A_x = -\,\bar{q}\, S_{\text{ref}}\, C_X,
     \qquad
@@ -76,9 +76,9 @@ The force-induced moment is accordingly the body-frame aerodynamic force acting 
 centre of pressure, plus damping and roll terms written as dimensionless derivatives:
 %
 \begin{equation*}
-    \bm{M}^{\,b}_{\text{aero}} = \left( \bm{r}_{\text{cp}} - \bm{r}_{\text{cm}}(t) \right)
-        \times \bm{F}^{\,b}_{\text{aero}}
-        + \bm{M}^{\,b}_{\text{damp}},
+    \bm{M}^{\,r}_{\text{aero}} = \left( \bm{r}_{\text{cp}} - \bm{r}_{\text{cm}}(t) \right)
+        \times \bm{F}^{\,r}_{\text{aero}}
+        + \bm{M}^{\,r}_{\text{damp}},
     \qquad
     M_{\text{roll}} = \bar{q}\, S_{\text{ref}}\, d_{\text{ref}} \left[
             C_{l_\delta}\, \delta_c
@@ -323,7 +323,7 @@ two body planes containing the body axis. Resolving the relative wind into body 
 once:
 %
 \begin{equation*}
-    \bm{v}^{\,b}_{\text{rel}}
+    \bm{v}^{\,r}_{\text{rel}}
       = \bm{R}^{\!\top} \left( \bm{v} - \bm{v}_{\text{wind}}(\bm{r}, t) \right)
       = (u, v, w)^{\!\top},
     \qquad
