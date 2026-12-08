@@ -59,3 +59,9 @@ QA по стадии 2 (`qa-report-stage2.md`, worktree `wt/stage2-models`) не
 Стадия 2 на этом этапе: код + QA готовы, **в `main` ещё не слиты** (остаётся в `wt/stage2-models`). Дальше по плану — `documentation`, затем решение пользователя о слиянии/следующем шаге (M2, fx27-интеграция, …).
 
 По запросу пользователя создан отдельный worktree `wt/latex-v2` (`D:/Projects - Ongoing/rocket-physics-2-worktrees/latex-v2`, от `origin/main`, без линковки окружения/БД — docs-only) для самостоятельной правки «версии 2» LaTeX-отчёта, не пересекаясь с текущей работой оркестратора по стадии 2.
+
+### 2026-12-08 — Стадия 2 слита в main; пример запуска в fx27/simulation-3
+
+По явной просьбе пользователя («ill do latex on my own u can put it in main») стадия 2 слита: `wt.py sync` → `land --dry-run` → `land`, merge `71ab2f7` (4 коммита: RP-013..RP-016 + фикс докстринга после QA), запушено в `origin/main`, worktree `wt/stage2-models` и ветка удалены. Документационный проход явно не запрошен — отложен, не блокирует.
+
+LaTeX версия 2 — пользователь ведёт сам в `wt/latex-v2`, вне этого потока.

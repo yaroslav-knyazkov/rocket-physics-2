@@ -31,8 +31,8 @@
     {
       "id": 2,
       "name": "M1 point-mass models: vehicle/rocket, motor, atmosphere/environment, launch (reference frame, DOF switch)",
-      "status": "in_progress",
-      "next": "All 4 tickets landed and QA-passed (qa-report-stage2.md, commit b465207): RP-013 rename, RP-014 gravity magnitude x direction, RP-015 DOF dispatcher + stub RHS, RP-016 aerodynamics scaffold (linearized/tabulated/barrowman, unwired). QA found 1 minor defect (stale aero docstring in flight.py), fixed directly. Full suite 314 passed, ruff+format+model_docs clean. Not yet landed into main (still on wt/stage2-models). Next: documentation pass, then user decides what's next (land stage 2, M2, fx27 integration, or something else per task-stage2.md's own closing line).",
+      "status": "done_pending_documentation",
+      "next": "All 4 tickets landed, QA-passed (qa-report-stage2.md), landed into main as merge 71ab2f7 (user's explicit go-ahead). wt/stage2-models worktree removed. README/docs pass still not run (deferred, not blocking) -- documentation agent whenever requested. User is doing LaTeX-v2 edits independently in wt/latex-v2 (not part of this stage). Next user-chosen direction: M2, fx27 integration, something else.",
       "pending_approvals": []
     }
   ],
@@ -188,6 +188,13 @@
       "date": "2026-12-04",
       "topic": "New worktree wt/latex-v2 for the user's own parallel LaTeX-v2 editing",
       "choice": "User asked for a separate branch/workspace to edit a \"version 2\" of the LaTeX model report independently of the orchestrator's own stage-2 work (which lives in wt/stage2-models). Created via wt.py new latex-v2 --no-link --db share (docs-only exception: no dependency/env link, no DB isolation needed). Worktree path: D:/Projects - Ongoing/rocket-physics-2-worktrees/latex-v2, branch wt/latex-v2 from origin/main. The user edits this tree by hand; no subagent assigned.",
+      "author": "user",
+      "user_approved": true
+    },
+    {
+      "date": "2026-12-08",
+      "topic": "Stage 2 landed into main (wt/stage2-models)",
+      "choice": "User explicitly asked to merge stage 2 now (\"ill do latex on my own u can put it in main\"), skipping a separate documentation pass for now (not blocking, can run later). wt.py sync + land --dry-run + land: merge 71ab2f7 (4 commits: RP-013..RP-016 + the QA docstring fix), pushed to origin/main, wt/stage2-models worktree and branch removed.",
       "author": "user",
       "user_approved": true
     }
