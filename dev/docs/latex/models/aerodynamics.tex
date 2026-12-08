@@ -1,25 +1,23 @@
 \subsection{Aerodynamics}
 \label{model:aerodynamics}
 
-\notsim{nothing in this section is coded. The simulator has no aerodynamic model of any kind --
-the point-mass right-hand side takes the drag term as identically zero -- so every coefficient,
-angle, force and moment below is derivation only. This is also why the atmosphere
+\notsim{nothing in this section is coded -- the point-mass right-hand side zeroes the drag term,
+so every coefficient, angle, force and moment below is derivation only, and the atmosphere
 (\S\ref{model:atmosphere}) and wind (\S\ref{model:wind}) models it would consume are read by no
-run. The markers on the individual entries below say which of them are at least derived here and
-which are still waiting on data.}
+run. Markers on the entries below say which are at least derived and which still wait on data.}
 
 The aerodynamics model acts on the velocity of the vehicle \emph{relative to the air} -- which is
 where the wind model (\S\ref{model:wind}) enters -- and scales with the dynamic pressure built
 from the density the atmosphere model (\S\ref{model:atmosphere}) returns:
 %
-\begin{equation*}
+\begin{equation}
     \bm{v}_{\text{rel}} = \bm{v} - \bm{v}_{\text{wind}}(\bm{r}, t),
     \qquad
     \bar{q} = \tfrac{1}{2}\, \rho(z)\, \lVert \bm{v}_{\text{rel}} \rVert^{2},
     \qquad
     \hat{\bm{v}}_{\text{rel}} = \frac{\bm{v}_{\text{rel}}}
                                      {\lVert \bm{v}_{\text{rel}} \rVert} .
-\end{equation*}
+\end{equation}
 
 \subsubsection{Force, moment and the centre of pressure}
 \label{model:aerodynamics:force}
@@ -27,7 +25,7 @@ from the density the atmosphere model (\S\ref{model:atmosphere}) returns:
 The resulting force is resolved in the vehicle's \emph{own} axes, as three body-frame components:
 an axial force along the body axis and two transverse forces across it,
 %
-\begin{equation*}
+\begin{equation}
     \bm{F}^{\,r}_{\text{aero}} = \left( A_x,\; A_y,\; A_z \right)^{\!\top},
     \qquad
     A_x = -\,\bar{q}\, S_{\text{ref}}\, C_X,
@@ -35,7 +33,7 @@ an axial force along the body axis and two transverse forces across it,
     A_y = -\,\bar{q}\, S_{\text{ref}}\, C_Y,
     \qquad
     A_z = -\,\bar{q}\, S_{\text{ref}}\, C_Z,
-\end{equation*}
+\end{equation}
 %
 with $S_{\text{ref}}$ the reference area (\S\ref{model:aerodynamics:reference}) and $C_X$, $C_Y$,
 $C_Z$ the three force coefficients, each named for the body axis its component acts along. All three carry the same minus sign, and it
@@ -75,7 +73,7 @@ decision this report defers along with the rest of that source's open questions
 The force-induced moment is accordingly the body-frame aerodynamic force acting at this fixed
 centre of pressure, plus damping and roll terms written as dimensionless derivatives:
 %
-\begin{equation*}
+\begin{equation}
     \bm{M}^{\,r}_{\text{aero}} = \left( \bm{r}_{\text{cp}} - \bm{r}_{\text{cm}}(t) \right)
         \times \bm{F}^{\,r}_{\text{aero}}
         + \bm{M}^{\,r}_{\text{damp}},
@@ -85,7 +83,7 @@ centre of pressure, plus damping and roll terms written as dimensionless derivat
           + C_{l_p}\, \frac{p\, d_{\text{ref}}}
                            {2 \lVert \bm{v}_{\text{rel}} \rVert}
         \right] .
-\end{equation*}
+\end{equation}
 %
 Both factors in the cross product are body-frame by construction, which is the point of defining
 the force there: no transform intervenes between the force definition and the moment. A fin cant
@@ -96,9 +94,9 @@ what each does to roll rate and heading is analysed in \S\ref{sec:analysis:roll}
 The static margin, in calibers of body diameter $d_{\text{ref}}$, is a direct geometric consequence
 of the two stations just defined -- one fixed, one moving:
 %
-\begin{equation*}
+\begin{equation}
     \mathit{SM} = \frac{x_{\text{cp}} - x_{\text{cm}}(t)}{d_{\text{ref}}} .
-\end{equation*}
+\end{equation}
 %
 Its time dependence is $x_{\text{cm}}(t)$'s alone, so $\mathit{SM}$ is a time history to be
 reported rather than a single number -- a burn history of the mass distribution read through a
@@ -133,7 +131,7 @@ the transverse plane, $\bm{a} = (\alpha_y, \alpha_z)^{\!\top}$, and let $\bm{R}_
 rotation by $\phi$ about the body axis acting on it. Then for every $\phi_n = 2\pi k/n$,
 $k \in \mathbb{Z}$:
 %
-\begin{equation*}
+\begin{equation}
     C_X\!\left( \mathit{Ma}, \bm{R}_{\phi_n} \bm{a} \right)
       = C_X\!\left( \mathit{Ma}, \bm{a} \right),
     \qquad
@@ -142,7 +140,7 @@ $k \in \mathbb{Z}$:
       = \bm{R}_{\phi_n}
     \begin{pmatrix} C_Y \\ C_Z \end{pmatrix}
         \!\left( \mathit{Ma}, \bm{a} \right) .
-\end{equation*}
+\end{equation}
 %
 The axial coefficient is a scalar under that rotation and so is invariant; the transverse pair is a
 vector and so is equivariant -- it rotates with the incidence. The scalar pitch-plane oddness above
@@ -161,13 +159,13 @@ justification for the single $C_{Z_\alpha}$ that subsubsection uses.
 
 Coefficients linear in incidence, through the derivatives already used above:
 %
-\begin{equation*}
+\begin{equation}
     C_Z = C_{Z_{\alpha_z}}\, \alpha_z,
     \qquad
     C_Y = C_{Y_{\alpha_y}}\, \alpha_y,
     \qquad
     C_X = C_{X_0} + O(\alpha^2) ,
-\end{equation*}
+\end{equation}
 %
 the axial coefficient being even in incidence (\S\ref{model:aerodynamics:coeffs}) and therefore
 constant to first order. For a vehicle with the rotational symmetry of
@@ -179,14 +177,14 @@ Constant coefficients are this subsubsection's own degenerate case, not a separa
 own: a zero slope, $C_{Z_\alpha} = C_{Y_{\alpha_y}} = 0$, with $C_X = C_{X_0}$ fixed and
 independent of incidence, Mach number and everything else. $C_Y = C_Z = 0$ with $C_X$ constant is
 the zero-lift idealisation the point-mass model uses.
-\notsim{not coded. What a run does today is this degenerate case's own further degenerate case,
-$C_X = 0$ as well, and that zero is hard-wired into the right-hand side rather than supplied by a
-model -- so there is nothing to select and no reference area or coefficient is read.}
+\notsim{not coded: today's run is this case's own further degenerate case, $C_X = 0$ too,
+hard-wired into the right-hand side rather than supplied by a model -- no reference area or
+coefficient is read.}
 
 In the pitch plane, where $A_z$ is the only transverse component, the linear transverse force and
 the moment it makes about the centre of mass are
 %
-\begin{equation*}
+\begin{equation}
     A_z = -\,\bar{q}\, S_{\text{ref}}\, C_{Z_\alpha}\, \alpha_z,
     \qquad
     M_{\text{aero}} = \bar{q}\, S_{\text{ref}}\, d_{\text{ref}}
@@ -196,7 +194,7 @@ the moment it makes about the centre of mass are
         \right],
     \qquad
     C_{m_\alpha} = -\, C_{Z_\alpha}\, \mathit{SM} ,
-\end{equation*}
+\end{equation}
 %
 the \emph{pitching moment} -- the one moment the pitch-plane rigid body integrates
 (\S\ref{sec:systems-flight:m2}). This is -- up to the sign the convention of
@@ -234,12 +232,12 @@ the nose, every conical transition, the fin set -- is given a slope of its own f
 potential theory, and the vehicle's slope and centre of pressure are the sum of those
 contributions and their slope-weighted mean station:
 %
-\begin{equation*}
+\begin{equation}
     C_{Z_\alpha} = \sum_i \left( C_{Z_\alpha} \right)_i,
     \qquad
     x_{\text{cp}} = \frac{\sum_i \left( C_{Z_\alpha} \right)_i\, \bar{x}_i}
                          {\sum_i \left( C_{Z_\alpha} \right)_i} ,
-\end{equation*}
+\end{equation}
 %
 with $\bar{x}_i$ each component's own centre of pressure, measured aft from the nose tip on the
 same axis $\mathit{SM}$ uses. The weighting is by slope and not by area directly, though for the
@@ -254,13 +252,13 @@ $\bar{x} = \tfrac{2}{3} L_n$ for a cone against $0.466\,L_n$ for a tangent ogive
 itself. The fin set is the one term that is not an area ratio: for $N$ thin fins of exposed
 semispan $s$, root and tip chords $c_r$ and $c_t$, and midchord sweep length $\ell_m$,
 %
-\begin{equation*}
+\begin{equation}
     \left( C_{Z_\alpha} \right)_{\text{fins}}
       = K_{\text{fb}}\, \frac{4 N \left( s / d_{\text{ref}} \right)^{2}}
                       {1 + \sqrt{1 + \left( \dfrac{2\,\ell_m}{c_r + c_t} \right)^{\!2}}},
     \qquad
     K_{\text{fb}} = 1 + \frac{r_t}{s + r_t} ,
-\end{equation*}
+\end{equation}
 %
 in which the fraction is the lifting-surface slope of the fins alone and $K_{\text{fb}}$ the fin--body
 interference factor: the body the fins are mounted on carries some of their load, which with $r_t$
@@ -322,7 +320,7 @@ Incidence is carried by \emph{two orthogonal angles}, each a genuine angle of at
 two body planes containing the body axis. Resolving the relative wind into body axes gives both at
 once:
 %
-\begin{equation*}
+\begin{equation}
     \bm{v}^{\,r}_{\text{rel}}
       = \bm{R}^{\!\top} \left( \bm{v} - \bm{v}_{\text{wind}}(\bm{r}, t) \right)
       = (u, v, w)^{\!\top},
@@ -330,7 +328,7 @@ once:
     \alpha_z = \operatorname{atan2}(w, u),
     \qquad
     \alpha_y = \operatorname{atan2}(v, u) .
-\end{equation*}
+\end{equation}
 %
 Each subscript names the body axis along which that angle's transverse force acts: $\alpha_z$ is
 the pitch-plane angle of attack and drives $C_Z$ through $A_z$, $\alpha_y$ is the yaw-plane angle
@@ -341,11 +339,11 @@ In the pitch plane the second angle vanishes identically and the first reduces t
 definition: with $\chi = \operatorname{atan2}\!\left( v_{\text{rel},z},\, v_{\text{rel},x}
 \right)$ the relative-wind direction and $\vartheta$ the pitch attitude,
 %
-\begin{equation*}
+\begin{equation}
     \alpha_y \equiv 0,
     \qquad
     \alpha_z = \vartheta - \chi \;\equiv\; \alpha ,
-\end{equation*}
+\end{equation}
 %
 so the unsubscripted $\alpha$ used in pitch-plane discussions is $\alpha_z$ and nothing else.
 

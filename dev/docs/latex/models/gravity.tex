@@ -4,9 +4,9 @@
 The gravity model supplies the local gravitational acceleration $\bm{g}(\bm{r})$, from which the
 weight force follows as
 %
-\begin{equation*}
+\begin{equation}
     \bm{F}_{\text{weight}} = m(t)\,\bm{g}(\bm{r}) ,
-\end{equation*}
+\end{equation}
 %
 acting at the centre of gravity (CoG). The centre of gravity can be approximated to the centre of
 mass during atmospheric flight, defined in \S\ref{model:mass}.
@@ -17,9 +17,9 @@ There are multiple models representing the magnitude and direction which are des
 
 \paragraph{Constant.} A single value everywhere,
 %
-\begin{equation*}
+\begin{equation}
     \lVert \bm{g} \rVert = g_0 ,
-\end{equation*}
+\end{equation}
 %
 with $g_0$ the defined standard gravity (\S\ref{sec:appendix:constants}). The cheapest entry
 available, and the one the closed-form checks need, since they stay closed-form only for constant
@@ -29,13 +29,13 @@ gravity.
 \notsim{derived here, not coded -- constant magnitude above is the only entry the simulator has.}
 Gravity as a function of distance from the Earth's centre, exact for a spherically symmetric body
 %
-\begin{equation*}
+\begin{equation}
     g(r) = \frac{\mu_E}{r^2},
     \qquad
     \mu_E = GM,
     \qquad
     r = \lVert \bm{r} \rVert = R_E + h ,
-\end{equation*}
+\end{equation}
 %
 with $\mu_E$ the Earth's gravitational parameter and $R_E$ its equatorial radius
 (\S\ref{sec:appendix:constants}), and the second equality for $r$ holding for a spherical Earth of
@@ -46,13 +46,13 @@ geometric altitude $h$.
 The leading non-central term of the Earth's spherical-harmonic potential, and the last refinement
 that still has a closed form. Truncating the series after the first zonal coefficient gives
 %
-\begin{equation*}
+\begin{equation}
     U(r, \varphi) = -\frac{\mu_E}{r}
         \left[ 1 - J_2 \left( \frac{R_E}{r} \right)^{\!2}
         \frac{3\sin^2\varphi - 1}{2} \right],
     \qquad
     \bm{g} = -\nabla U ,
-\end{equation*}
+\end{equation}
 %
 with $\varphi$ the geocentric latitude and $J_2$ the second zonal harmonic
 (\S\ref{sec:appendix:constants}); the remaining harmonics are smaller again by three orders, so
@@ -64,9 +64,9 @@ trajectory can see (Vallado's potential-energy convention, geocentric latitude).
 
 \paragraph{Flat-Earth.} The direction is fixed once and for all,
 %
-\begin{equation*}
+\begin{equation}
     \hat{\bm{g}} = \hat{\bm{e}}_{gz} ,
-\end{equation*}
+\end{equation}
 %
 with $\hat{\bm{e}}_{gz}$ the downward ground-frame vertical (\S\ref{sec:appendix:conventions}):
 independent of position, and therefore of time.
@@ -75,9 +75,9 @@ independent of position, and therefore of time.
 \notsim{not coded, and not usable alone: it pairs with the radial magnitude, also not coded.}
 The direction points at the Earth's centre,
 %
-\begin{equation*}
+\begin{equation}
     \hat{\bm{g}} = -\frac{\bm{r}}{\lVert \bm{r} \rVert} ,
-\end{equation*}
+\end{equation}
 %
 the pairing consistent with the inverse-square magnitude above: both treat the Earth as a
 spherically symmetric body, and using one without the other leaves the model inconsistent with
@@ -92,18 +92,18 @@ $J_2$ magnitude correction. It uses the WGS84 parameters $R_E$ and $f$, with $e^
 normal makes with the equatorial plane, relates to the geocentric latitude $\varphi$ of the $J_2$
 expansion by
 %
-\begin{equation*}
+\begin{equation}
     \tan\varphi = (1 - e^2) \tan\varphi_{\text{gd}} ,
-\end{equation*}
+\end{equation}
 %
 and the model is $\hat{\bm{g}} = -\hat{\bm{n}}$, the outward normal at the vehicle's geodetic
 position, which in Earth-centred Earth-fixed axes is
 %
-\begin{equation*}
+\begin{equation}
     \hat{\bm{n}} = \big( \cos\varphi_{\text{gd}} \cos\lambda, \;
                          \cos\varphi_{\text{gd}} \sin\lambda, \;
                          \sin\varphi_{\text{gd}} \big) ,
-\end{equation*}
+\end{equation}
 %
 with $\lambda$ the longitude; the transform into the frame of integration belongs to the frame
 conventions (\S\ref{sec:appendix:conventions}). The bias it repairs, $\Delta\varphi =
