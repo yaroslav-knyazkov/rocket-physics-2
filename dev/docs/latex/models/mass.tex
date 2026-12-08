@@ -7,14 +7,12 @@ moment assembly (\S\ref{sec:systems-flight:forces}); this section derives each i
 \subsubsection{Mass over time}
 \label{model:mass:total}
 
-\notsim{coded, but in collapsed form: a run carries one mass state and is configured with a dry
-mass and a propellant mass, folding the casing into the former instead of naming it. So the
-two-level identity below holds in the simulator at the outer level only, and $m_{\text{motor}}(t)$
-has no counterpart in the code.}
+\notsim{coded, but in collapsed form: a run carries one mass state, configured with a dry mass and
+a propellant mass, folding the casing into the former instead of naming it. The two-level identity
+below holds in the simulator at the outer level only.}
 
-The scalar history $m(t)$, falling from ignition to burnout as propellant leaves the vehicle, is
-a two-level identity rather than a flat sum. The vehicle is an airframe plus a motor, and the motor
-is a casing plus the propellant inside it,
+$m(t)$ falls from ignition to burnout as propellant leaves the vehicle. The vehicle is an airframe
+plus a motor, and the motor is a casing plus the propellant it still holds,
 %
 \begin{equation}
     m(t) = m_{\text{dry}} + m_{\text{motor}}(t) ,
@@ -23,16 +21,8 @@ is a casing plus the propellant inside it,
 \end{equation}
 %
 $m_{\text{dry}}$ and $m_{\text{casing}}$ are constant, so $m_{\text{prop}}(t)$ is the only
-time-varying term in either line. It falls as $\dot{m}$ flows out,
-%
-\begin{align}
-    \label{eq:mass:prop}
-    \frac{\mathrm{d}m_{\text{prop}}}{\mathrm{d}t} &= -\dot{m} , \\
-    m_{\text{prop}}(t) &= m_{\text{prop},0} - \int_0^t \dot{m}(t')\,\mathrm{d}t' ,
-\end{align}
-%
-with $m_{\text{prop},0}$ the propellant mass at ignition and $m_b = m_{\text{dry}} +
-m_{\text{casing}}$ the burnout mass.
+time-varying term; how it depletes is the propulsion model's own identity
+(\S\ref{model:thrust:depletion}). $m_b = m_{\text{dry}} + m_{\text{casing}}$ is the burnout mass.
 
 \subsubsection{Centre of mass over time}
 \label{model:mass:cm}
@@ -43,43 +33,15 @@ The centre of mass is defined as
     \bm{r}_m(t) = -x_m(t)\,\hat{\bm{e}}_{rx} - y_m\,\hat{\bm{e}}_{ry} - z_m\,\hat{\bm{e}}_{rz} ,
 \end{equation}
 %
-where the main component is the axial station $x_m(t)$ and $y_m, z_m$ are constant radial
-misalignment offsets, carried as manufacturing constants rather than driven by the burn; their
-consequence for stability is deferred to \S\ref{sec:backlog:com-misalignment}.
+with the axial station $x_m(t)$ the only time-varying part -- $y_m, z_m$ are constant radial
+misalignment offsets, carried as manufacturing constants rather than driven by the burn, their
+consequence for stability deferred to \S\ref{sec:backlog:com-misalignment}.
 
-The change of centre of mass over time is caused by the change of mass distribution, and the main
-cause of that is the propellant burn. Only the axial station $x_m(t)$ evolves; $y_m, z_m$ stay
-fixed. We can write this as follows.
-
-The axial station $x_m(t)$ is what every moment arm in the report is measured from -- the
-aerodynamic static margin (\S\ref{model:aerodynamics}) and the thrust moment
-(\S\ref{sec:analysis:dispersions}) among them. Only one part of the assembly changes with time, so
-its history follows from the depletion model (\S\ref{model:thrust:depletion}) and one geometric
-input, where the propellant sits. The two-level mass identity above splits the centre of mass the
-same way: a mass-weighted average of the dry airframe, constant at its own
-station $x_{\text{dry}}$, and the motor, of mass $m_{\text{motor}}(t)$ at its own centre of mass
-$x_{\text{motor}}(t)$,
-%
-\begin{equation}
-    x_m(t) = \frac{m_{\text{dry}}\, x_{\text{dry}} + m_{\text{motor}}(t)\, x_{\text{motor}}(t)}
-                  {m_{\text{dry}} + m_{\text{motor}}(t)} ,
-\end{equation}
-%
-and the motor's own centre of mass is itself a two-part average one level in, the casing constant
-at $x_{\text{casing}}$ and the propellant at its own station $x_p(t)$,
-%
-\begin{equation}
-    x_{\text{motor}}(t) = \frac{m_{\text{casing}}\, x_{\text{casing}} + m_{\text{prop}}(t)\, x_p(t)}
-                               {m_{\text{casing}} + m_{\text{prop}}(t)} .
-\end{equation}
-%
-Nesting the two averages this way is algebraically identical to one flat, three-part average over
-dry airframe, casing and propellant -- the same $x_m(t)$, not a new result.
-
-For the dynamics, the two truly constant parts lump into one: $m_s = m_{\text{dry}} +
-m_{\text{casing}}$, fixed at its own mass-weighted station $x_s$ -- the same lump the inertia
-history below uses, for the same reason (\S\ref{model:mass:inertia}). In that form, with the
-propellant at station $x_p(t)$,
+$x_m(t)$ is the moment arm every static margin (\S\ref{model:aerodynamics}) and thrust moment
+(\S\ref{sec:analysis:dispersions}) in the report is measured from. Lumping the two constant parts
+into one inert mass $m_s = m_{\text{dry}} + m_{\text{casing}}$ at its own station $x_s$ -- the same
+lump \S\ref{model:mass:inertia} uses, for the same reason -- against the propellant at its own
+station $x_p(t)$,
 %
 \begin{equation}
     x_m(t) = \frac{m_s\, x_s + m_{\text{prop}}(t)\, x_p(t)}{m_s + m_{\text{prop}}(t)} ,
@@ -91,9 +53,12 @@ and differentiating, with $m(t) = m_s + m_{\text{prop}}(t)$ and \eqref{eq:mass:p
     \label{eq:mass:com-rate}
     \frac{\mathrm{d}x_m}{\mathrm{d}t}
       = -\,\frac{\dot{m}}{m(t)}\,\big( x_p - x_m(t) \big)
-        \;+\; \frac{m_{\text{prop}}(t)}{m(t)}\, \frac{\mathrm{d}x_p}{\mathrm{d}t} .
+        \;+\; \frac{m_{\text{prop}}(t)}{m(t)}\, \frac{\mathrm{d}x_p}{\mathrm{d}t} ,
+    \qquad
+    \frac{\mathrm{d}\bm{r}_m}{\mathrm{d}t} = -\,\frac{\mathrm{d}x_m}{\mathrm{d}t}\,\hat{\bm{e}}_{rx}
 \end{equation}
 %
+the second following from the first since $y_m, z_m$ are constant.
 \notsim{not coded: no run tracks a centre of mass, a point mass having no moment arm to measure
 from one.}
 
@@ -123,20 +88,17 @@ drift, deferred to \S\ref{sec:backlog:mass-open}.
 \subsubsection{Moment of inertia over time}
 \label{model:mass:inertia}
 
-The full tensor $\bm{I}(t)$ about the instantaneous centre of mass, which the six-degree-of-freedom
-model needs, and its pitch component $I_{yy}(t)$, which is all the pitch-plane model needs. Two
-distinct things change either of them over a burn: the propellant's own inertia falls as its mass
-falls, and the axis the inertia is taken about moves as the centre of mass travels. The two-part
-lumping of \S\ref{model:mass:cm} separates them exactly -- a constant part $m_s$ at $x_s$, a
-depleting part $m_{\text{prop}}(t)$ at $x_p$ -- and a second idealisation, rotational symmetry
-about the body axis, independent of the general off-axis $y_m, z_m$ allowed for the centre of mass
-itself, is assumed here to keep the result scalar and diagonal.
+Two things change $\bm{I}(t)$ (the full tensor, for the six-degree-of-freedom model) or its pitch
+component $I_{yy}(t)$ (all the pitch-plane model needs) over a burn: the propellant's own inertia
+falling as its mass falls, and the axis it is taken about moving as the centre of mass travels.
+The same two-part lump as \S\ref{model:mass:cm} -- $m_s$ at $x_s$, $m_{\text{prop}}(t)$ at $x_p$ --
+separates the two, under a second idealisation, rotational symmetry about the body axis,
+independent of the off-axis $y_m, z_m$ allowed for the centre of mass.
 
-\paragraph{Scalar case ($I_{yy}$).} Each part carries its own inertia about its own centre,
-$I_{yy,s}$ constant and $I_{yy,p}(t)$ supplied by the motor model (\S\ref{model:thrust:grain}), and
-transfers to the vehicle's centre of mass by the parallel-axis theorem. Because both offsets lie on
-the same axis and are related through the definition of the centre of mass, the two transfer terms
-collapse into one reduced-mass term,
+\paragraph{Scalar case ($I_{yy}$).} Each part carries its own inertia about its own centre --
+$I_{yy,s}$ constant, $I_{yy,p}(t)$ from the motor model (\S\ref{model:thrust:grain}) -- and
+transfers to the vehicle's centre of mass by the parallel-axis theorem. Both offsets share the
+same axis, so the two transfer terms collapse into one reduced-mass term,
 %
 \begin{equation}
     \label{eq:mass:inertia-yy}
@@ -145,16 +107,14 @@ collapse into one reduced-mass term,
     \mu(t) = \frac{m_s\, m_{\text{prop}}(t)}{m_s + m_{\text{prop}}(t)} ,
 \end{equation}
 %
-$\mu$ the reduced mass of the two parts. This is the special case the pitch-plane model
-(\S\ref{sec:systems-flight:m2}) runs on, and it contains no $x_m(t)$: the moving axis is accounted
-for without the centre-of-mass history being evaluated first.
+$\mu$ the reduced mass of the two parts. This is what the pitch-plane model
+(\S\ref{sec:systems-flight:m2}) runs on, and it needs no $x_m(t)$ history evaluated first.
 
 \notsim{not coded, and with no consumer: no run integrates a moment equation.}
 
-\paragraph{Tensor case ($\bm{I}$).} The same reduction holds in full vector form, needed by the
-three-axis model (\S\ref{sec:systems-flight:m3}). With $\bm{d} = \bm{r}_p - \bm{r}_s$ the offset
-between the two parts' positions, the centre-of-mass definition fixes each part's own offset from
-the vehicle's centre of mass as
+\paragraph{Tensor case ($\bm{I}$).} The same reduction holds in vector form, needed by the
+three-axis model (\S\ref{sec:systems-flight:m3}). With $\bm{d} = \bm{r}_p - \bm{r}_s$, the
+centre-of-mass definition fixes each part's offset from the vehicle's centre of mass as
 %
 \begin{equation}
     \bm{d}_s = -\,\frac{m_{\text{prop}}(t)}{m(t)}\, \bm{d} ,
@@ -162,8 +122,7 @@ the vehicle's centre of mass as
     \bm{d}_p = \frac{m_s}{m(t)}\, \bm{d} ,
 \end{equation}
 %
-and substituting into the two-part parallel-axis sum collapses both transfer terms the same way,
-since each carries the same $\lVert \bm{d} \rVert^2 \bm{1} - \bm{d}\bm{d}^{\!\top}$:
+and substituting into the two-part parallel-axis sum collapses both transfer terms the same way:
 %
 \begin{equation}
     \label{eq:mass:inertia-tensor}
@@ -171,18 +130,17 @@ since each carries the same $\lVert \bm{d} \rVert^2 \bm{1} - \bm{d}\bm{d}^{\!\to
               + \mu(t) \left( \lVert \bm{d} \rVert^2 \bm{1} - \bm{d}\bm{d}^{\!\top} \right) .
 \end{equation}
 %
-Under rotational symmetry, $\bm{d} = -(x_p - x_s)\,\hat{\bm{e}}_{rx}$
+Under rotational symmetry $\bm{d} = -(x_p - x_s)\,\hat{\bm{e}}_{rx}$
 (\S\ref{sec:appendix:conventions}), so the transfer tensor is diagonal: $(x_p - x_s)^2$ in the two
-transverse entries, zero in the axial one, giving the scalar $I_{yy}(t)$ above and, for the same
-reason, $I_{xx}(t) = I_{xx,s} + I_{xx,p}(t)$ exactly -- the roll inertia gets no transfer term at
-all. The propellant's own $\bm{I}_p(t)$ in every form above is supplied by the motor, not by this
-section (\S\ref{model:thrust:grain}).
+transverse entries, zero in the axial one -- giving the scalar $I_{yy}(t)$ above and, for the same
+reason, $I_{xx}(t) = I_{xx,s} + I_{xx,p}(t)$ exactly, with no transfer term for roll. $\bm{I}_p(t)$
+itself is supplied by the motor (\S\ref{model:thrust:grain}).
 
 \notsim{not coded, and with no consumer: no run integrates a moment equation.}
 
-The two causes do not in general oppose each other; the inertia history's monotonicity and its
-sensitivity to each input are analysed in \S\ref{sec:analysis:inertia}, where the pitch natural
-frequency that consumes $I_{yy}$ is the reason the question is asked at all.
+The two causes need not oppose each other; their combined sensitivity is analysed in
+\S\ref{sec:analysis:inertia}, which is why $I_{yy}(t)$'s history matters for the pitch natural
+frequency it feeds.
 
 \nomenclature[B]{$m_{\text{dry}}$}{Dry vehicle mass: airframe, structure, recovery system, payload
 and avionics, constant (kg)}
@@ -197,12 +155,6 @@ full body-frame position vector including the constant radial misalignment $y_m,
 related by the definition in \S\ref{model:mass:cm}}
 \nomenclature[A]{$y_m$, $z_m$}{Constant radial misalignment of the centre of mass from the body
 axis (m); not driven by the burn (\S\ref{model:mass:cm})}
-\nomenclature[A]{$x_{\text{dry}}$}{Station of the dry airframe's own centre of mass, aft of the
-nosecone tip (m); constant}
-\nomenclature[A]{$x_{\text{casing}}$}{Station of the motor casing's own centre of mass, aft of the
-nosecone tip (m); constant}
-\nomenclature[A]{$x_{\text{motor}}$}{Station of the motor's own centre of mass (m): the two-part
-average of the casing and the propellant, nested inside $x_m(t)$ (\S\ref{model:mass:cm})}
 \nomenclature[B]{$m_0$, $m_b$}{Ignition and burnout mass (kg); $m_b = m_{\text{dry}} +
 m_{\text{casing}}$}
 \nomenclature[B]{$m_s$}{Inert mass, the two constant parts lumped,
