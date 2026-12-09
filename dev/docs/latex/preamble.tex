@@ -2,12 +2,14 @@
 % reference, D:/Projects - Ongoing/rocket-physics), kept in their own file here rather than
 % inline in main.tex so the macro set stays a self-contained, reusable unit.
 %
-% \simtodo{...}  implemented in the paper, not yet in the simulator (dark red, "sim:")
-% \restodo{...}  needs research first (orange, "research:")
-% \notsim{...}   implementation status of the submodel just headed (grey, "not simulated:")
-% \figtodo{...}  a planned figure: a framed teal box stating type, content and source
-% \comptodo{...} a planned model comparison: a framed box naming the quantities compared
-% \ai{...} / aitext  AI-authored text rendered in blue, turned black once the author reviews it
+% \simtodo{...}       implemented in the paper, not yet in the simulator (dark red, "sim:")
+% \restodo{...}       needs research first (orange, "research:")
+% \notsim{...}        implementation status of the submodel just headed (grey, "not simulated:")
+% \reservedfamily{...} whole models/<family>.tex page has no code package at all, by design
+%                      (grey, "reserved, no code package:") -- see its own comment below
+% \figtodo{...}       a planned figure: a framed teal box stating type, content and source
+% \comptodo{...}      a planned model comparison: a framed box naming the quantities compared
+% \ai{...} / aitext   AI-authored text rendered in blue, turned black once the author reviews it
 
 \usepackage{xcolor}
 
@@ -40,6 +42,17 @@
 % differently.
 \definecolor{notsimcolor}{RGB}{90,90,90}
 \newcommand{\notsim}[1]{\textcolor{notsimcolor}{(\textbf{not simulated}: #1)}}
+
+% \reservedfamily{...} -- the family-level counterpart to \notsim, one level up: \notsim states
+% that a submodel or equation is not coded; \reservedfamily states that an entire
+% dev/docs/latex/models/<family>.tex page has no models/<family>/ code package at all, and none is
+% expected. It exempts that file from tools/check_model_docs.py's assertion 3 (§8.4, doc <-> code
+% existence check), which otherwise demands a matching directory for every models/*.tex page --
+% see check_model_docs.py's own comment on `reserved_families_in_docs`. Same grey as \notsim and
+% for the same reason (a fact, not a todo); its own command because the two mark different things
+% (a submodel's equations vs. a whole family's code package) and the checker needs a marker it can
+% grep for without having to parse \notsim's prose to tell "this equation" from "this family" apart.
+\newcommand{\reservedfamily}[1]{\textcolor{notsimcolor}{(\textbf{reserved, no code package}: #1)}}
 
 \newcommand{\figtodo}[1]{%
     \par\medskip\noindent
