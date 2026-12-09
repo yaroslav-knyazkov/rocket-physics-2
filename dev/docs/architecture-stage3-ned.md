@@ -585,3 +585,81 @@ section is a closing summary; §5-§7 above carry the full reasoning and are lef
 No new blocker was found while reading the supplied CSV — its shape (per-second telemetry, not
 the classic fixed-width sounding page) is noted above as a real difference from what the name
 "Wyoming sounding" might otherwise suggest, but it does not block the adapter task as scoped.
+
+---
+
+## 8. Classification of every remaining `\notsim` item (fresh pass, post RP-NED-01..06)
+
+Re-read `gravity.tex`, `mass.tex`, `thrust.tex`, `aerodynamics.tex`, `atmosphere.tex` directly
+against their current text (not from memory) and classified every `\notsim` marker. Correction
+to this ticket's own earlier framing: `\notsim` means "not yet coded," a backlog fact
+(`preamble.tex` line 25: "`\notsim` states a *fact* about the simulator as it stands... nothing
+is owed by it" — it is the *implementation-status* marker, not a *todo*; `\restodo`/`\simtodo`
+are the todos). It is **not** a "permanently out of scope" marker, and §§1-7 above should not be
+read as having claimed otherwise anywhere they cited one. The project's actual scope gate is the
+standing D7 decision (M1 point-mass only; 2D/3D/attitude-dependent physics deferred until asked)
+plus genuine non-DOF blockers (missing data, no consumer) — which is exactly the a/b/c split
+below.
+
+### Excluded from the a/b/c triage (not "not-yet-coded" items)
+
+Six markers found during this pass are **stale or otherwise don't describe a backlog item** —
+listed here for completeness, not touched by this ticket (out of the scope the coordinator set
+for Fix 1/Fix 2 this round):
+
+| File | Item | Why excluded |
+|---|---|---|
+| `gravity.tex:116` | Numerical field | Explicitly **declined**, not deferred — "no adapter is expected." Not a backlog item at all. |
+| `mass.tex:10` | Mass over time (two-level identity) | Already coded; the marker describes a *fidelity* simplification ("collapsed... at the outer level only"), not missing code. |
+| `aerodynamics.tex:4` | Section-level umbrella | Partially stale: "nothing in this section is coded" is false (`linearized.py`/`tabulated.py`/`barrowman.py` exist); "the atmosphere... models it would consume are read by no run" is still true. Same staleness class QA flagged as out-of-scope for RP-NED-06 (citation-only ticket). |
+| `aerodynamics.tex:117` | Linearized coefficients heading | Stale — `linearized.py` exists, tested. QA's own RP-NED-06 note flags this as pre-existing, not introduced by this stage, future documentation pass. |
+| `aerodynamics.tex:147` | Barrowman/geometric heading | Stale — `barrowman.py` exists, tested. Same QA note as above. |
+| `atmosphere.tex:112` | Humidity thermo closure | Partially stale: the virtual-temperature *correction itself* is now coded (`wyoming_sounding.py` applies it); the *general* p/ρ/T closure-without-humidity reasoning this marker gives is still accurate for the Constant/ISA tiers specifically. Mixed state, not a clean "not coded." |
+| `atmosphere.tex:~170` | Speed of sound | Stale — `isa.py` computes `speed_of_sound` now (`AtmosphereState.speed_of_sound`). |
+
+**Not flagged by QA, noticed during this pass, also not fixed (out of this round's scope):**
+`mass.tex`'s CoM-vector equation (`model:mass:cm`, `r_m(t)`/`x_m(t)`) carries **no `\notsim`
+marker at all** — per the macro's own silence rule ("a submodel with no `\notsim` under its
+heading is implemented and exercised by a run"), that reads as a claim it is built and used.
+No code computes `r_m(t)`/`x_m(t)` anywhere (`LinearBurnMass` returns only `flow_rate(t)`). This
+looks like a *missing* marker rather than a *stale* one — a different defect class from
+everything else in this report — flagged for awareness, not corrected here (outside "classify
+existing markers," the scope the coordinator set for this pass).
+
+### The a/b/c table
+
+| File:line | Item | Current `\notsim` text (verbatim) | Category | Reasoning |
+|---|---|---|---|---|
+| `gravity.tex:29` | Radial (inverse-square) magnitude | "derived here, not coded -- constant magnitude above is the only entry the simulator has." | **(c)** | Needs Earth-centred radial position `r = R_E + h`; M1's point layout carries no Earth-relative position at all (no lat/lon/ECEF anywhere in `point_state()`, confirmed architecture-stage2 §19). A frame-representation gap, not a DOF gap. |
+| `gravity.tex:45` | Oblateness (J2) magnitude | "derived here, not coded, and behind the radial entry it refines." | **(c)** | Same blocker as above — refines the radial entry, inherits its position-representation gap. |
+| `gravity.tex:75` | Radial direction | "not coded, and not usable alone: it pairs with the radial magnitude, also not coded." | **(c)** | Same blocker — pairs with the radial magnitude above. |
+| `gravity.tex:87` | Ellipsoidal (geodetic vertical) direction | "derived here, not coded." | **(c)** | Needs geodetic lat/lon, same class of position-representation gap. |
+| `mass.tex:83` | Scalar inertia `I_yy(t)` | "not coded, and with no consumer: no run integrates a moment equation." | **(a)** | Explicit by its own text — needs M2's pitch moment equation. |
+| `mass.tex:109` | Tensor inertia `I(t)` | "not coded, and with no consumer: no run integrates a moment equation." | **(a)** | Same, for M3's full moment equation. |
+| `thrust.tex:38` | Ambient-pressure correction | "not coded: the curve is used at the pressure it was measured at, and no simulated run reads an air state at all." | **(b)** | Stated reason now false — ISA/Wyoming adapters supply `ambient_pressure`. `ThrustModel.thrust(t, ambient_pressure)` **already has this parameter** — no protocol change needed. Self-contained new adapter (e.g. `thrust/pressure_corrected.py`, formula `T(p_a)=T_meas(p_{a,0})+A_e(p_{a,0}-p_a)`) + wiring `simulations/flight.py` to pass a real `ambient_pressure` (currently nothing does). |
+| `thrust.tex:53` | Thrust-curve-coupled depletion | "...the constant-flow-rate model below is coded and runs every flight, the thrust-curve-coupled one is not." | **(b)** | Pure function of `t`/`T(t)` — no DOF needed. **Needs a protocol change**: `MassModel.flow_rate(t)` would have to become `flow_rate(t, thrust)` (ṁ=T(t)/(g0·Isp) depends on `T(t)`, not `t` alone) — note this explicitly for whoever picks it up, same shape as the `AtmosphereState` extension earlier. Also needs a real tabulated-thrust-curve `ThrustModel` (not yet built; `ConstantThrust` is constant-only). |
+| `thrust.tex:129` | Propellant's own inertia (grain) | "not coded: no run has an inertia to assemble this into." | **(a)** | Chained directly to `mass.tex`'s two (a) items above. |
+| `thrust.tex:170` | Thrust direction (gimbal) | "not coded: the one dynamics model in the simulator is the point mass, which carries no attitude for a gimbal angle to act on." | **(a)** | Explicit by its own text. |
+| `thrust.tex:187` | Thrust vector noise | "not coded: no run samples a direction-noise process..." | **(a)** | Perturbs the direction from the item above — same gate. |
+| `thrust.tex:228` | Multiple motors | "...a multi-motor moment is not expressible in the point-mass model at all -- a point mass cannot feel a moment." | **(a)** | Explicit by its own text. |
+| `aerodynamics.tex:137` | Zero-drag hard-wiring in the RHS | "not coded: today's run is this case's own further degenerate case, $C_X = 0$ too, hard-wired into the right-hand side..." | **(b)** | M1's own zero-AoA invariant makes `LinearizedAero`'s constant-`C_X0` branch directly usable as-is. Self-contained, **no protocol change** (`FlowState`/`AeroCoefficients`/`AtmosphereModel` already fit) — wire `dynamics/forces.py::drag_force` + `LinearizedAero.coefficients(FlowState(mach=..., angle_of_attack=0))` into `rhs_point.py`'s drag callable, fed by atmosphere density, replacing `simulations/flight.py`'s hard-coded `drag=lambda t, v: 0.0`. |
+| `aerodynamics.tex:170` | Coefficients from CFD | "neither coded nor derived, and blocked on data rather than on work." | **(c)** | By its own text — blocked on an actual CFD run or wind-tunnel measurement, not on code; `tabulated.py`'s interpolation engine already exists and works for whatever table is supplied. |
+| `aerodynamics.tex:227` | Damping coefficients | "not coded, and with no place to enter until a moment equation runs." | **(a)** | Explicit by its own text — M2 moment equation. |
+| `atmosphere.tex:97` | Projected data (GFS/HRRR) | "neither coded nor derived -- no forecast product chosen yet..." | **(c)** | Per the earlier decision (§6.3/6.4/§"Decisions" item 3): blocked on a real launch date/forecast product the user has not supplied — explicitly deferred, not a code-difficulty question. |
+| `atmosphere.tex:190` | Viscosity | "derived here, not coded, and with no consumer anywhere in the report either." | **(c)** | Per the earlier §6.2 non-decision: no current or planned Reynolds-dependent coefficient model. Blocked on demand, not on code. |
+| `atmosphere.tex:239` | Wind, nonzero constant | "the zero case is coded, a nonzero constant is not, and neither is read by any run: the point-mass model has no incidence for a wind to disturb." | **(a)** | M1 has zero angle-of-attack *by construction* — wind has no physical consumer until a model with real incidence exists (M2+ pitch-plane aero). Trivial to code, pointless to wire before then. |
+| `atmosphere.tex:243` | Wind, analytical (power-law) | "derived here, not coded." | **(a)** | Same consumer-gating as the line above. |
+| `atmosphere.tex:289` | Wind, real data | "neither coded nor derived -- no data source chosen yet..." | **(a)** | Same consumer-gating (primary); also has its own data-source blocker (secondary, (c)-flavored) once M2+ exists. |
+| `atmosphere.tex:301` | Wind, vector field | "neither coded nor derived, and not yet established as worth either..." | **(a)** | Same consumer-gating (primary); also an open "is this even worth it" question (secondary). |
+
+**Tally: (a) 11, (b) 3, (c) 7** — of 28 non-excluded markers (31 total `\notsim` occurrences
+across the 5 files, minus the 3 atmosphere ones Fix 2 already resolved to "coded but
+run-unexercised," which are no longer "not-coded" items at all).
+
+**For the developer, concretely — the 3 (b) items, in order of how self-contained they are:**
+1. **Aerodynamics zero-drag wiring** (`aerodynamics.tex:137`) — no protocol change, pure wiring.
+2. **Thrust ambient-pressure correction** (`thrust.tex:38`) — no protocol change, new adapter +
+   wiring a real `ambient_pressure` through `simulations/flight.py`.
+3. **Thrust-curve-coupled depletion** (`thrust.tex:53`) — needs a `MassModel.flow_rate` signature
+   change (`t` → `t, thrust`) plus a new tabulated-thrust-curve `ThrustModel`; the most involved
+   of the three.
