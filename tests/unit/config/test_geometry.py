@@ -383,27 +383,81 @@ def test_a_vehicle_geometry_may_include_a_launch_lug() -> None:
     assert geometry.launch_lug.count == 2
 
 
-# -- rule 7: shape_parameter in [0, 1] (generic placeholder) -------------------------------------
+# -- rule 7: per-shape shape_parameter ranges (RP-018 -- replaces RP-017's generic [0, 1]) -------
+#
+# conical/ellipsoid ignore the parameter entirely (shapes.py) and are pinned to exactly 0.0
+# rather than left unconstrained (RP-018's documented choice -- a caller cannot pass a parameter
+# that would silently do nothing while looking meaningful). ogive/power/parabolic/haack keep the
+# [0, 1] range RP-017 used generically, now applied per-shape instead of to every shape alike.
 
 
-def test_a_nose_shape_parameter_within_0_1_validates() -> None:
+def test_a_nose_shape_parameter_within_0_1_validates_for_ogive() -> None:
     data = _geometry_a()
     data["nose"] = {**data["nose"], "shape": "ogive", "shape_parameter": 0.5}
     VehicleGeometry.validate(data)
 
 
-def test_a_nose_shape_parameter_above_1_is_rejected() -> None:
+def test_a_nose_shape_parameter_above_1_is_rejected_for_ogive() -> None:
     data = _geometry_a()
-    data["nose"] = {**data["nose"], "shape_parameter": 1.5}
+    data["nose"] = {**data["nose"], "shape": "ogive", "shape_parameter": 1.5}
     with pytest.raises(ConfigError):
         VehicleGeometry.validate(data)
 
 
-def test_a_transition_shape_parameter_below_0_is_rejected() -> None:
+def test_a_transition_shape_parameter_below_0_is_rejected_for_the_default_conical_shape() -> None:
     data = _geometry_b()
     data["mid_transition"] = {**data["mid_transition"], "shape_parameter": -0.1}
     with pytest.raises(ConfigError):
         VehicleGeometry.validate(data)
+
+
+@pytest.mark.parametrize("shape", ["power", "parabolic", "haack"])
+def test_a_nose_shape_parameter_within_0_1_validates_for_power_parabolic_haack(
+    shape: str,
+) -> None:
+    data = _geometry_a()
+    data["nose"] = {**data["nose"], "shape": shape, "shape_parameter": 0.5}
+    VehicleGeometry.validate(data)
+
+
+@pytest.mark.parametrize("shape", ["power", "parabolic", "haack"])
+def test_a_nose_shape_parameter_above_1_is_rejected_for_power_parabolic_haack(shape: str) -> None:
+    data = _geometry_a()
+    data["nose"] = {**data["nose"], "shape": shape, "shape_parameter": 1.1}
+    with pytest.raises(ConfigError):
+        VehicleGeometry.validate(data)
+
+
+def test_a_conical_nose_accepts_the_default_zero_shape_parameter() -> None:
+    data = _geometry_a()
+    data["nose"] = {**data["nose"], "shape": "conical"}  # shape_parameter defaults to 0.0
+    VehicleGeometry.validate(data)
+
+
+def test_a_conical_nose_rejects_a_nonzero_shape_parameter() -> None:
+    data = _geometry_a()
+    data["nose"] = {**data["nose"], "shape": "conical", "shape_parameter": 0.3}
+    with pytest.raises(ConfigError):
+        VehicleGeometry.validate(data)
+
+
+def test_an_ellipsoid_nose_rejects_a_nonzero_shape_parameter() -> None:
+    data = _geometry_a()
+    data["nose"] = {**data["nose"], "shape": "ellipsoid", "shape_parameter": 0.3}
+    with pytest.raises(ConfigError):
+        VehicleGeometry.validate(data)
+
+
+def test_a_transition_shape_parameter_range_follows_its_own_shape_not_the_generic_placeholder() -> (
+    None
+):
+    data = _geometry_b()
+    data["mid_transition"] = {
+        **data["mid_transition"],
+        "shape": "haack",
+        "shape_parameter": 0.9,
+    }
+    VehicleGeometry.validate(data)
 
 
 # -- component-model field constraints (quick smoke coverage, not exhaustive) --------------------

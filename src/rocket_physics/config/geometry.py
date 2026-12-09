@@ -14,13 +14,20 @@ stage's discovery work.
 
 Scope deliberately narrow for RP-017 — the first, schema-defining ticket of a 17-ticket stage:
 
-- Wetted-area/volume quadrature for the five non-conical nose shapes (ogive, ellipsoid, power,
-  parabolic, haack) is RP-018's job (`models/aerodynamics/openrocket/shapes.py`, not built yet).
-  `wetted_area_body` and `body_radius_at` use a plain right-circular-cone closed form for the
-  nose *regardless of its declared `shape`* — correct for `shape="conical"`, an approximation
-  for the other five until RP-018 lands. Do not "fix" this by adding quadrature here.
-- Per-shape `shape_parameter` ranges (OpenRocket's own `kappa`/`n`/`k`/`C` conventions) are a
-  later ticket's concern (RP-018/RP-022); this ticket validates only the generic `[0, 1]` range.
+- RP-018 built the wetted-area/volume quadrature for the five non-conical nose shapes (ogive,
+  ellipsoid, power, parabolic, haack) in `models/aerodynamics/openrocket/shapes.py` — but
+  `wetted_area_body` and `body_radius_at` below still use a plain right-circular-cone closed form
+  for the nose *regardless of its declared `shape`*, deliberately, not as leftover scope: this
+  module is **L0** (`tools/layers.py`'s `LAYER_OF_MODULE`) and `shapes.py` is **L1**
+  (`models/`) — the downward-only import rule (`tests/test_layering.py`) forbids this module from
+  importing it. Correct for `shape="conical"`, a documented approximation for the other five; a
+  later L1-level consumer (`nose_wave.py`, `normal_force.py`, `buildup.py` — architecture §5.2)
+  reads `nose`'s raw fields and calls `shapes.py` itself instead of trusting these two properties
+  for anything beyond `shape="conical"`. Do not "fix" this by adding quadrature here, or by
+  importing `shapes.py` here — see `dev/docs/rp018-notes.md`.
+- Per-shape `shape_parameter` ranges (OpenRocket's own `kappa`/`n`/`k`/`C` conventions) are
+  `SHAPE_PARAMETER_RANGES` below (RP-018) — a self-contained table, not an import from `shapes.py`
+  (same L0/L1 reasoning as above).
 - There is deliberately no `Transition.kind` field: shoulder vs boattail is *derived* from
   `aft_diameter` vs `fore_diameter`, never declared.
 """
@@ -55,12 +62,32 @@ _STATION_BOUNDARY_ATOL = 1e-9
 # during this stage's discovery work), not to allow rounding.
 REFERENCE_CONSISTENCY_RTOL = 1e-6
 
-# Generic per-shape placeholder (rule 7, RP-017): every shape_parameter is validated against this
-# one [0, 1] range for now (SHAPE_PARAMETER_MIN/MAX below). RP-018/RP-022 will replace this with
-# a per-shape table (OpenRocket's own kappa/n/k/C conventions have different valid ranges) -- do
-# not read more into "[0, 1]" than "a deliberately rough placeholder".
-SHAPE_PARAMETER_MIN = 0.0
-SHAPE_PARAMETER_MAX = 1.0
+# Per-shape shape_parameter range (rule 7; RP-018 replaces RP-017's generic [0, 1] placeholder):
+# `conical` and `ellipsoid` ignore the parameter entirely (models/aerodynamics/openrocket/
+# shapes.py's `_conical_radius_at`/`_ellipsoid_radius_at` both discard it) and are pinned to the
+# single value 0.0 rather than left unconstrained -- RP-018's documented choice, made so a caller
+# cannot pass a parameter that silently does nothing while looking meaningful. `ogive` (kappa),
+# `power` (n), `parabolic` (k) and `haack` (C) keep the [0, 1] range RP-017 used generically,
+# applied per-shape now instead of to every shape alike (`haack`'s `C` can go negative in some
+# literature, but techdoc's LD-Haack/Von Karman case is `C=0` and nothing in techdoc demands
+# negative C, so this stays at RP-017's original [0, 1] bound rather than widening it).
+SHAPE_PARAMETER_RANGES: dict[NoseShape, tuple[float, float]] = {
+    "conical": (0.0, 0.0),
+    "ogive": (0.0, 1.0),
+    "ellipsoid": (0.0, 0.0),
+    "power": (0.0, 1.0),
+    "parabolic": (0.0, 1.0),
+    "haack": (0.0, 1.0),
+}
+
+
+def _validate_shape_parameter(shape: NoseShape, parameter: float) -> None:
+    low, high = SHAPE_PARAMETER_RANGES[shape]
+    if not (low <= parameter <= high):
+        raise ValueError(
+            f"shape_parameter={parameter!r} is out of range for shape={shape!r} "
+            f"(valid range: [{low!r}, {high!r}])"
+        )
 
 
 class NoseCone(ConfigModel):
@@ -74,13 +101,17 @@ class NoseCone(ConfigModel):
     base_diameter: float = pydantic.Field(gt=0.0)
     shape: NoseShape
     # kappa (ogive) / n (power) / k (parabolic) / C (haack); mirrors OpenRocket's own `Shape`
-    # enum + parameter rather than one enum variant per shape+parameter pair.
-    shape_parameter: float = pydantic.Field(
-        default=0.0, ge=SHAPE_PARAMETER_MIN, le=SHAPE_PARAMETER_MAX
-    )
+    # enum + parameter rather than one enum variant per shape+parameter pair. Range depends on
+    # `shape` (SHAPE_PARAMETER_RANGES) -- validated below, not at the field level.
+    shape_parameter: float = 0.0
     # thesis (3.86)'s phi: 0 (default) = smooth tangential joint -> C_D,M=0 = 0, deliberately not
     # a missing default.
     joint_angle_deg: float = 0.0
+
+    @pydantic.model_validator(mode="after")
+    def _check_shape_parameter_range(self) -> NoseCone:
+        _validate_shape_parameter(self.shape, self.shape_parameter)
+        return self
 
 
 class BodyTube(ConfigModel):
@@ -97,9 +128,14 @@ class Transition(ConfigModel):
     fore_diameter: float = pydantic.Field(gt=0.0)
     aft_diameter: float = pydantic.Field(gt=0.0)
     shape: NoseShape = "conical"
-    shape_parameter: float = pydantic.Field(
-        default=0.0, ge=SHAPE_PARAMETER_MIN, le=SHAPE_PARAMETER_MAX
-    )
+    # Range depends on `shape` (SHAPE_PARAMETER_RANGES) -- validated below, not at the field
+    # level; see NoseCone's own `shape_parameter` field for the full rationale.
+    shape_parameter: float = 0.0
+
+    @pydantic.model_validator(mode="after")
+    def _check_shape_parameter_range(self) -> Transition:
+        _validate_shape_parameter(self.shape, self.shape_parameter)
+        return self
 
 
 class FinSet(ConfigModel):
@@ -148,9 +184,10 @@ def _isclose(a: float, b: float) -> bool:
 
 
 def _cone_lateral_area(radius: float, length: float) -> float:
-    """Right-circular-cone lateral surface area -- the closed form this ticket uses for every
-    nose shape (see module docstring: exact for `"conical"`, an approximation elsewhere until
-    RP-018's quadrature lands)."""
+    """Right-circular-cone lateral surface area -- used for every nose shape regardless of its
+    declared `shape` (module docstring: exact for `"conical"`, a documented approximation for
+    the other five, kept deliberately rather than dispatching to `models/aerodynamics/
+    openrocket/shapes.py`'s quadrature -- that module is L1, this one is L0)."""
     return math.pi * radius * math.sqrt(radius**2 + length**2)
 
 
@@ -318,8 +355,9 @@ class VehicleGeometry(ConfigModel):
     @property
     def wetted_area_body(self) -> float:
         """Sum over body components. Nose: right-circular-cone closed form (module docstring --
-        exact for `shape="conical"`, RP-018 generalizes the other five shapes). Tubes:
-        `pi*d*L`. Transitions: frustum lateral surface."""
+        exact for `shape="conical"`, a documented approximation otherwise; see
+        `models/aerodynamics/openrocket/shapes.py` for the exact quadrature, not reachable from
+        here by design). Tubes: `pi*d*L`. Transitions: frustum lateral surface."""
         total = _cone_lateral_area(self.nose.base_diameter / 2, self.nose.length)
         total += _tube_lateral_area(self.forward_tube.diameter, self.forward_tube.length)
         if self.mid_transition is not None:
@@ -376,8 +414,9 @@ class VehicleGeometry(ConfigModel):
     def body_radius_at(self, x: float) -> float:
         """Body radius at axial station `x` (metres aft of the nose tip), piecewise over the
         component stack. Linear interpolation inside a transition; the nose uses a simple
-        conical linear taper in this ticket (RP-018 generalizes to the other 5 nose shapes --
-        see module docstring)."""
+        conical linear taper regardless of its declared `shape` -- a documented approximation
+        for non-conical shapes, kept here by design (see module docstring and
+        `models/aerodynamics/openrocket/shapes.py` for the exact radius profile)."""
         position = 0.0
         for component in self.body_components:
             end = position + component.length
