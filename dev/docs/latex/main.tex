@@ -87,16 +87,22 @@
 % \label{sec:systems} lives here, next to the \section{} it names, rather than inside
 % systems/flight.tex -- that file used to repeat \section{Systems} itself, producing two
 % identical headings. Order: the general EOM assembly first (atmospheric flight), then the systems
-% that constrain or follow it (rail, parachute), then space flight last -- the one phase outside
-% the atmosphere, and a placeholder rather than a derivation.
+% that constrain or follow it (rail, parachute).
 %
 % systems/control.tex is gone (user decision 2026-12-02): the Control subsection and its
 % \label{sec:systems-control} were removed together with the file, and the one cross-reference to
 % that label (in models/thrust.tex, on the gimbal moment) was reworded to stand without it.
+%
+% systems/space_flight.tex is gone too (user decision 2026-12-08): the subsection was
+% reservation-only content -- a \notsim{} and a \restodo{}, no derivation and no equations -- so it
+% belongs in the backlog rather than in a live section. It now sits as
+% \label{sec:backlog:space-flight} next to the space-flight disturbances already reserved there,
+% and the one cross-reference to its old \label{sec:systems-space-flight} (in appendix/
+% conventions.tex, on the Earth-centered frame) was repointed to the backlog label.
 \input{systems/flight.tex}
+\input{systems/noninertial.tex}
 \input{systems/rail.tex}
 \input{systems/parachute.tex}
-\input{systems/space_flight.tex}
 
 \newpage
 \section{Models}
@@ -107,11 +113,11 @@
 % \subsubsection inside models/atmosphere.tex, which still carries \label{model:wind}.
 % models/wind.tex itself survives on disk as a comment-only stub (see the file) because
 % tools/check_model_docs.py assertion 3 globs models/*.tex against src/rocket_physics/models/*/.
-\input{models/gravity.tex}
-\input{models/mass.tex}
-\input{models/thrust.tex}
-\input{models/aerodynamics.tex}
-\input{models/atmosphere.tex}
+\input{models/gravity.tex} \newpage
+\input{models/mass.tex} \newpage
+\input{models/thrust.tex} \newpage
+\input{models/aerodynamics.tex} \newpage
+\input{models/atmosphere.tex} \newpage
 % models/actuation.tex and models/sensors.tex are deliberately not \input here: pending a
 % placement decision (under \section{Systems}'s Control subsection, or elsewhere). Their files
 % and content are untouched on disk.

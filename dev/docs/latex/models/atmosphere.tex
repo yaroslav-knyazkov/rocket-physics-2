@@ -27,14 +27,14 @@ Which altitude band each data-source entry below is indistinguishable from the n
 \subsubsection{Data-source models}
 
 \paragraph{Constant.}
-\notsim{coded, and the only entry in this family that is, but exercised by no run: the point-mass
-model takes drag as identically zero, so nothing in a simulated flight reads an air state
+\notsim{coded, and the only entry in this family that is -- but exercised by no run: the
+point-mass model zeroes drag, so no simulated flight reads an air state
 (\S\ref{model:aerodynamics}).}
 Fixed values everywhere,
 %
-\begin{equation*}
+\begin{equation}
     \rho(h) = \rho_0, \qquad p_{\text{a}}(h) = p_0, \qquad T_{\text{a}}(h) = T_0 ,
-\end{equation*}
+\end{equation}
 %
 with no altitude dependence at all. The cheapest model available and the one in use today. It earns
 its place in two situations only -- a run deliberately constructed to isolate some other effect,
@@ -49,13 +49,13 @@ piecewise-linear in altitude through a per-layer lapse rate, and pressure and de
 (\S\ref{model:atmosphere:thermo}) rather than being specified independently. In the troposphere,
 the one layer that contains an entire sounding-rocket ascent,
 %
-\begin{equation*}
+\begin{equation}
     T_{\text{a}}(h) = T_0 + L\,h,
     \qquad
     p_{\text{a}}(h) = p_0 \left( \frac{T_{\text{a}}(h)}{T_0} \right)^{\!-g_0 / (L R)},
     \qquad
     \rho(h) = \frac{p_{\text{a}}(h)}{R\,T_{\text{a}}(h)} ,
-\end{equation*}
+\end{equation}
 %
 with $L$ the lapse rate -- negative, temperature falling with height, and $L = -6.5$ K/km in the
 troposphere, the one layer this entire sounding-rocket ascent stays within -- $R$ the specific gas
@@ -105,11 +105,11 @@ simulated run ever has to close the set.}
 The three thermodynamic quantities are not independent. Hydrostatic equilibrium and the ideal gas
 law,
 %
-\begin{equation*}
+\begin{equation}
     \frac{\mathrm{d}p_{\text{a}}}{\mathrm{d}h} = -\,\rho(h)\, g(h),
     \qquad
     p_{\text{a}} = \rho\,R\,T_{\text{a}} ,
-\end{equation*}
+\end{equation}
 %
 turn a temperature profile into a pressure and a density profile, which is what lets the ISA tier
 be a temperature model and nothing more. That derivation applies to the ISA tier and should not be
@@ -125,11 +125,11 @@ air at the same pressure and temperature, and the standard way to carry that wit
 gas constant is the virtual temperature -- the temperature at which dry air would have the density
 the moist air actually has:
 %
-\begin{equation*}
+\begin{equation}
     T_v = T_{\text{a}}\,(1 + 0.608\,w),
     \qquad
     \rho = \frac{p_{\text{a}}}{R\,T_v} ,
-\end{equation*}
+\end{equation}
 %
 with $w$ the water-vapour mixing ratio. The effect is at the percent level in density and therefore
 in dynamic pressure: worth having once a data source carries humidity at all, a secondary
@@ -143,9 +143,9 @@ $R_v = 461.49798$ J/(kg\,K) (\S\ref{sec:appendix:constants:humidity-viscosity});
 states the same ratio rounded to $0.61$, one relation at two precisions rather than a discrepancy
 to resolve. The exact partial-pressure form,
 %
-\begin{equation*}
+\begin{equation}
     \rho = \frac{p_{\text{a}} - e}{R_d\,T_{\text{a}}} + \frac{e}{R_v\,T_{\text{a}}} ,
-\end{equation*}
+\end{equation}
 %
 is Dalton's law applied to the dry-air and water-vapour partial densities, with $e =
 \frac{w}{w+\varepsilon} p_{\text{a}}$ the vapour partial pressure and $\varepsilon = M_w/M_d$ the
@@ -162,11 +162,11 @@ being no aerodynamics in it at all (\S\ref{model:aerodynamics}).}
 
 The speed of sound in dry air, and the Mach number it defines:
 %
-\begin{equation*}
+\begin{equation}
     a = \sqrt{\gamma\,R\,T_{\text{a}}},
     \qquad
     \mathit{Ma} = \frac{\lVert \bm{v}_{\text{rel}} \rVert}{a} ,
-\end{equation*}
+\end{equation}
 %
 with $\gamma$ the ratio of specific heats for air. Temperature alone sets it -- not pressure, not
 density -- so every data-source tier above supplies it the moment it supplies $T_{\text{a}}$. That
@@ -182,11 +182,11 @@ paragraph after the formula.}
 
 Dynamic viscosity as a function of temperature, by Sutherland's law,
 %
-\begin{equation*}
+\begin{equation}
     \mu(T_{\text{a}}) = \mu_{\text{ref}}
         \left( \frac{T_{\text{a}}}{T_{\text{ref}}} \right)^{\!3/2}
         \frac{T_{\text{ref}} + S}{T_{\text{a}} + S} ,
-\end{equation*}
+\end{equation}
 %
 with $S$ the Sutherland constant for air. Its only purpose is to feed a Reynolds number,
 $\mathit{Re} = \rho \lVert \bm{v}_{\text{rel}} \rVert\, l / \mu$ for some reference length $l$.
@@ -220,9 +220,9 @@ offset, and why it has no effect at all on the zero-lift point-mass model
 
 \paragraph{Constant.} One wind vector everywhere,
 %
-\begin{equation*}
+\begin{equation}
     \bm{v}_{\text{wind}}(\bm{r}, t) = \bm{v}_{\text{wind},0} ,
-\end{equation*}
+\end{equation}
 %
 independent of position and of time. Zero wind, $\bm{v}_{\text{wind},0} = \bm{0}$, is this tier's
 trivial case.
@@ -234,11 +234,11 @@ point-mass model has no incidence for a wind to disturb.}
 Any closed-form profile in altitude, the tier being defined by that
 rather than by one particular form. The power-law boundary-layer profile is the standard choice,
 %
-\begin{equation*}
+\begin{equation}
     \lVert \bm{v}_{\text{wind}}(h) \rVert
       = \lVert \bm{v}_{\text{wind}}(h_{\text{ref}}) \rVert
         \left( \frac{h}{h_{\text{ref}}} \right)^{\!1/n} ,
-\end{equation*}
+\end{equation}
 %
 wind speed growing with height above the surface roughness from a reference measurement at
 $h_{\text{ref}}$. Direction is taken constant with height, which is what separates this tier from

@@ -1,6 +1,9 @@
 """`dynamics/rhs_point.py` -- L2: M1, the zero-lift gravity turn (§5.4.1). **THE ONLY DYNAMICS
 MODEL IN SCOPE** (RP-008).
 
+Implements: eq:flight:newton
+Implements: eq:flight:m1
+
 Thrust and drag act *exactly* along the velocity vector, so the angle of attack is identically
 zero and the vehicle's orientation *is* its velocity direction. Attitude is therefore present
 but **kinematically derived -- there is no rotational equation and no torque anywhere in this
