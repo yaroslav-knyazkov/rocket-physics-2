@@ -1,0 +1,72 @@
+\documentclass[10pt]{extarticle}
+
+% ---------- Packages ----------
+\usepackage{fancyhdr}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{amsmath, amsfonts, bm}
+\usepackage{subcaption}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{nomencl}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage[export]{adjustbox}
+\usepackage[utf8]{inputenc}
+\usepackage{parskip}
+
+\usetikzlibrary{shapes.geometric}
+\usetikzlibrary{arrows.meta, arrows}
+
+% ---------- Page setup ----------
+\geometry{
+    a4paper,
+    total={170mm,257mm},
+    left=20mm,
+    top=20mm
+}
+
+% ---------- Headers and footers ----------
+\pagestyle{fancy}
+\pagenumbering{arabic}
+
+\fancyhead[L]{Rocket Physics -- v2}
+\fancyfoot[C]{}
+\fancyfoot[R]{\thepage}
+
+% ---------- Hyperlinks ----------
+\hypersetup{
+    colorlinks=true,
+    linkcolor={blue!50!black},
+    citecolor={blue!50!black},
+    urlcolor={blue!80!black}
+}
+
+% ---------- Equation numbering ----------
+\numberwithin{equation}{subsection}
+
+% ---------- Contents depth ----------
+\setcounter{tocdepth}{3}
+
+% ---------- Nomenclature ----------
+% \nomenclature{symbol}{description} calls go next to each symbol's definition in the files
+% under sections/; \printnomenclature below collects and prints them. Needs the extra makeindex
+% pass that the Makefile (and .latexmkrc, for a plain `latexmk` invocation) wires up -- see there.
+\makenomenclature
+
+\begin{document}
+
+\tableofcontents
+
+\newpage
+\printnomenclature
+
+% ---------- Section scaffold ----------
+% One \input per sections/<file>.tex, added here as content is written. Images referenced from
+% those files live under images/. Left empty on purpose -- everything past the table of contents
+% and the nomenclature list is for the user to fill in.
+%
+% \input{sections/....tex}
+
+\end{document}
