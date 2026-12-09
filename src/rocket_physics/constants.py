@@ -16,3 +16,28 @@ from __future__ import annotations
 # Docs: dev/docs/latex/appendix/constants.tex
 # Exact by definition (3rd CGPM, 1901; ISO 80000-3) — not a measured/rounded value.
 STANDARD_GRAVITY_M_S2: float = 9.80665
+
+# Docs: dev/docs/latex/appendix/constants.tex (§sec:appendix:constants:atmosphere, line 74)
+# ISO 2533:1975 Table 1 / USSA-1976 — sea-level standard temperature (K).
+ISA_SEA_LEVEL_TEMPERATURE_K: float = 288.15
+
+# Docs: dev/docs/latex/appendix/constants.tex (§sec:appendix:constants:atmosphere, line 75)
+# ISO 2533:1975 Table 1 / USSA-1976 — sea-level standard pressure (Pa).
+ISA_SEA_LEVEL_PRESSURE_PA: float = 1.013250e5
+
+# Docs: dev/docs/latex/appendix/constants.tex (§sec:appendix:constants:atmosphere, line 77)
+# ISO 2533:1975 Table 1 — specific gas constant for dry air (J/(kg*K)), R_d, NOT the universal
+# gas constant and NOT R_v (water vapour's own specific gas constant, a different value).
+# Given to the standard's own eight significant figures rather than the common "287.05" rounding.
+ISA_DRY_AIR_GAS_CONSTANT_J_KG_K: float = 287.05287
+
+# Docs: dev/docs/latex/appendix/constants.tex (§sec:appendix:constants:atmosphere, layer table,
+# line 98: layer 0, H_b = 0 m, L_b = -6.5 K/km). Negative: temperature falls with height. This is
+# layer 0's (troposphere's) lapse rate only — the layer table carries six more for later layers,
+# none of which this constant represents.
+ISA_TROPOSPHERE_LAPSE_RATE_K_M: float = -0.0065
+
+# Docs: dev/docs/latex/appendix/constants.tex (§sec:appendix:constants:atmosphere, line 78)
+# Specific heat ratio (gamma) for air, dimensionless — Toronto Aerological Commission, 1948.
+# Used by the speed-of-sound relation a = sqrt(gamma * R * T_a) (atmosphere.tex, Speed of sound).
+ISA_SPECIFIC_HEAT_RATIO: float = 1.40

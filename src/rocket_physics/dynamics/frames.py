@@ -1,4 +1,4 @@
-"""`dynamics/frames.py` -- L2: ENU / body / rail frame definitions and transforms (§7).
+"""`dynamics/frames.py` -- L2: NED / body / rail frame definitions and transforms (§7).
 
 M1 (§5.4.1) needs exactly one frame fact: the rail's own orientation gives the vehicle's
 *initial* flight-path angle and heading, because M1's attitude already equals its velocity
@@ -10,7 +10,7 @@ M1). `Site.rail_elevation`/`rail_azimuth` (degrees, `config/site.py`) and M1's o
 and "compass heading" -- so converting between them is a unit conversion, not a model, and that
 is the whole of what this module does for M1.
 
-Body-frame axes and a full rail-to-ENU rotation matrix are M2+ scope (`rhs_planar.py`,
+Body-frame axes and a full rail-to-ground(NED) rotation matrix are M2+ scope (`rhs_planar.py`,
 `rhs_6dof.py` need a real attitude to rotate); not built here.
 """
 

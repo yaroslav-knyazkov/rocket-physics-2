@@ -21,8 +21,14 @@ import pytest
 from rocket_physics.config.scenario import Scenario
 from rocket_physics.dynamics.rhs_planar import make_planar_rhs
 from rocket_physics.errors import ModelError
+from rocket_physics.models.aerodynamics.linearized import LinearizedAero, LinearizedAeroConfig
+from rocket_physics.models.atmosphere.constant import ConstantAtmosphere, ConstantAtmosphereConfig
 from rocket_physics.models.registry import ModelRegistry, register_builtin_adapters
-from rocket_physics.simulations.flight import run_flight, run_flight_from_scenario
+from rocket_physics.simulations.flight import (
+    _aero_drag_from_models,
+    run_flight,
+    run_flight_from_scenario,
+)
 from rocket_physics.types.state import point_state
 
 G = 9.80665
@@ -244,3 +250,59 @@ def test_run_flight_from_scenario_actually_invokes_the_resolved_rhs_factory(
         run_flight_from_scenario(scenario, _builtin_registry(), flight_duration_s=1.0)
 
     assert calls, "make_planar_rhs (the factory resolve_dynamics returned) was never called"
+
+
+# -- `_aero_drag_from_models`: aerodynamics.tex:137's zero-drag-hard-wiring fix -----------------
+
+
+def test_aero_drag_from_models_matches_the_hand_computed_dynamic_pressure_formula() -> None:
+    # D = q_bar * S_ref * C_X0 = 0.5 * rho * V^2 * S_ref * C_X0
+    #   = 0.5 * 1.225 * 50.0**2 * 0.02 * 0.3 = 9.1875 N
+    atmosphere = ConstantAtmosphere(ConstantAtmosphereConfig(density_kg_m3=1.225))
+    aero = LinearizedAero(LinearizedAeroConfig(c_x0=0.3, c_z_alpha=2.0))
+    drag = _aero_drag_from_models(atmosphere, aero, reference_area=0.02, reference_altitude=100.0)
+
+    result = drag(0.0, np.array([50.0]))
+
+    np.testing.assert_allclose(result, [9.1875])
+
+
+def test_aero_drag_from_models_is_zero_at_zero_speed() -> None:
+    atmosphere = ConstantAtmosphere(ConstantAtmosphereConfig(density_kg_m3=1.225))
+    aero = LinearizedAero(LinearizedAeroConfig(c_x0=0.3, c_z_alpha=2.0))
+    drag = _aero_drag_from_models(atmosphere, aero, reference_area=0.02, reference_altitude=100.0)
+
+    result = drag(0.0, np.array([0.0]))
+
+    np.testing.assert_allclose(result, [0.0])
+
+
+def test_aero_drag_from_models_broadcasts_over_an_ensemble_array() -> None:
+    atmosphere = ConstantAtmosphere(ConstantAtmosphereConfig(density_kg_m3=1.225))
+    aero = LinearizedAero(LinearizedAeroConfig(c_x0=0.3, c_z_alpha=2.0))
+    drag = _aero_drag_from_models(atmosphere, aero, reference_area=0.02, reference_altitude=100.0)
+
+    speed = np.array([0.0, 50.0, 100.0])
+    result = drag(0.0, speed)
+
+    expected = 0.5 * 1.225 * speed**2 * 0.02 * 0.3
+    np.testing.assert_allclose(result, expected)
+
+
+def test_run_flight_from_scenario_decelerates_more_with_nonzero_drag_than_without() -> None:
+    """End-to-end confirmation that drag is no longer hard-wired to zero: the demo fixture's own
+    aero params (c_x0=0.3) must slow the vehicle down relative to an otherwise-identical run with
+    c_x0=0.0 -- both runs reuse the existing `demo_rocket.toml` fixture, just one field changed."""
+    data = _load_demo_rocket_data()
+    with_drag = run_flight_from_scenario(
+        _demo_scenario_from(data), _builtin_registry(), d=1, flight_duration_s=3.0
+    )
+
+    data["rocket"]["aero"]["params"]["c_x0"] = 0.0
+    without_drag = run_flight_from_scenario(
+        _demo_scenario_from(data), _builtin_registry(), d=1, flight_duration_s=3.0
+    )
+
+    speed_with_drag = with_drag.trajectory.speed[0, -1]
+    speed_without_drag = without_drag.trajectory.speed[0, -1]
+    assert speed_with_drag < speed_without_drag

@@ -3,7 +3,9 @@ component build-up of `aerodynamics.tex` lines 237-268, nose + fin set only. NOT
 `AeroModel`'s protocol and NOT registered in `models/registry.py` (D3's resolution: this computes
 the two numbers `models/aerodynamics/linearized.py::LinearizedAeroConfig` needs, `c_z_alpha` and
 `x_cp`, from geometry rather than measurement -- it is not itself an adapter). Uses a fixture dict
-local to this file, not `tests/data/demo_rocket.toml` (M1 doesn't consume aero at all).
+local to this file, not `tests/data/demo_rocket.toml` -- this helper feeds `LinearizedAeroConfig`
+construction, not `barrowman_coefficients` itself, which this test exercises directly and does
+not need a full `Rocket`/`Scenario` fixture for.
 """
 
 from __future__ import annotations

@@ -25,8 +25,9 @@ def test_flat_earth_direction_is_independent_of_position() -> None:
 
 
 def test_flat_earth_direction_points_down() -> None:
-    # gravity.tex line 65-69: \hat{g} = -\hat{e}_up -- a unit vector pointing away from "up".
+    # gravity.tex line 65-69: \hat{g} = \hat{e}_gz -- the downward NED ground-frame vertical
+    # (x=North, y=East, z=Down), so the z-component of the unit vector is positive.
     adapter = FlatEarthDirection(FlatEarthDirectionConfig())
     direction = adapter.direction(np.array([0.0, 0.0, 0.0]))
     np.testing.assert_allclose(np.linalg.norm(direction), 1.0)
-    assert direction[-1] < 0.0
+    assert direction[-1] > 0.0

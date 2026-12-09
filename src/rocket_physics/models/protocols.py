@@ -22,11 +22,17 @@ import numpy as np
 
 @dataclass(frozen=True)
 class AtmosphereState:
-    """`density` only, for now (§4.2's own example) — a real ISA/table adapter (RP-006+ later
-    work) may carry more (pressure, temperature); this is the minimal shape every adapter must
-    be able to fill."""
+    """`density` is the minimal shape every adapter must be able to fill (§4.2's own example).
+    `ambient_pressure`/`ambient_temperature`/`speed_of_sound` (RP-008+: the ISA tier,
+    `models/atmosphere/isa.py`) are optional and default `None` so a density-only adapter
+    (`ConstantAtmosphere`) needs no change — named `ambient_pressure` to match
+    `ThrustModel.thrust()`'s existing parameter of the same physical quantity, one spelling
+    project-wide."""
 
     density: np.ndarray
+    ambient_pressure: np.ndarray | None = None
+    ambient_temperature: np.ndarray | None = None
+    speed_of_sound: np.ndarray | None = None
 
 
 @runtime_checkable
@@ -95,9 +101,18 @@ class ThrustModel(Protocol):
 @runtime_checkable
 class MassModel(Protocol):
     """M1's RHS needs the mass *flow rate* (`dm/dt = -mdot(t)`, §5.4.1) — mass itself is a
-    state-vector component (`types/state.py`), not something queried from a model."""
+    state-vector component (`types/state.py`), not something queried from a model.
 
-    def flow_rate(self, t: np.ndarray) -> np.ndarray: ...
+    `thrust` (RP-thrust-depletion): the thrust-curve-coupled depletion method
+    (`thrust.tex` §model:thrust:depletion, "Thrust-curve coupled") needs `T(t)` to compute
+    `mdot(t) = T(t) / (g0*Isp)` — `flow_rate` cannot stay a pure function of `t` alone for that
+    adapter. Defaulted to `None` rather than made unconditionally mandatory: every existing
+    call site (`dynamics/rhs_point.py`'s `mass_flow_rate(t)` closure, and every adapter that
+    does not need it, e.g. `LinearBurnMass`) keeps calling/implementing this with one argument,
+    unchanged. An adapter that does need `thrust` (e.g. `FromCurveMass`) raises `ModelError` if
+    it is called without one, rather than silently returning nonsense."""
+
+    def flow_rate(self, t: np.ndarray, thrust: np.ndarray | None = None) -> np.ndarray: ...
 
 
 @runtime_checkable

@@ -36,6 +36,8 @@ class LinearBurnMass:
         self._rate = config.propellant_mass_kg / config.burn_time_s
         self._burn_time = config.burn_time_s
 
-    def flow_rate(self, t: np.ndarray) -> np.ndarray:
+    def flow_rate(self, t: np.ndarray, thrust: np.ndarray | None = None) -> np.ndarray:
+        del thrust  # ignored: the constant-rate burn's mdot does not depend on T(t)
+        # (same pattern as FlatEarthDirection.direction(position) ignoring position).
         t_arr = np.asarray(t, dtype=float)
         return np.where((t_arr >= 0.0) & (t_arr <= self._burn_time), self._rate, 0.0)

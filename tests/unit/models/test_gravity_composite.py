@@ -35,7 +35,8 @@ def test_composite_gravity_delegates_magnitude_to_the_wrapped_magnitude_model() 
 def test_composite_gravity_delegates_direction_to_the_wrapped_direction_model() -> None:
     composite = _composite()
     position = np.array([0.0, 0.0, 0.0])
-    np.testing.assert_array_equal(composite.direction(position), [0.0, 0.0, -1.0])
+    # NED ground frame (x=North, y=East, z=Down): "down" is +z.
+    np.testing.assert_array_equal(composite.direction(position), [0.0, 0.0, 1.0])
 
 
 def test_composite_gravity_satisfies_both_the_magnitude_and_direction_protocols() -> None:

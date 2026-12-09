@@ -2,11 +2,11 @@
 
 M1's RHS (`rhs_point.py`, §5.4.1) needs exactly the net axial force `T - D`: thrust and drag act
 *exactly* along the velocity vector by construction, so there is no normal/lift component for
-this module to assemble for M1. `drag_force` is the standard aerodynamic-drag magnitude, built
-now so a future aero adapter's `Cd` feeds straight into it -- M1 itself always calls
-`net_axial_force` with `drag=0` today (aerodynamics adapters exist since RP-016 --
-`models/aerodynamics/linearized.py`, `tabulated.py` -- but are not wired into any RHS yet,
-`models/README.md`) and never calls `drag_force` at all.
+this module to assemble for M1. `drag_force` is the standard aerodynamic-drag magnitude; since
+`aerodynamics.tex:137`'s wiring (`simulations/flight.py::_aero_drag_from_models`), it is called
+on every `run_flight_from_scenario` run, fed by whichever `AeroModel`/`AtmosphereModel` the
+scenario resolves (`models/aerodynamics/linearized.py`, `tabulated.py`), with its result passed
+into `net_axial_force` as the `drag` term.
 """
 
 from __future__ import annotations
@@ -27,11 +27,10 @@ def drag_force(
     reference_area: float,
     drag_coefficient: np.ndarray,
 ) -> np.ndarray:
-    """`0.5 * rho * V^2 * A_ref * Cd` -- the standard aerodynamic-drag magnitude. Not yet called
-    by any RHS in this package (aerodynamics adapters exist since RP-016 but are not wired into
-    any RHS yet, `models/README.md`); built now so the first real aero adapter has a
-    force-assembly function to feed into, per this module's own purpose ("force assembly from
-    model outputs")."""
+    """`0.5 * rho * V^2 * A_ref * Cd` -- the standard aerodynamic-drag magnitude. Called by
+    `simulations/flight.py::_aero_drag_from_models` for every `run_flight_from_scenario` run
+    (`aerodynamics.tex:137`), fed by the resolved `AtmosphereModel`'s density and the resolved
+    `AeroModel`'s `Cd`."""
     return (
         0.5
         * np.asarray(density)

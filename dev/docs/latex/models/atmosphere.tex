@@ -27,9 +27,6 @@ Which altitude band each data-source entry below is indistinguishable from the n
 \subsubsection{Data-source models}
 
 \paragraph{Constant.}
-\notsim{coded, and the only entry in this family that is -- but exercised by no run: the
-point-mass model zeroes drag, so no simulated flight reads an air state
-(\S\ref{model:aerodynamics}).}
 Fixed values everywhere,
 %
 \begin{equation}
@@ -42,7 +39,10 @@ and the closed-form checks, which need density to be a constant to stay closed-f
 grows with apogee, the real profile it replaces falling off roughly exponentially.
 
 \paragraph{ISA (International Standard Atmosphere).}
-\notsim{derived here, not coded.}
+\notsim{coded (\texttt{models/atmosphere/isa.py}, troposphere layer only), tested directly, but
+exercised by no run: not registered in \texttt{models/registry.py}, so no \texttt{Scenario} can
+select it today -- unlike the Constant tier above, which is registered and is the one atmosphere
+adapter every default run now reads via the aerodynamics/drag wiring.}
 The standard layered model. Temperature is
 piecewise-linear in altitude through a per-layer lapse rate, and pressure and density then
 \emph{follow} from it by the hydrostatic relation and the ideal gas law
@@ -70,7 +70,9 @@ whatever extends this model above the troposphere later. Nothing above the tropo
 here.
 
 \paragraph{Experimental data.}
-\notsim{neither coded nor derived -- no data source chosen yet, per the note below.}
+\notsim{coded (\texttt{models/atmosphere/wyoming\_sounding.py}, loader
+\texttt{loaders/wyoming\_sounding\_csv.py}), tested directly, but exercised by no run: not
+registered in \texttt{models/registry.py} either, same reason as the ISA tier above.}
 A profile interpolated from measurement: a balloon sounding of the
 actual launch site, giving temperature, pressure and humidity at a sequence of levels. This is the
 only tier that can be right about the day rather than about the average. The University of
@@ -80,8 +82,14 @@ convention for this kind of profile (Behne 2017; Durre 2017; Unidata/MetPy). A r
 balloon typically bursts around $29$--$32$ km at midlatitudes (Cullis 2017, \emph{BAMS}), though
 NWS cites over $35$ km as a representative high-end figure -- routinely below apogee for this
 report's regime.
-\restodo{Pick a station/archive for this report's launch site, and the fallback the model carries
-above the sounding's own top.}
+
+\textbf{Resolved:} the University of Wyoming sounding archive is the source this report's
+adapter reads, as plain per-second CSV telemetry rather than the classic fixed-width sounding
+page (the adapter's own docstring documents the shape difference and notes that a future adapter
+for the classic page format is forward-compatible, not built now). Above the sounding's own top,
+the model falls back to the ISA tier; ISA's own troposphere-only scope means this fallback is
+itself approximate above $11$ km even though a real sounding can top out around $16$ km -- a
+documented limitation, not a bug to fix here.
 
 \paragraph{Projected data.}
 \notsim{neither coded nor derived -- no forecast product chosen yet, per the note below.}
