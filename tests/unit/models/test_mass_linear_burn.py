@@ -49,3 +49,14 @@ def test_flow_rate_batch_matches_scalar_per_member() -> None:
     batch_result = adapter.flow_rate(t)
     for i in range(t.shape[0]):
         np.testing.assert_allclose(batch_result[i], adapter.flow_rate(t[i]))
+
+
+def test_flow_rate_ignores_the_thrust_argument() -> None:
+    # Regression for the MassModel.flow_rate(t) -> flow_rate(t, thrust) protocol change: the
+    # constant-rate burn must keep giving the same answer whether thrust is omitted or passed
+    # (any shape, any value) -- it is wired into the protocol but never consulted.
+    adapter = _adapter(propellant_mass_kg=2.0, burn_time_s=4.0)
+    t = np.array([0.0, 1.0, 2.0, 3.0, 4.0])
+    without_thrust = adapter.flow_rate(t)
+    with_thrust = adapter.flow_rate(t, thrust=np.array([123.0, -5.0, 0.0, 999.0, 1.0]))
+    np.testing.assert_allclose(with_thrust, without_thrust)
