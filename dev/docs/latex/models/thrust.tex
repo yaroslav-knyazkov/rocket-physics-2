@@ -123,18 +123,6 @@ curve for its shape.
 \paragraph{Plain data.} A third option skips a flow-rate model entirely: a measured or simulated
 $m(t)$ history is read and used directly, with no closed form behind it.
 
-\paragraph{Scope: both models are motor-type-agnostic.} Neither depletion model assumes a solid
-motor: $\dot{m} = T/(g_0 I_{\text{sp}})$ is a rearranged definition of specific impulse, and a
-constant flow rate is only an assumption about the rate's shape. What is solid-specific is
-everything downstream of the mass history -- the grain inertia of \S\ref{model:thrust:grain} --
-reserved for liquid and hybrid tankage rather than approximated (\S\ref{sec:backlog:liquid-tankage}).
-
-The relations used here -- total impulse as the integral of the thrust curve, specific impulse as
-impulse per unit propellant weight, and $\dot{m} = T/(g_0 I_{\text{sp}})$ as their consequence --
-are the standard definitions of chemical-rocket performance; Sutton and Biblarz, \emph{Rocket
-Propulsion Elements}, is the reference for them and for the grain-geometry terms used in the next
-subsubsection.
-
 \subsubsection{The propellant's own inertia}
 \label{model:thrust:grain}
 
@@ -232,6 +220,6 @@ inertia}
 \nomenclature[A]{$t_b$}{Burn duration, ignition to burnout (s)}
 \nomenclature[A]{$r_o$, $r_i$, $\ell_{\text{gr}}$}{Propellant grain outer radius, core radius and
 length (m); $r_i$ grows over the burn for a core burner, $\ell_{\text{gr}}$ shrinks for an end
-burner. The fin-root body radius is $r_t$ (\S\ref{model:aerodynamics:coefficients})}
+burner}
 \nomenclature[B]{$\rho_p$}{Propellant density (kg/m\textsuperscript{3}); unsubscripted $\rho$ is
 air density (\S\ref{model:atmosphere})}

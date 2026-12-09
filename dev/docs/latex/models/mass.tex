@@ -44,22 +44,8 @@ lump \S\ref{model:mass:inertia} uses, for the same reason -- against the propell
 station $x_p(t)$,
 %
 \begin{equation}
-    x_m(t) = \frac{m_s\, x_s + m_{\text{prop}}(t)\, x_p(t)}{m_s + m_{\text{prop}}(t)} ,
+    x_m(t) = \frac{m_s\, x_s + m_{\text{prop}}(t)\, x_p(t)}{m_s + m_{\text{prop}}(t)}.
 \end{equation}
-%
-and substituting the depletion history \eqref{eq:mass:prop} for $m_{\text{prop}}(t)$ gives
-$x_m(t)$ directly, with no derivative needed,
-%
-\begin{equation}
-    \label{eq:mass:com-time}
-    x_m(t) = \frac{m_s\, x_s
-        + \Big( m_{\text{prop},0} - \int_0^t \dot{m}(t')\,\mathrm{d}t' \Big)\, x_p(t)}
-        {m_s + m_{\text{prop},0} - \int_0^t \dot{m}(t')\,\mathrm{d}t'} ;
-\end{equation}
-%
-$\bm{r}_m(t)$ then follows directly from the definition above, since $y_m, z_m$ are constant.
-\notsim{not coded: no run tracks a centre of mass, a point mass having no moment arm to measure
-from one.}
 
 What each of the two sources of time-dependence here -- the depleting mass and a possibly-moving
 $x_p(t)$ -- causes, and which way the first one points, is drawn out where the static-margin
