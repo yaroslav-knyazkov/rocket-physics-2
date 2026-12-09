@@ -1,4 +1,4 @@
-"""`dynamics/frames.py` -- L2: ENU / body / rail frame definitions and transforms (§7).
+"""`dynamics/frames.py` -- L2: NED / body / rail frame definitions and transforms (§7).
 
 M1 (§5.4.1) needs exactly one frame fact: the rail's own orientation gives the vehicle's
 *initial* flight-path angle and heading, because M1's attitude already equals its velocity
