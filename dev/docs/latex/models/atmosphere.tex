@@ -27,9 +27,6 @@ Which altitude band each data-source entry below is indistinguishable from the n
 \subsubsection{Data-source models}
 
 \paragraph{Constant.}
-\notsim{coded, and the only entry in this family that is -- but exercised by no run: the
-point-mass model zeroes drag, so no simulated flight reads an air state
-(\S\ref{model:aerodynamics}).}
 Fixed values everywhere,
 %
 \begin{equation}
@@ -43,8 +40,9 @@ grows with apogee, the real profile it replaces falling off roughly exponentiall
 
 \paragraph{ISA (International Standard Atmosphere).}
 \notsim{coded (\texttt{models/atmosphere/isa.py}, troposphere layer only), tested directly, but
-exercised by no run -- same reasoning as the Constant tier above: M1's point-mass right-hand side
-never reads an air state at all.}
+exercised by no run: not registered in \texttt{models/registry.py}, so no \texttt{Scenario} can
+select it today -- unlike the Constant tier above, which is registered and is the one atmosphere
+adapter every default run now reads via the aerodynamics/drag wiring.}
 The standard layered model. Temperature is
 piecewise-linear in altitude through a per-layer lapse rate, and pressure and density then
 \emph{follow} from it by the hydrostatic relation and the ideal gas law
@@ -73,8 +71,8 @@ here.
 
 \paragraph{Experimental data.}
 \notsim{coded (\texttt{models/atmosphere/wyoming\_sounding.py}, loader
-\texttt{loaders/wyoming\_sounding\_csv.py}), tested directly, but exercised by no run -- same
-reasoning as the Constant and ISA tiers above.}
+\texttt{loaders/wyoming\_sounding\_csv.py}), tested directly, but exercised by no run: not
+registered in \texttt{models/registry.py} either, same reason as the ISA tier above.}
 A profile interpolated from measurement: a balloon sounding of the
 actual launch site, giving temperature, pressure and humidity at a sequence of levels. This is the
 only tier that can be right about the day rather than about the average. The University of

@@ -35,8 +35,9 @@ In practice $T(t)$ is read from an interpolated static (test-stand) thrust curve
 derived term by term -- a motor data sheet gives the curve.
 
 \paragraph{Ambient-pressure correction.}
-\notsim{not coded: the curve is used at the pressure it was measured at, and no simulated run
-reads an air state at all (\S\ref{model:atmosphere}).}
+\notsim{coded (\texttt{models/thrust/pressure\_corrected.py::PressureCorrectedThrust}), tested
+directly, but exercised by no run: not wired into \texttt{simulations/flight.py} or
+\texttt{models/registry.py} (a separate decision, out of scope for the ticket that built it).}
 An interpolated curve usually comes in static form, at one constant atmospheric pressure.
 Pressure changes over the flight, so the curve needs a correction, given below,
 %
@@ -50,10 +51,13 @@ vehicle climbs is drawn out in \S\ref{sec:analysis:thrust}.
 \subsubsection{Propellant depletion}
 \label{model:thrust:depletion}
 
-\notsim{the one place in the report where ``coded'' and ``written down'' come apart: the
-constant-flow-rate model below is coded and runs every flight, the thrust-curve-coupled one is not.
-The constant-flow-rate code lives in the simulator's mass family, not its thrust family, and cites
-no equation label -- so this note is the only link between it and its derivation here.}
+\notsim{the constant-flow-rate model below is coded and runs every flight -- it lives in the
+simulator's mass family, not its thrust family, and cites no equation label, so this note is the
+only link between it and its derivation here. The thrust-curve-coupled model is now coded too
+(\texttt{models/mass/from\_curve.py::FromCurveMass} + \texttt{models/thrust/curve.py::
+ThrustCurve}), tested directly, but exercised by no run: not wired into
+\texttt{simulations/flight.py} or \texttt{models/registry.py} (a separate decision, out of scope
+for the ticket that built it).}
 
 As \S\ref{model:mass:total} states, the mass change is due to propellant depletion. Whatever
 $\dot{m}(t)$ turns out to be -- the three methods below give it differently -- it always feeds the
