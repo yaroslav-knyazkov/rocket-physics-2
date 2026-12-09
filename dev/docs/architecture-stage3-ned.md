@@ -192,6 +192,12 @@ M2/M3's RHS, both of which are out-of-scope stubs today. This is flagged explici
   positive-up), never a raw signed `z` — this is already true today by construction (no caller
   has a `z` to pass) but worth stating once this ticket's convention doc lands, so a future M2/M3
   caller doesn't pass `z` by mistake.
+- **Sign-off on extending `AtmosphereState`** (for the ISA + `WyomingSoundingAtmosphere` tasks
+  below): add `pressure_a: np.ndarray | None = None` and `temperature_a` — but spelled
+  `ambient_pressure`/`ambient_temperature`, matching the name `ThrustModel.thrust()` already
+  uses for the identical $p_a$ quantity in this same `protocols.py` file, rather than a second,
+  competing spelling for one quantity; optional/default-`None` so `ConstantAtmosphere` stays
+  untouched, consistent with the protocol's own stated "cheap to revise" judgment-call license.
 - **New task (expanded scope, user decision — see §7):** a `WyomingSoundingAtmosphere` adapter
   (file-based, no network fetch), loading the experimental-tier CSV shape documented in §7,
   exposing `.state(altitude)` against the existing `AtmosphereState` shape, interpolating `(ρ,
