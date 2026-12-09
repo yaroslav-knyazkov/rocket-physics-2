@@ -4,73 +4,39 @@
 \subsection{Conventions}
 \label{sec:appendix:conventions}
 
-\paragraph{The body triad.} Of the frame and sign conventions this subsection owes, one is
-settled, and settled by adoption rather than by choice; the rest are still owed, and are listed
-after it. The body frame is right-handed, with $\hat{\bm{b}}_x$ along the body axis pointing
-forward out the nose, $\hat{\bm{b}}_z$ pointing out of the vehicle's underside, and
-$\hat{\bm{b}}_y$ completing the triad to starboard, so that
-$\hat{\bm{b}}_x \times \hat{\bm{b}}_y = \hat{\bm{b}}_z$. This is the standard flight-dynamics body
-frame -- Etkin, \emph{Dynamics of Atmospheric Flight}, and Stevens and Lewis, \emph{Aircraft
-Control and Simulation}, state it in these terms -- and it is the frame missile and rocket
-aerodynamic data are referred to, Barrowman's method among them
-(\S\ref{model:aerodynamics:coefficients}). Adopting anything else would mean negating a column of
-every coefficient table the report ever reads in.
+\paragraph{The rocket frame.} Right-handed: $\hat{\bm{e}}_{rx}$ forward along the body axis,
+$\hat{\bm{e}}_{rz}$ out the vehicle's underside, $\hat{\bm{e}}_{ry}$ to starboard, so
+$\hat{\bm{e}}_{rx} \times \hat{\bm{e}}_{ry} = \hat{\bm{e}}_{rz}$. Standard flight-dynamics
+convention (Etkin, \emph{Dynamics of Atmospheric Flight}; Stevens and Lewis, \emph{Aircraft
+Control and Simulation}) and the frame every rocket aerodynamic data source is referred to,
+Barrowman's included (\S\ref{model:aerodynamics:coefficients}) -- the only alternative would
+negate a column of every coefficient table this report reads in.
 
-Three things follow from it rather than being free choices of their own. A positive rotation about
-$\hat{\bm{b}}_y$ lifts the nose, so the pitch rate $q$ and the pitching moment $M_{\text{aero}}$
-are nose-up positive. The pitch-plane angle of attack $\alpha_z = \operatorname{atan2}(w, u)$
-(\S\ref{model:aerodynamics}) is positive when the nose is above the relative wind: with
-$\hat{\bm{b}}_z$ pointing downward, a nose-up attitude gives the relative velocity a positive
-body-$z$ component, which is why that expression reproduces $\vartheta - \chi$ in the pitch plane.
-And the yaw-plane angle $\alpha_y = \operatorname{atan2}(v, u)$ is positive when the nose is to
-port of the relative wind. So the two angles of \S\ref{model:aerodynamics} are the conventional
-angle of attack and sideslip angle of flight dynamics, under their own names and with their own
-signs, and each is paired with the force component carrying its own subscript.
-
-% Partial resolution, this round: the body triad's handedness is settled above, with a citation,
-% which is what models/aerodynamics.tex's old sign-pairing restodo was blocking on. Still open and
-% held by the restodo below: the ENU and launch-rail frames and the transforms between them and
-% this triad, the remaining angle senses and moment signs, and the units-policy statement. A
-% separate open item lives in models/aerodynamics.tex: fixing the triad exposed a sign conflict
-% between the renamed body-axis coefficients C_Y/C_Z and the rocketry normal-force convention the
-% equations there were written in. That is a decision for the user, not a convention to look up,
-% and is deliberately not pre-empted here.
-\restodo{What remains to be stated in full is the rest of this list: the local north--east--down
-frame used for translation and the launch-rail frame, and the transforms between each of them and
-the body triad above; the sense of the remaining angles and the sign of each moment; and the units
-policy -- SI throughout every derivation and every computed quantity, with conversions confined to
-whatever reads a configuration or writes a report. The body triad itself is no longer part of what
-is owed.}
-
-\subsection{Inertial frames}
-\label{sec:appendix:frames}
-
-The frames named in the restodo above resolve the vehicle \emph{within} the launch site. They
-themselves nest inside larger ones, and which of those is treated as inertial is a scope decision
-rather than a fact about the world:
-
+Three things follow from it rather than being free choices:
+%
 \begin{itemize}
-    \item The \emph{launch-site frame} -- the local east--north--up frame, origin at the launch
-          point, axes fixed to the ground -- is the frame every translational equation of this
-          report is written in, and it is taken as inertial. Earth's rotation is neglected at the
-          report's current scope, so no Coriolis or centrifugal term appears in
-          \eqref{eq:flight:newton}.
-    \item The \emph{Earth-centered frame} is the next frame up, with the launch-site frame
-          rotating and translating inside it. Moving up to it is what turns Earth's rotation, and
-          beyond that its orbital motion, into explicit terms rather than neglected ones; that is
-          the frame space flight needs (\S\ref{sec:backlog:space-flight}), and the reason the
-          inertial approximation is stated here as a scope limit and not as an assumption about
-          the vehicle.
-    \item The \emph{Sun-centered} and \emph{Galactic} frames sit above those in the same
-          hierarchy. They are named to place the two frames below them, and nothing more: no
-          transform to either is derived anywhere in this report, and nothing in it needs one.
+    \item pitch rate $q$ and pitching moment $M_{\text{aero}}$ are nose-up positive (a positive
+          rotation about $\hat{\bm{e}}_{ry}$ lifts the nose);
+    \item $\alpha_z$ is positive nose-above-relative-wind ($\hat{\bm{e}}_{rz}$ points down, so a
+          nose-up attitude gives the relative velocity a positive body-$z$ component);
+    \item $\alpha_y$ is positive nose-to-port of the relative wind.
 \end{itemize}
+%
+Both angles are therefore the conventional angle of attack and sideslip of flight dynamics
+(\S\ref{model:aerodynamics}), each paired with the force component carrying its own subscript, and
+signed to match (\S\ref{model:aerodynamics:angles} states the sign of the coefficients themselves,
+which this triad does not settle).
+
+\restodo{Still owed: the transforms between the rocket frame, the ground (NED) frame and the
+launch-rail frame; $\bm{R}(\bm{q})$ itself, used in \eqref{eq:flight:m3} but not yet defined
+anywhere; the remaining moment signs; and a units policy (SI throughout every derivation, with
+conversions confined to configuration I/O and reports).}
 
 \subsection{Notation}
 \label{sec:appendix:notation}
 
 Three rules, binding on every section of this document:
-
+%
 \begin{enumerate}
     \item Forces are written $F_{\text{\dots}}$ -- a descriptive word in the subscript, set
           upright: $F_{\text{weight}}$, $F_{\text{thrust}}$, $F_{\text{aero}}$.
@@ -81,65 +47,29 @@ Three rules, binding on every section of this document:
           scalar component of it -- $T = \lVert \bm{F}_{\text{thrust}} \rVert$.
 \end{enumerate}
 
-\ai{The remaining conventions are proposals, offered for review; they settle the symbol
-collisions the three rules leave open. Mach number is $\mathit{Ma}$, not $M$, because $M$ and
-$\bm{M}$ are moments. Pitch rate $q$ and dynamic pressure $\bar{q}$ are told apart by the bar
-alone, so neither appears unbarred where the other would fit; the attitude quaternion $\bm{q}$ is
-bold, hence a vector by rule 3 and not the pitch rate. Static margin is $\mathit{SM}$, in
-calibers of reference diameter $d_{\text{ref}}$. Rocket-frame components carry a superscript $r$
-($\bm{F}^{\,r}_{\text{aero}}$); an unmarked vector is in the local NED frame. Derivatives use an
-upright $\mathrm{d}$, and an overdot is reserved for the mass flow rate $\dot{m}$.}
+\ai{Proposals, pending review:
+\begin{itemize}
+    \item Mach number is $\mathit{Ma}$, not $M$ ($M$ and $\bm{M}$ are moments).
+    \item Pitch rate $q$ and dynamic pressure $\bar{q}$ differ only by the bar; the attitude
+          quaternion $\bm{q}$ is bold, hence a vector by rule 3 and not the pitch rate.
+    \item Static margin is $\mathit{SM}$, in calibers of reference diameter $d_{\text{ref}}$.
+    \item Rocket-frame components carry a superscript $r$ ($\bm{F}^{\,r}_{\text{aero}}$); an
+          unmarked vector is in the local NED frame.
+    \item Derivatives use an upright $\mathrm{d}$; an overdot is reserved for $\dot{m}$.
+\end{itemize}}
 
-\paragraph{The reference station.} The one thing a point of application always needs, wherever it
-is defined, is where it is measured from. Each of them, and every other location on the vehicle, is
-given as a \emph{station} -- a distance measured aft along the body axis from the tip of the
-nosecone. The tip is the origin of the vehicle's own geometry and is taken as $x = 0$; it carries
-no symbol of its own, because a symbol for zero is one more thing to keep consistent and buys
-nothing. So $x_e$, $x_{\text{cp}}$ and $x_{\text{cm}}(t)$ are all non-negative on a built vehicle,
-they order themselves along it, and a difference of two of them is a lever arm positive aft. This
-is the axis the static margin $\mathit{SM} = (x_{\text{cp}} - x_{\text{cm}})/d_{\text{ref}}$ is
-already written on (\S\ref{model:aerodynamics}) and the one Barrowman's component stations are
-summed on (\S\ref{model:aerodynamics:coefficients}); the nose tip is also the natural choice for a
-rocket for the plain reason that it is the end of the vehicle that does not move when the motor is
-changed.
-
-A station is therefore counted the opposite way from the body axis it is measured along: stations
-increase aft, while $\hat{\bm{b}}_x$ points forward out the nose. The two are not in conflict, and
-the conversion between them is one sign, but it is written down once here rather than rederived at
-each use. For a point $P$ on the axis at station $x_P$,
+\paragraph{Station.} Every point of application is given as a station -- the distance measured
+aft along the body axis from the nosecone tip, which is $x = 0$ and carries no symbol of its own.
+$x_e$, $x_{\text{cp}}$ and $x_m(t)$ are all non-negative and order themselves along the vehicle; a
+difference of two is a lever arm positive aft. Stations increase aft while $\hat{\bm{e}}_{rx}$
+points forward, so for a point $P$ at station $x_P$,
 %
-\begin{equation*}
-    \bm{r}_P = -\,x_P\, \hat{\bm{b}}_x ,
-\end{equation*}
+\begin{equation}
+    \bm{r}_P = -\,x_P\, \hat{\bm{e}}_{rx} ,
+\end{equation}
 %
-with any transverse offset added to it unchanged. Scalar moment expressions written as station
-differences -- the thrust moment of \S\ref{model:thrust}, the static margin above -- carry the
-resulting sign explicitly where they are defined, which is what lets them read naturally in
-stations. The vector moment
-$\left( \bm{r}_{\text{cp}} - \bm{r}_{\text{cm}} \right) \times \bm{F}^{\,r}_{\text{aero}}$
-(\S\ref{model:aerodynamics}) does not: it takes body-frame position vectors, and so takes them
-through the relation above, which is why a centre of pressure aft of the centre of mass gives that
-cross product a lever arm along $-\hat{\bm{b}}_x$ and a restoring pitching moment.
-
-\paragraph{Definitions in the model sections, consequences in the analysis.} A model section states
-what a quantity \emph{is} -- its equations, its symbols, the scope and the idealisations of each
-variant -- and stops there. What follows from it belongs in \S\ref{sec:analysis}: a sensitivity, a
-monotonicity, which of two configurations is the stable one, the accuracy one approximation buys
-over another, and any other argument whose purpose is to understand behaviour rather than to state
-it. Where such a question arises in a model section, what is left in its place is one sentence
-saying why the fact matters and a cross-reference to where it is settled -- never the argument
-itself. The split is editorial, and not a ranking of the two kinds of content: the analytical
-arguments are most of the point of having the definitions at all, but a reader checking a formula
-should not have to read an argument to reach it, and an argument kept beside the formula it consumes
-is the first thing to fall out of agreement with that formula when the formula is revised. The
-static-margin history (\S\ref{sec:analysis:metrics:static-margin}) and the inertia history
-(\S\ref{sec:analysis:inertia}) are the two places the convention has been applied so far; sections
-written before it was adopted have not been retrofitted to it.
-
-\paragraph{A model section's opening paragraph states what it supplies, not what those things are.}
-The paragraph before a model section's first subsubsection names the variables that section
-produces -- and nothing else. Their definitions, their derivations and the conventions they are
-written in belong to the subsubsections that actually state them, or to this appendix where the
-convention is a shared one; restating any of that in the opening paragraph is the same repetition
-the previous convention forbids inside a section, one level up. A reader who wants to know what a
-symbol named in the opening paragraph \emph{is} follows the cross-reference to find out.
+with any transverse offset added unchanged. A vector moment such as
+$\left( \bm{r}_{\text{cp}} - \bm{r}_m \right) \times \bm{F}^{\,r}_{\text{aero}}$
+(\S\ref{model:aerodynamics}) takes this form directly; a scalar one written as a station
+difference -- the thrust moment of \S\ref{model:thrust}, the static margin -- carries the
+resulting sign where it is defined instead.
