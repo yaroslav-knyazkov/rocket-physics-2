@@ -3,9 +3,10 @@ coefficients linear in incidence, `aerodynamics.tex` lines 126-139's own degener
 C_{Z_alpha} * alpha_z` and `C_X = C_{X_0} + O(alpha^2)` truncated to the constant term. `controls`
 is accepted (protocol-required) but unused -- nothing in this family is actuation-dependent yet.
 
-Unused by M1 (§5.4.1 is zero-lift/zero-drag by construction, `simulations/flight.py` hard-wires
-`drag=lambda t, v: 0.0` rather than reading any aero adapter) -- wiring this into an RHS is a
-later ticket's job.
+Wired into M1 since `aerodynamics.tex:137` (`simulations/flight.py::_aero_drag_from_models`): M1
+is zero-*lift* by construction (§5.4.1, `angle_of_attack=0.0` always), so only this adapter's
+`C_X0` branch is ever exercised by a run; `C_Z` is computed but never consumed, since M1's RHS
+has no normal/lift term to feed it into.
 
 Docs: dev/docs/latex/models/aerodynamics.tex (§8.1, RP-007); no `Implements:` line yet.
 """

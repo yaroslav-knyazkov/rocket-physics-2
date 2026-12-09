@@ -28,11 +28,21 @@ Scenario-translation judgment calls below belong to RP-008, not to `config/`'s e
   `"named"` is caller misuse and raises `ModelError`.
 - **Mass flow comes from `models/mass/linear_burn.py`, built directly from `Motor`** (same
   reasoning as thrust: no `ModelSelection` field exists for the mass family either).
-- **Drag is always zero.** Aerodynamics adapters exist since RP-016 (`models/aerodynamics/linearized.py`,
-  `tabulated.py`) but are not wired into any RHS yet (`models/README.md`), so `Rocket.aero`'s
-  selection is accepted but never resolved against the registry here -- M1 is zero-lift by
-  construction (§5.4.1) and this module has no drag source to call yet either. A real aero
-  adapter wiring plugs in here once M2/M3 (or a future M1 extension) needs it (`register_model`, §6.2).
+- **Drag now comes from a real aero adapter** (`aerodynamics.tex:137`'s own (b) classification:
+  self-contained wiring, no protocol change). `Environment.atmosphere` and `Rocket.aero` are
+  each resolved against `registry` by the same one-lookup-per-family pattern as
+  `gravity_magnitude`/`gravity_direction` below, and composed by `_aero_drag_from_models` into
+  one `drag(t, v)` callable: axial force is `dynamics/forces.py::drag_force` fed by the resolved
+  `AeroModel.coefficients(FlowState(..., angle_of_attack=0.0), ...)` -- `angle_of_attack=0.0` is
+  exact, not a simplification, since M1 is zero-AoA by construction (§5.4.1). One real gap:
+  `rhs_point.py`'s drag callable takes `(t, v)` only, no altitude, so density (and
+  `speed_of_sound`, for Mach) are evaluated once at `Site.elevation` rather than at the
+  vehicle's *current* altitude. This is exact today -- the only atmosphere adapter actually
+  registered, `ConstantAtmosphere`, returns the same density regardless of the altitude it is
+  asked about, and leaves `speed_of_sound` `None` (handled as `NaN`, inert for
+  `LinearizedAero`'s `C_X0` branch, which never reads `mach`) -- but becomes a real approximation,
+  and `rhs_point.py` would need a genuine signature change, the day an altitude-varying tier
+  (ISA/Wyoming) is registered for the `"atmosphere"` family. Out of this ticket's scope.
 - **`Environment.gravity` is the only family actually resolved against `models.registry`** --
   as two separate lookups, `gravity_magnitude` and `gravity_direction` (§17, D2 option A),
   composed into one `CompositeGravity` so the rest of this function (and `run_flight` itself)
@@ -70,6 +80,7 @@ import rocket_physics
 from rocket_physics.config.motor import ThrustCurveSpec
 from rocket_physics.config.scenario import Scenario
 from rocket_physics.config.schema_version import CURRENT_SCHEMA_VERSION
+from rocket_physics.dynamics.forces import drag_force
 from rocket_physics.dynamics.frames import (
     rail_azimuth_to_heading,
     rail_elevation_to_flight_path_angle,
@@ -80,6 +91,7 @@ from rocket_physics.errors import ModelError
 from rocket_physics.metrics import flight as flight_metrics
 from rocket_physics.models.gravity.composite import CompositeGravity
 from rocket_physics.models.mass.linear_burn import LinearBurnMass, LinearBurnMassConfig
+from rocket_physics.models.protocols import AeroModel, AtmosphereModel, ControlState, FlowState
 from rocket_physics.models.registry import ModelRegistry
 from rocket_physics.numerics.grid import make_step_grid
 from rocket_physics.numerics.rk4 import FixedStepRK4
@@ -182,6 +194,52 @@ def _thrust_from_curve(thrust_curve: ThrustCurveSpec) -> Callable[[float], np.nd
     return lambda t: np.asarray(np.interp(t, t_samples, f_samples))
 
 
+def _aero_drag_from_models(
+    atmosphere: AtmosphereModel,
+    aero: AeroModel,
+    *,
+    reference_area: float,
+    reference_altitude: float,
+) -> Callable[[float, np.ndarray], ModelOutput]:
+    """Compose a resolved `AtmosphereModel` + `AeroModel` into the `drag(t, V)` callable
+    `make_point_mass_rhs` consumes (`aerodynamics.tex:137`, see this module's own docstring for
+    the full reasoning). `angle_of_attack=0.0` is exact for M1 (§5.4.1, zero-AoA by
+    construction), not a simplification.
+
+    **`reference_altitude` is fixed, not the vehicle's live altitude** -- `rhs_point.py`'s drag
+    callable takes `(t, V)` only, no `h`, so there is nothing to evaluate density at except a
+    constant chosen at wiring time (`Site.elevation`). Exact for `ConstantAtmosphere` (the only
+    atmosphere adapter actually registered today, same density at every altitude); becomes an
+    approximation, needing a real signature change here and in `rhs_point.py`, once an
+    altitude-varying tier (ISA/Wyoming) is registered for the `"atmosphere"` family.
+
+    **Mach falls back to `NaN` when `speed_of_sound` is `None`** (`ConstantAtmosphere` never
+    sets it) rather than to some finite placeholder like `0.0` -- `LinearizedAero`'s `C_X0`
+    branch never reads `mach` at all, so this is inert today, but a `NaN` fails loudly the day an
+    adapter that *does* read `mach` is wired in here, instead of silently computing a wrong
+    drag coefficient."""
+
+    def drag(t: float, v: np.ndarray) -> ModelOutput:
+        del t  # unused: no aero adapter in this family is time-dependent (no actuation in M1)
+        speed = np.asarray(v, dtype=float)
+        altitude = np.full_like(speed, reference_altitude)
+        atmo_state = atmosphere.state(altitude)
+        speed_of_sound = atmo_state.speed_of_sound
+        mach = speed / speed_of_sound if speed_of_sound is not None else np.full_like(speed, np.nan)
+        coefficients = aero.coefficients(
+            FlowState(mach=mach, angle_of_attack=np.zeros_like(speed)),
+            ControlState(values={}),
+        )
+        return drag_force(
+            density=atmo_state.density,
+            speed=speed,
+            reference_area=reference_area,
+            drag_coefficient=coefficients.drag,
+        )
+
+    return drag
+
+
 def run_flight_from_scenario(
     scenario: Scenario,
     registry: ModelRegistry,
@@ -206,6 +264,19 @@ def run_flight_from_scenario(
         direction_entry.config_model(**scenario.environment.gravity.direction.params)
     )
     gravity_adapter = CompositeGravity(magnitude_adapter, direction_adapter)
+
+    atmosphere_entry = registry.get("atmosphere", scenario.environment.atmosphere.name)
+    atmosphere_adapter = atmosphere_entry.factory(
+        atmosphere_entry.config_model(**scenario.environment.atmosphere.params)
+    )
+    aero_entry = registry.get("aerodynamics", scenario.rocket.aero.name)
+    aero_adapter = aero_entry.factory(aero_entry.config_model(**scenario.rocket.aero.params))
+    drag_fn = _aero_drag_from_models(
+        atmosphere_adapter,
+        aero_adapter,
+        reference_area=scenario.rocket.reference_area,
+        reference_altitude=scenario.site.elevation,
+    )
 
     mass_flow_fn = LinearBurnMass(
         LinearBurnMassConfig(
@@ -244,12 +315,14 @@ def run_flight_from_scenario(
         t_grid,
         gravity_magnitude=gravity_adapter.magnitude,
         thrust=_thrust_from_curve(scenario.motor.thrust_curve),
-        drag=lambda t, v: 0.0,  # no aerodynamics adapter exists yet, see module docstring
+        drag=drag_fn,
         mass_flow_rate=mass_flow_fn,
         rail_length=scenario.site.rail_length,
         model_selection={
             "gravity_magnitude": scenario.environment.gravity.magnitude.name,
             "gravity_direction": scenario.environment.gravity.direction.name,
+            "atmosphere": scenario.environment.atmosphere.name,
+            "aerodynamics": scenario.rocket.aero.name,
         },
         seed=scenario.seed,
         schema_version=scenario.schema_version,
