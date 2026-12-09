@@ -20,7 +20,7 @@
     "security"
   ],
   "complexity": "simple",
-  "current_stage": 2,
+  "current_stage": 3,
   "stages": [
     {
       "id": 1,
@@ -32,7 +32,14 @@
       "id": 2,
       "name": "M1 point-mass models: vehicle/rocket, motor, atmosphere/environment, launch (reference frame, DOF switch)",
       "status": "done_pending_documentation",
-      "next": "All 4 tickets landed, QA-passed (qa-report-stage2.md), landed into main as merge 71ab2f7 (user's explicit go-ahead). wt/stage2-models worktree removed. README/docs pass still not run (deferred, not blocking) -- documentation agent whenever requested. LaTeX-v2 rewrite pass landed into main as merge 7bff99d (see decisions log); wt/latex-v3 opened to continue it. Next user-chosen direction: M2, fx27 integration, something else.",
+      "next": "All 4 tickets landed, QA-passed (qa-report-stage2.md), landed into main as merge 71ab2f7 (user's explicit go-ahead). wt/stage2-models worktree removed. README/docs pass still not run (deferred, not blocking) -- documentation agent whenever requested. LaTeX-v2 rewrite pass landed into main as merge 7bff99d (see decisions log); wt/latex-v3 opened to continue it.",
+      "pending_approvals": []
+    },
+    {
+      "id": 3,
+      "name": "NED ground-frame adoption + rewrite of M1 core models (gravity, mass, thrust, aerodynamics, atmosphere) per latex-v2, each standalone-testable before simulation wiring",
+      "status": "architecture_approved",
+      "next": "Architecture spec approved by user (dev/docs/architecture-stage3-ned.md in wt/stage3-ned): (1) code-level NED switch is a 1-file change (models/gravity/flat_earth_direction.py sign+rename, (0,0,-1)->(0,0,+1)) plus a frames.py docstring relabel, since mass/thrust/atmosphere/aerodynamics code is already frame-agnostic; (2) new dynamics/attitude.py wrapping scipy.spatial.transform.Rotation for R(q) (rocket-to-ground rotation), scalar-first public signature with the scalar-first<->scipy-scalar-last reindex confined to one documented spot, not wired into the rhs_planar/rhs_6dof stubs; (3) atmosphere humidity: virtual-temperature form, mixing ratio w canonical input; (4) new WyomingSoundingAtmosphere file-parser adapter (no network auto-fetch) against the user's real sample temporary/2026120900-06610.csv (per-second CSV telemetry shape, not the classic fixed-width sounding page), ISA fallback above the sounding's own top (ISA tier itself still uncoded -- flagged for the implementation ticket); projected/GFS-HRRR tier stays deferred (no real launch date/product supplied). Next: developer, TDD, model by model with the user's direct guidance, standalone unit tests per model (not only through simulation), in wt/stage3-ned.",
       "pending_approvals": []
     }
   ],
@@ -218,6 +225,20 @@
       "choice": "User-directed methodology shift mid-pass after re-reading main-old.pdf (the pre-rewrite report): new text is terse, equation-led, bullets for variants, cross-references only where actually needed -- a correction to the increasingly repetitive essay-style prose this pass had drifted into. Applied so far to appendix/conventions.tex (rewritten; closed the long-deferred \\hat{\\bm{b}}_x vs \\hat{\\bm{e}}_{rx} notation split; \"Inertial frames\" removed) and a new systems/noninertial.tex (\"Non-inertial frame corrections\" -- real Coriolis/centrifugal derivation, replacing the old philosophical aside) and models/aerodynamics.tex (split Force/Moment/Dynamic-pressure, Jacobian-based linearization, both user \\todo{}s resolved, a real notation bug fixed -- bare q vs q-bar colliding with pitch rate). Rest of the report still carries the older, heavier prose -- not a report-wide sweep yet.\n\nLanding: `wt.py sync` hit a rebase stop with zero textually-conflicted files reported by the script but git itself refusing `--continue` (\"you have staged changes\") -- root-caused to a split commit (main.tex's one-line \\input hunk landed separately from the rest of the same original commit). Fixed by committing the already-staged non-conflicting hunk with the original commit's exact message (`git commit -C <sha>`) and continuing; this left two adjacent commits sharing an identical message (a36cdcf + deeaa58) in the landed history -- cosmetic only, confirmed via diff (the split commit's only extra content is the one main.tex line), not re-squashed (interactive rebase is off-limits per CLAUDE.md). Verified post-rebase: latexmk clean, full suite 314/314, tests/test_model_docs.py 19/19.\n\nLanded: merge 7bff99d into main (16 commits), pushed. wt/latex-v2 worktree and branch removed. New worktree wt/latex-v3 opened immediately (wt.py new latex-v3 --no-link --db share, docs-only, same as latex-v2) to continue the style pass and the still-open symbol-rename sweep (x_cm/r_cm -> x_m/r_m, deferred since early in the latex-v2 pass).",
       "author": "user",
       "user_approved": true
+    },
+    {
+      "date": "2026-12-09",
+      "topic": "Stage 3 kickoff: adopt NED as the ground-frame convention; rewrite gravity/mass/thrust/aerodynamics/atmosphere per latex-v2, each standalone-testable",
+      "choice": "User asked to start coding against the newly-landed latex-v2 derivations, with NED (not the old ENU) as the ground/local frame -- latex-v2 already names the local frame NED throughout (conventions.tex's own \\restodo), so this settles an open item rather than reversing a ratified one. Scope confirmed with the user before any code: rewrite the existing Stage-2 code to match latex-v2 (not a parallel v2 tree, not keeping ENU alongside); each of the 5 model families testable standalone over its own inputs/outputs, simulation only consumes them later. Work happens in a new worktree wt/stage3-ned (from origin/main). Architect spec requested and approved before any code change (dev/docs/architecture-stage3-ned.md).",
+      "author": "user",
+      "user_approved": true
+    },
+    {
+      "date": "2026-12-09",
+      "topic": "Stage 3 architecture spec approved (dev/docs/architecture-stage3-ned.md, wt/stage3-ned)",
+      "choice": "Architect's scope-check found the NED/ENU distinction is coded in exactly one place today (models/gravity/flat_earth_direction.py's (0,0,-1) constant) -- mass/thrust/atmosphere/aerodynamics code is already frame-agnostic, and M2/M3 (rhs_planar.py/rhs_6dof.py) are still unimplemented stubs out of scope. User then expanded scope beyond the architect's own recommendations on three points: (1) R(q) (rocket-to-ground rotation) must be defined NOW rather than deferred to M2/M3 -- user chose Option B (wrap scipy.spatial.transform.Rotation) over the architect's recommended hand-rolled Hamilton-DCM Option A; new dynamics/attitude.py, public signature stays scalar-first (project convention), the scalar-first<->scipy-scalar-last reindex confined to one documented spot with a non-circular hand-checked unit test (assert against the DCM formula's own known values, not against scipy's own output). (2) Atmosphere's unrelated-to-NED open restodo items resolved now too: humidity -- virtual-temperature form + mixing ratio w as canonical input (recommended option, confirmed); Reynolds -- confirmed non-decision, no consumer exists or is planned. (3) Atmosphere data-source restodo -- user wants a file-based University-of-Wyoming-sounding parser built now (explicitly rejected an automatic network gatherer), against a real sample file the user supplied (temporary/2026120900-06610.csv, per-second CSV telemetry with mixing_ratio_g/kg already present -- not the classic fixed-width sounding page format); ISA fallback above the sounding's own top; projected/GFS-HRRR tier stays deferred (no real launch date/product exists in the project). Also approved: relabel frames.py's stale \"ENU\" docstring header to NED now (zero behaviour change); ratified the pending \\ai{} notation block in conventions.tex (Ma/qbar/SM/superscript-r/overdot) as-is, promoted out of \"pending review\" by the architect in the same pass.",
+      "author": "user",
+      "user_approved": true
     }
   ],
   "deferred_decisions": [],
@@ -225,7 +246,8 @@
   "artifacts": {
     "idea_notes": "dev/docs/idea-notes.md",
     "architecture_stage1": "dev/docs/architecture-stage1.md",
-    "task_stage1": "dev/docs/task-stage1.md"
+    "task_stage1": "dev/docs/task-stage1.md",
+    "architecture_stage3_ned": "dev/docs/architecture-stage3-ned.md (lives in wt/stage3-ned until landed)"
   },
   "archive": {
     "file": "dev/status-archive.json",
