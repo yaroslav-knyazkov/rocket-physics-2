@@ -2,15 +2,17 @@
 protocol and NOT registered in `models/registry.py` (§22 D3, user-approved resolution): it has no
 `AeroModel`-shaped adapter class, only a function that turns vehicle geometry into the two numbers
 `models/aerodynamics/linearized.py::LinearizedAeroConfig` needs, `c_z_alpha` and `x_cp`
-(aerodynamics.tex §model:aerodynamics:coefficients, lines 217-268) -- an analytical *source* for
+(aerodynamics.tex §model:aerodynamics:coefficients, lines 145-166) -- an analytical *source* for
 those coefficients, not an alternative model of its own standing.
 
 `Rocket.geometry` (`config/rocket.py`) is a plain `dict[str, float]` with no fixed schema, so this
 function documents the small, specific set of keys it understands and ignores everything else.
 Only two components of the full build-up are implemented: the nose and the fin set --
 conical-transition and cylindrical-section terms are not modelled here (cylindrical sections
-contribute `0` per the spec anyway, lines 251; transitions are future work, not a bug: omitting an
-unsupported key contributes `0`, the same as a true cylindrical section would).
+contribute `0` by the same slender-body theory, per the external sources that §model:
+aerodynamics:coefficients cites rather than spells out numerically -- see the module-level
+constants below; transitions are future work, not a bug: omitting an unsupported key contributes
+`0`, the same as a true cylindrical section would).
 
 Docs: dev/docs/latex/models/aerodynamics.tex (§8.1, RP-007); `\\restodo{}` for `c_m_alpha`/
 `c_m_q`/damping, which this helper does not touch."""
@@ -20,8 +22,11 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping
 
-_NOSE_SLOPE = 2.0  # aerodynamics.tex line 248: any smooth pointed nose contributes exactly 2.
-_NOSE_X_CP_FRACTION = 2.0 / 3.0  # line 253: x_bar = (2/3) * L_n for a cone profile.
+_NOSE_SLOPE = 2.0  # Barrowman 1967 / Niskanen's OpenRocket doc (both cited by aerodynamics.tex
+# §model:aerodynamics:coefficients, lines 145-166, which gives only the general component-sum
+# structure, not this numeric value): any smooth pointed nose contributes exactly 2.
+_NOSE_X_CP_FRACTION = 2.0 / 3.0  # Barrowman 1967 (cone profile): x_bar = (2/3) * L_n aft of the
+# nose tip -- same not-spelled-out-in-the-latex-prose caveat as _NOSE_SLOPE above.
 
 # Geometry keys this helper understands, grouped by the component they describe. A component's
 # term is included only when every key in its group is present in `geometry`; a missing group
@@ -40,7 +45,10 @@ _FIN_KEYS = (
 
 def barrowman_coefficients(geometry: Mapping[str, float]) -> dict[str, float]:
     """`Rocket.geometry` (nose/fin dict) -> `{"c_z_alpha": ..., "x_cp": ...}`, Barrowman's
-    component build-up (aerodynamics.tex lines 237-268).
+    component build-up (aerodynamics.tex §model:aerodynamics:coefficients, lines 145-166, for the
+    general component-sum structure this follows; the specific nose/fin numeric formulas below
+    come directly from Barrowman's thesis and Niskanen's OpenRocket documentation, both cited
+    there, not transcribed from the latex prose itself, which does not spell them out).
 
     Recognised keys, all optional -- a component's term is included only when every key in its
     group is present, and contributes `0` to both the slope sum and the weighted station mean

@@ -1,8 +1,8 @@
 """`models/aerodynamics/tabulated.py` -- shape-only `AeroModel` scaffold (§4.2 Seam 3, RP-016) for
-coefficients held as a table (`aerodynamics.tex` §model:aerodynamics:cfd, lines 284-298). That
+coefficients held as a table (`aerodynamics.tex` §model:aerodynamics:cfd, lines 168-177). That
 subsubsection explicitly defers the real decisions -- the data source, the table's dimensionality
 per coefficient, the interpolation scheme, and the behaviour outside the table's support -- "as
-decisions about data this report does not yet have" (line 297). This class is therefore
+decisions about data this report does not yet have" (line 177). This class is therefore
 **provisional and minimal, not validated against any real data source** (none exists yet): it
 interpolates `cx`/`cz` over `mach` alone with `np.interp`, ignoring `alpha_z` even when supplied,
 and is not the general N-dimensional interpolator the full model will eventually need. `mach`

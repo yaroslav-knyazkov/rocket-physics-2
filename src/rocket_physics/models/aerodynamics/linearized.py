@@ -1,5 +1,5 @@
 """`models/aerodynamics/linearized.py` -- the first real `AeroModel` adapter (§4.2 Seam 3, RP-016):
-coefficients linear in incidence, `aerodynamics.tex` lines 164-170's own degenerate case, `C_Z =
+coefficients linear in incidence, `aerodynamics.tex` lines 126-139's own degenerate case, `C_Z =
 C_{Z_alpha} * alpha_z` and `C_X = C_{X_0} + O(alpha^2)` truncated to the constant term. `controls`
 is accepted (protocol-required) but unused -- nothing in this family is actuation-dependent yet.
 
@@ -32,7 +32,7 @@ class LinearizedAero:
 
     def coefficients(self, flow: FlowState, controls: ControlState) -> AeroCoefficients:
         """`C_X` (axial) maps to `drag`, `C_Z` (transverse) maps to `lift` -- aerodynamics.tex's
-        own sign convention (lines 207-209: `N = q_bar * S_ref * C_Z`) taken at face value, since
+        own sign convention (lines 28-34: `A_z = -q_bar * S_ref * C_Z`) taken at face value, since
         nothing upstream reads this adapter yet to cross-check against."""
         del controls  # unused: nothing in this family is actuation-dependent yet
         alpha = np.asarray(flow.angle_of_attack, dtype=float)
