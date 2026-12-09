@@ -2,7 +2,7 @@
   "project": "Rocket Physics",
   "description": "Second version of the rocket-physics tool, reworked and optimized: software for rocket trajectory and stability simulation, control implementation and optimization.",
   "created": "2026-11-27",
-  "updated": "2026-12-04",
+  "updated": "2026-12-09",
   "active_modules": [
     "architect",
     "developer",
@@ -32,7 +32,7 @@
       "id": 2,
       "name": "M1 point-mass models: vehicle/rocket, motor, atmosphere/environment, launch (reference frame, DOF switch)",
       "status": "done_pending_documentation",
-      "next": "All 4 tickets landed, QA-passed (qa-report-stage2.md), landed into main as merge 71ab2f7 (user's explicit go-ahead). wt/stage2-models worktree removed. README/docs pass still not run (deferred, not blocking) -- documentation agent whenever requested. User is doing LaTeX-v2 edits independently in wt/latex-v2 (not part of this stage). Next user-chosen direction: M2, fx27 integration, something else.",
+      "next": "All 4 tickets landed, QA-passed (qa-report-stage2.md), landed into main as merge 71ab2f7 (user's explicit go-ahead). wt/stage2-models worktree removed. README/docs pass still not run (deferred, not blocking) -- documentation agent whenever requested. LaTeX-v2 rewrite pass landed into main as merge 7bff99d (see decisions log); wt/latex-v3 opened to continue it. Next user-chosen direction: M2, fx27 integration, something else.",
       "pending_approvals": []
     }
   ],
@@ -209,6 +209,13 @@
       "date": "2026-12-08",
       "topic": "Stage 2 landed into main (wt/stage2-models)",
       "choice": "User explicitly asked to merge stage 2 now (\"ill do latex on my own u can put it in main\"), skipping a separate documentation pass for now (not blocking, can run later). wt.py sync + land --dry-run + land: merge 71ab2f7 (4 commits: RP-013..RP-016 + the QA docstring fix), pushed to origin/main, wt/stage2-models worktree and branch removed.",
+      "author": "user",
+      "user_approved": true
+    },
+    {
+      "date": "2026-12-09",
+      "topic": "LaTeX wt/latex-v2 landed into main; wt/latex-v3 opened to continue",
+      "choice": "User-directed methodology shift mid-pass after re-reading main-old.pdf (the pre-rewrite report): new text is terse, equation-led, bullets for variants, cross-references only where actually needed -- a correction to the increasingly repetitive essay-style prose this pass had drifted into. Applied so far to appendix/conventions.tex (rewritten; closed the long-deferred \\hat{\\bm{b}}_x vs \\hat{\\bm{e}}_{rx} notation split; \"Inertial frames\" removed) and a new systems/noninertial.tex (\"Non-inertial frame corrections\" -- real Coriolis/centrifugal derivation, replacing the old philosophical aside) and models/aerodynamics.tex (split Force/Moment/Dynamic-pressure, Jacobian-based linearization, both user \\todo{}s resolved, a real notation bug fixed -- bare q vs q-bar colliding with pitch rate). Rest of the report still carries the older, heavier prose -- not a report-wide sweep yet.\n\nLanding: `wt.py sync` hit a rebase stop with zero textually-conflicted files reported by the script but git itself refusing `--continue` (\"you have staged changes\") -- root-caused to a split commit (main.tex's one-line \\input hunk landed separately from the rest of the same original commit). Fixed by committing the already-staged non-conflicting hunk with the original commit's exact message (`git commit -C <sha>`) and continuing; this left two adjacent commits sharing an identical message (a36cdcf + deeaa58) in the landed history -- cosmetic only, confirmed via diff (the split commit's only extra content is the one main.tex line), not re-squashed (interactive rebase is off-limits per CLAUDE.md). Verified post-rebase: latexmk clean, full suite 314/314, tests/test_model_docs.py 19/19.\n\nLanded: merge 7bff99d into main (16 commits), pushed. wt/latex-v2 worktree and branch removed. New worktree wt/latex-v3 opened immediately (wt.py new latex-v3 --no-link --db share, docs-only, same as latex-v2) to continue the style pass and the still-open symbol-rename sweep (x_cm/r_cm -> x_m/r_m, deferred since early in the latex-v2 pass).",
       "author": "user",
       "user_approved": true
     }
