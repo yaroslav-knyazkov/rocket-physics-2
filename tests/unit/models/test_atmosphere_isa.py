@@ -32,6 +32,16 @@ def test_isa_troposphere_matches_the_iso_2533_sea_level_reference_values() -> No
     np.testing.assert_allclose(state.density, [1.225], rtol=1e-6)
 
 
+def test_isa_troposphere_sea_level_speed_of_sound_matches_the_standard_reference_value() -> None:
+    # a = sqrt(gamma R T0), independently computed in a standalone calculation (not by calling
+    # this adapter): sqrt(1.40 * 287.05287 * 288.15) = 340.293988... m/s -- matches the standard
+    # reference figure of ~340.3 m/s quoted for sea-level ISA conditions.
+    adapter = IsaTroposphere(IsaTroposphereConfig())
+    state = adapter.state(np.array([0.0]))
+    np.testing.assert_allclose(state.speed_of_sound, [340.293988026089], rtol=1e-9)
+    np.testing.assert_allclose(state.speed_of_sound, [340.3], atol=0.05)
+
+
 def test_isa_troposphere_matches_the_tropopause_boundary_reference_values() -> None:
     # h=11000 m is the troposphere/tropopause boundary, ISA layer 0's own top -- its temperature
     # (216.65 K) is the USSA-1976/ISO 2533:1975 layer-table base value for layer 1, an
@@ -43,6 +53,8 @@ def test_isa_troposphere_matches_the_tropopause_boundary_reference_values() -> N
     np.testing.assert_allclose(state.ambient_temperature, [216.65])
     np.testing.assert_allclose(state.ambient_pressure, [22632.040095007793], rtol=1e-9)
     np.testing.assert_allclose(state.density, [0.3639176481016034], rtol=1e-9)
+    # a = sqrt(1.40 * 287.05287 * 216.65), standalone calculation.
+    np.testing.assert_allclose(state.speed_of_sound, [295.0694935090715], rtol=1e-9)
 
 
 def test_isa_troposphere_matches_a_hand_computed_mid_troposphere_value() -> None:
@@ -53,6 +65,8 @@ def test_isa_troposphere_matches_a_hand_computed_mid_troposphere_value() -> None
     np.testing.assert_allclose(state.ambient_temperature, [255.65])
     np.testing.assert_allclose(state.ambient_pressure, [54019.888188145786], rtol=1e-9)
     np.testing.assert_allclose(state.density, [0.736115547399152], rtol=1e-9)
+    # a = sqrt(1.40 * 287.05287 * 255.65), standalone calculation.
+    np.testing.assert_allclose(state.speed_of_sound, [320.5293944425378], rtol=1e-9)
 
 
 def test_isa_troposphere_supports_a_batch_of_altitudes() -> None:

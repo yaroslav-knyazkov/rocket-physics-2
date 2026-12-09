@@ -25,6 +25,11 @@ Humidity is deliberately out of scope here: ISA is dry-air by definition, and th
 correction (atmosphere.tex §model:atmosphere:thermo, the virtual-temperature form) is its own
 separate concern layered on top of a data-source tier, not part of the tier itself -- this
 adapter never takes a `w` (mixing ratio) argument.
+
+Speed of sound (`a = sqrt(gamma R T_a)`, atmosphere.tex's own "Speed of sound" subsubsection,
+right after the thermo section) is temperature-only -- not pressure, not density -- so this
+tier supplies it the moment it supplies `T_a`, same `Docs:`/no-`Implements:` citation reasoning
+as the main formula above (that equation block carries no `\\label{eq:...}` either).
 """
 
 from __future__ import annotations
@@ -36,6 +41,7 @@ from rocket_physics.constants import (
     ISA_DRY_AIR_GAS_CONSTANT_J_KG_K,
     ISA_SEA_LEVEL_PRESSURE_PA,
     ISA_SEA_LEVEL_TEMPERATURE_K,
+    ISA_SPECIFIC_HEAT_RATIO,
     ISA_TROPOSPHERE_LAPSE_RATE_K_M,
     STANDARD_GRAVITY_M_S2,
 )
@@ -49,7 +55,8 @@ class IsaTroposphereConfig(pydantic.BaseModel):
 class IsaTroposphere:
     """Stateless (I4): the troposphere-only ISA tier. `T_a(h) = T_0 + L h`;
     `p_a(h) = p_0 (T_a(h)/T_0)^(-g_0/(L R))`; `rho(h) = p_a(h) / (R T_a(h))`
-    (atmosphere.tex lines 52-58, ISA paragraph)."""
+    (atmosphere.tex lines 52-58, ISA paragraph); `a(h) = sqrt(gamma R T_a(h))` (atmosphere.tex's
+    "Speed of sound" subsubsection)."""
 
     def __init__(self, config: IsaTroposphereConfig) -> None:
         del config  # nothing to configure; kept for a uniform adapter constructor signature
@@ -62,4 +69,10 @@ class IsaTroposphere:
         )
         p_a = ISA_SEA_LEVEL_PRESSURE_PA * (t_a / ISA_SEA_LEVEL_TEMPERATURE_K) ** exponent
         rho = p_a / (ISA_DRY_AIR_GAS_CONSTANT_J_KG_K * t_a)
-        return AtmosphereState(density=rho, ambient_pressure=p_a, ambient_temperature=t_a)
+        speed_of_sound = np.sqrt(ISA_SPECIFIC_HEAT_RATIO * ISA_DRY_AIR_GAS_CONSTANT_J_KG_K * t_a)
+        return AtmosphereState(
+            density=rho,
+            ambient_pressure=p_a,
+            ambient_temperature=t_a,
+            speed_of_sound=speed_of_sound,
+        )

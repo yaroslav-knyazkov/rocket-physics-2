@@ -36,3 +36,8 @@ ISA_DRY_AIR_GAS_CONSTANT_J_KG_K: float = 287.05287
 # layer 0's (troposphere's) lapse rate only — the layer table carries six more for later layers,
 # none of which this constant represents.
 ISA_TROPOSPHERE_LAPSE_RATE_K_M: float = -0.0065
+
+# Docs: dev/docs/latex/appendix/constants.tex (§sec:appendix:constants:atmosphere, line 78)
+# Specific heat ratio (gamma) for air, dimensionless — Toronto Aerological Commission, 1948.
+# Used by the speed-of-sound relation a = sqrt(gamma * R * T_a) (atmosphere.tex, Speed of sound).
+ISA_SPECIFIC_HEAT_RATIO: float = 1.40

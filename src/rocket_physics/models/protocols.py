@@ -23,14 +23,16 @@ import numpy as np
 @dataclass(frozen=True)
 class AtmosphereState:
     """`density` is the minimal shape every adapter must be able to fill (§4.2's own example).
-    `ambient_pressure`/`ambient_temperature` (RP-008+: the ISA tier, `models/atmosphere/isa.py`)
-    are optional and default `None` so a density-only adapter (`ConstantAtmosphere`) needs no
-    change — named `ambient_pressure` to match `ThrustModel.thrust()`'s existing parameter of
-    the same physical quantity, one spelling project-wide."""
+    `ambient_pressure`/`ambient_temperature`/`speed_of_sound` (RP-008+: the ISA tier,
+    `models/atmosphere/isa.py`) are optional and default `None` so a density-only adapter
+    (`ConstantAtmosphere`) needs no change — named `ambient_pressure` to match
+    `ThrustModel.thrust()`'s existing parameter of the same physical quantity, one spelling
+    project-wide."""
 
     density: np.ndarray
     ambient_pressure: np.ndarray | None = None
     ambient_temperature: np.ndarray | None = None
+    speed_of_sound: np.ndarray | None = None
 
 
 @runtime_checkable
