@@ -242,6 +242,17 @@ def test_check_model_docs_flags_a_doc_with_no_matching_family(tmp_path: Path) ->
     assert report.families_missing_docs == ()
 
 
+def test_check_model_docs_does_not_flag_a_reservedfamily_marked_doc(tmp_path: Path) -> None:
+    src_root, docs_root = _make_tree(tmp_path)
+    (docs_root / "models" / "orphan.tex").write_text(
+        "\\label{model:orphan}\n\\reservedfamily{no code package expected}\n", encoding="utf-8"
+    )
+    report = check_model_docs(src_root=src_root, docs_root=docs_root)
+    assert report.families_missing_code == ()
+    assert report.families_missing_docs == ()
+    assert report.is_clean()
+
+
 # -- real-tree guard: the actual repo state, right now -----------------------------------------
 
 

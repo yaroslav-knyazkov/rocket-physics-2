@@ -9,8 +9,9 @@ decision) -- a property of the air the vehicle flies through, not a separate phy
 its own standing, even though it keeps its own adapter family in the code registry
 (\texttt{family="wind"}, \texttt{models/registry.py}) as an implementation convenience only.
 Actuation and sensors are reserved names for later work, not active families today: neither has a
-single registered adapter (\texttt{models/registry.py} has zero entries for either), only the
-empty placeholder packages this report's own actuation/sensors sections name. The table is a
+single registered adapter (\texttt{models/registry.py} has zero entries for either), and neither
+has a \texttt{models/<family>/} code package at all -- this report's own actuation/sensors
+sections carry a \texttt{\textbackslash reservedfamily} marker (§8.4) in place of one. The table is a
 reader's index to \S\ref{sec:systems} and the model sections. Its third column -- which variants
 are simulated today as opposed to derived only -- no longer has to be assembled from scratch:
 every variant the simulator does not exercise now carries a status marker under its own heading,
