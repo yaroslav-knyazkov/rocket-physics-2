@@ -148,7 +148,8 @@ $r_o$ the outer radius, $r_i(t)$ the core radius and $\ell_{\text{gr}}$ the leng
     \right] ,
 \end{equation}
 %
-the hollow-cylinder case ($r_i = 0$ for solid). Conservation of mass gives $r_i(t)$ for a core
+the hollow-cylinder case ($r_i = 0$ for solid); $I_{zz,p} = I_{yy,p}$ by the same axisymmetry
+\S\ref{model:mass:inertia} uses. Conservation of mass gives $r_i(t)$ for a core
 burner of constant length,
 %
 \begin{equation}
@@ -180,8 +181,37 @@ attitude for a gimbal angle to act on (\S\ref{sec:systems-flight:m1}).}
 Both cases, and the moment either produces, are derived together with the dispersion parameters
 (\S\ref{sec:analysis:dispersions}).
 
-\subsubsection{Noise}
-Write about possible radial forces from the motor (or is this not true) and their magnitude
+\subsubsection{Thrust vector noise}
+\label{model:thrust:noise}
+
+\notsim{not coded: no run samples a direction-noise process, static or dynamic alike
+(\S\ref{model:thrust:direction}).}
+
+Yes, this is real, and distinct from the static misalignment above: solid motors also wander off
+axis \emph{during} the burn, from mechanisms that have nothing to do with assembly tolerance --
+unsymmetric nozzle erosion and burning, low-level acoustic combustion instabilities, slag and
+igniter-fragment ejection through the throat, and case/nozzle strain relaxation through the
+ignition and tailoff transients (R.~N.~Knauber, ``Thrust Misalignments of Fixed-Nozzle Solid Rocket
+Motors,'' \emph{Journal of Spacecraft and Rockets} 33(6), 1996). Each perturbs $\hat{\bm{e}}_T$ by a
+small time-varying angle rather than a fixed one, riding a small transverse force on the axial
+thrust,
+%
+\begin{equation}
+    \bm{F}_{\text{thrust}} = T\,\hat{\bm{e}}_T + \delta\bm{F}_n(t),
+    \qquad
+    \lVert \delta\bm{F}_n(t) \rVert \ll T .
+\end{equation}
+%
+No universal magnitude exists -- it is motor-specific, and usually larger than the static case, not
+smaller: flight data quote transient peaks of a few tenths of a degree (0.5\textdegree\ near
+ignition for Castor~II; 0.28--0.35\textdegree\ at tailoff for Star~31 and Algol~IIIA; Knauber 1996),
+against typical steady-state misalignments under 0.25\textdegree. Dispersion analyses in practice do
+not budget the two separately: both this noise and the static misalignment of
+\S\ref{model:thrust:direction} are usually folded into one Gaussian misalignment-angle distribution
+with random azimuth (e.g.\ the VSB-30 dispersion table, 0.1\textdegree\ pitch/yaw per stage; Le et
+al., \emph{International Journal of Aeronautical and Space Sciences}, 2021). This report keeps the
+two causes in separate subsubsections for clarity, but \S\ref{sec:analysis:dispersions} is where
+they combine into the single parameter an actual dispersion run draws from.
 
 \subsubsection{Multiple motors}
 
@@ -214,6 +244,8 @@ unsubscripted $p$ is roll rate}
 tip (\S\ref{sec:appendix:conventions}); on-axis by the rotationally symmetric idealisation of
 \S\ref{model:mass:inertia}}
 \nomenclature[D]{$\delta$}{Commanded gimbal deflection of the thrust vector (rad)}
+\nomenclature[E]{$\delta\bm{F}_n(t)$}{Small time-varying transverse force from thrust-vector noise
+(N); motor-specific, no magnitude assumed (\S\ref{model:thrust:noise})}
 \nomenclature[E]{$I_{\text{tot}}$, $I_{\text{sp}}$}{Total impulse (N\,s) and specific impulse (s);
 an upright descriptive subscript on $I$ marks an impulse, a pair of axis indices a moment of
 inertia}
