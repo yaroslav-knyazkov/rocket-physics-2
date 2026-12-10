@@ -1,7 +1,7 @@
 """`models/aerodynamics/openrocket/` (RP-018+, OpenRocket-aerodynamics stage, §5.1): the new,
 pure, un-registered L1 subpackage the stage's architecture doc lays out — nose/transition shape
-profiles today (`shapes.py`); flow state, drag build-up and normal-force build-up land in later
-tickets of this same stage.
+profiles (`shapes.py`) and the fixed-altitude flow reference (`flow.py`) so far; drag build-up and
+normal-force build-up land in later tickets of this same stage.
 
 Public surface (§5.3): re-exports exactly the names each module "owns" (architecture §5.2), so
 callers write `from rocket_physics.models.aerodynamics.openrocket import shapes` or import the
@@ -11,6 +11,7 @@ re-exported names directly from this package, never reach into a module's privat
 from __future__ import annotations
 
 from rocket_physics.models.aerodynamics.openrocket import shapes
+from rocket_physics.models.aerodynamics.openrocket.flow import FlowReference
 from rocket_physics.models.aerodynamics.openrocket.shapes import (
     enclosed_volume,
     planform_area,
@@ -18,4 +19,11 @@ from rocket_physics.models.aerodynamics.openrocket.shapes import (
     wetted_area,
 )
 
-__all__ = ["shapes", "radius_at", "wetted_area", "enclosed_volume", "planform_area"]
+__all__ = [
+    "shapes",
+    "radius_at",
+    "wetted_area",
+    "enclosed_volume",
+    "planform_area",
+    "FlowReference",
+]
