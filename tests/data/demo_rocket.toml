@@ -43,6 +43,7 @@ burn_time = 2.0
 nozzle_exit_area = 0.001
 cg_offset = 0.1
 inertia_contribution = 0.0005
+propellant_station = 0.7
 
 [motor.thrust_curve]
 kind = "samples"
